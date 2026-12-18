@@ -1303,17 +1303,17 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
        the glow's translate read as depth rather than a flat slide.
 
    `.tilt-glow` — the specular sheen. Hidden until hover/focus-within, then
-   crossfaded; `plus-lighter` composites it as LIGHT (white + white = white),
-   so the poster brightens and the title over it stays fully legible instead
-   of being veiled. Only ever rendered for fine pointers, so touch devices
+   crossfaded at a normal blend and a low alpha, so the title over it stays
+   legible. Only ever rendered for fine pointers, so touch devices
    pay nothing. ──────────────────────────────────────────────────────────── */
 .tilt-card {
   isolation: isolate;
 }
 .tilt-glow {
   opacity: 0;
-  mix-blend-mode: plus-lighter;
-  transition: opacity 300ms ease;
+  /* Normal blend: `plus-lighter` forced a separate blend pass every tilt
+     frame (profiled as the second-largest hover cost). */
+  transition: opacity 150ms ease-out;
 }
 .tilt-card:hover > .tilt-glow,
 .tilt-card:focus-within > .tilt-glow {
