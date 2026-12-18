@@ -60,6 +60,13 @@ const nextConfig: NextConfig = {
     ],
   },
   images: {
+    // Serve posters straight from their CDNs, not through Vercel's optimizer:
+    // the home page alone requests ~1,300 poster variants, which exhausted the
+    // Hobby plan's image-optimization quota and made /_next/image answer
+    // 402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED (blank posters site-wide).
+    // The upstream files are already webp/jpg at poster size.
+    // shortcut: no AVIF/resize; flip back to optimized on a paid plan.
+    unoptimized: true,
     // Each allowlisted host gets BOTH an exact pattern and a `**.`-wildcard
     // subdomain pattern. The scraper's poster URLs use `cdn.anipixcdn.co`,
     // `cdn.anizara.store`, etc. and earlier exact-only matching threw
