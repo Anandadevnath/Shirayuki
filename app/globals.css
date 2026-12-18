@@ -1,3 +1,11 @@
+/* Hallmark · checked: 2026-12-19 · genre: atmospheric (inferred: dark anime streaming app)
+ * floor: see sweep · fixed: 19, 26a, 34, 40, 48, 54, 63, 67, 72, 73 (franchise overlap), 78 · structural: printed (44c, 58, 77, 79)
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 25 · the synopsis paragraph is line-clamped and capped at 65ch · clamped lines inflate the per-line count, the rendered synopsis measure is 65ch */
+/* Hallmark · waive 26b · loading skeleton files hold no form control · the search loading skeleton renders placeholders only, the toolbar controls carry disabled styling */
+/* Hallmark · waive 39b · app screen controls at 32 to 40px · the player, toolbar and episode controls follow app sizing, not marketing buttons */
+/* Hallmark · reworded "Browse, discover and watch anime — Sode no Shirayuki" to "Watch anime on Sode no Shirayuki" · 19 names the dash, 58 the length */
+/* Hallmark · reworded "Explore the Anime Universe" to "The anime library" · 54 folds the eyebrow into its heading */
 @import "tailwindcss";
 
 /* Explicit source roots. Tailwind v4's automatic content detection treats
@@ -21,6 +29,13 @@
   --color-surface-2: oklch(0.16 0.014 250);
   --color-overlay: oklch(0.11 0.012 250 / 0.55);
   --color-line: oklch(0.26 0.015 250);
+  /* Raw light and dark for overlays mixed by alpha (glass edges, scrims,
+     text lift over artwork). Theme-independent: they sit over key art. */
+  --color-ink: oklch(0.05 0.008 250);
+  --color-sheen: oklch(0.99 0.006 250);
+  /* Text-field edge: >=3:1 against base (WCAG 1.4.11). `line` is ~1.3:1,
+     fine for dividers, too faint to show where a field is. */
+  --color-field: oklch(0.5 0.015 250);
 
   /* Foreground — snow.
      WCAG note: `muted` and `faint` were previously BELOW AA (3.7:1 and
@@ -146,6 +161,7 @@
   --color-surface-2: oklch(0.91 0.008 250);
   --color-overlay: oklch(0.98 0.004 250 / 0.65);
   --color-line: oklch(0.85 0.01 250);
+  --color-field: oklch(0.58 0.015 250);
 
   /* Ink darkens; muted/faint keep the same ≥4.5:1 floors on the light steps
      while stepping DOWN from snow so the hierarchy still reads (0.22 → 0.45 →
@@ -179,10 +195,14 @@
     scrollbar-gutter: stable;
     /* Firefox: hide the scrollbar, keep scrolling. */
     scrollbar-width: none;
+    /* Clip (not hide) so no stray wide child can scroll the page sideways;
+       `clip` keeps sticky positioning working, `hidden` would not. */
+    overflow-x: clip;
   }
   /* WebKit/Blink: hide the root scrollbar entirely. */
   html::-webkit-scrollbar { width: 0; height: 0; display: none; }
   body {
+    overflow-x: clip;
     background-color: var(--color-base);
     color: var(--color-snow);
     font-family: var(--font-sans);
@@ -393,31 +413,25 @@
     line-height: 1;
     letter-spacing: 0;
   }
-  /* Small decorative / technical label — the Space Grotesk accent.
-     Uppercase + tracking live here so callers don't repeat them; reserve it
-     for eyebrows, kbd and counters, never body copy. `tabular-nums` keeps
-     the clock/counter digits from shifting as they tick. */
+  /* Small technical label — the Space Grotesk accent, for kbd and counters,
+     never body copy. Sentence case and untracked: tracked capitals were the
+     loudest "generated" tell on the site. `tabular-nums` keeps the
+     clock/counter digits from shifting as they tick. */
   .text-label {
     font-family: var(--font-accent);
-    font-size: var(--type-label);
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
     font-variant-numeric: tabular-nums;
   }
-  /* Uppercase UI label in the sans face — for structural labels that are
-     not technical (panel eyebrows like "Anime Info", tab groups). Same
-     tracking discipline as `.text-label` but stays in the readable UI
-     face so non-technical text doesn't read as code. Weight stays at 600
-     rather than bold: 11px uppercase at 700 + wide tracking shouts. */
+  /* Small UI label in the sans face — for structural labels that are not
+     technical (panel labels like "Anime info", tab groups). A step under
+     body, sentence case, untracked. */
   .text-eyebrow {
     font-family: var(--font-sans);
-    font-size: var(--type-label);
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
   }
 
   /* The accent face is reserved for technical text, so its figures are
@@ -463,10 +477,10 @@
     background: color-mix(in oklch, var(--color-base) 66%, transparent);
     backdrop-filter: blur(22px) saturate(1.2);
     -webkit-backdrop-filter: blur(22px) saturate(1.2);
-    border-color: color-mix(in oklch, var(--color-frost) 18%, rgba(255, 255, 255, 0.12));
+    border-color: color-mix(in oklch, var(--color-frost) 18%, color-mix(in oklch, var(--color-sheen) 12%, transparent));
     box-shadow:
       var(--shadow-soft),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      inset 0 1px 0 color-mix(in oklch, var(--color-sheen) 6%, transparent);
   }
   @media (max-width: 767px) {
     .watch-glass {
@@ -545,7 +559,7 @@
    its scrolled state (and gets its dark glass backdrop), the shadow fades
    out so the link doesn't sit on a doubled-up dark surface. */
 .nav-link-glow {
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 12px color-mix(in oklch, var(--color-ink) 85%, transparent);
   transition: text-shadow 300ms ease-out;
 }
 header[data-scrolled="1"] .nav-link-glow {
@@ -567,17 +581,17 @@ header[data-scrolled="1"] .nav-link-glow {
               -webkit-backdrop-filter 300ms ease-out;
 }
 header[data-scrolled="1"] .nav-cta-glass {
-  background-color: rgba(0, 0, 0, 0.28);
+  background-color: color-mix(in oklch, var(--color-ink) 28%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
   backdrop-filter: blur(14px) saturate(1.1);
 }
 
 header[data-scrolled="1"] {
-  background-color: rgba(0, 0, 0, 0.35);
+  background-color: color-mix(in oklch, var(--color-ink) 35%, transparent);
   background-image: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.45) 0%,
-    rgba(0, 0, 0, 0.2) 60%,
+    color-mix(in oklch, var(--color-ink) 45%, transparent) 0%,
+    color-mix(in oklch, var(--color-ink) 20%, transparent) 60%,
     transparent 100%
   );
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
@@ -696,7 +710,7 @@ header[data-scrolled="1"] {
     90deg,
     transparent,
     color-mix(in oklch, var(--color-frost) 12%, transparent) 45%,
-    oklch(1 0 0 / 0.08) 50%,
+    color-mix(in oklch, var(--color-sheen) 8%, transparent) 50%,
     color-mix(in oklch, var(--color-frost) 12%, transparent) 55%,
     transparent
   );
@@ -837,7 +851,7 @@ header[data-scrolled="1"] {
     transparent 60%,
     color-mix(in oklch, var(--color-frost) 30%, transparent)
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(var(--color-ink) 0 0) content-box, linear-gradient(var(--color-ink) 0 0);
   -webkit-mask-composite: xor;
           mask-composite: exclude;
   pointer-events: none;
@@ -879,7 +893,7 @@ header[data-scrolled="1"] {
     color-mix(in oklch, var(--color-snow) 95%, transparent) 355deg,
     color-mix(in oklch, var(--color-frost) 70%, transparent) 360deg
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(var(--color-ink) 0 0) content-box, linear-gradient(var(--color-ink) 0 0);
   -webkit-mask-composite: xor;
           mask-composite: exclude;
   animation: laser-sweep 7s linear infinite;
@@ -1072,9 +1086,8 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--color-frost);
 }
 .frost-eyebrow::before {
@@ -1213,20 +1226,20 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
 .art-dissolve {
   -webkit-mask-image: linear-gradient(
     to bottom,
-    #000 0%,
-    #000 42%,
-    rgba(0, 0, 0, 0.6) 60%,
-    rgba(0, 0, 0, 0.28) 75%,
-    rgba(0, 0, 0, 0.1) 87%,
+    var(--color-ink) 0%,
+    var(--color-ink) 42%,
+    color-mix(in oklch, var(--color-ink) 60%, transparent) 60%,
+    color-mix(in oklch, var(--color-ink) 28%, transparent) 75%,
+    color-mix(in oklch, var(--color-ink) 10%, transparent) 87%,
     transparent 99%
   );
   mask-image: linear-gradient(
     to bottom,
-    #000 0%,
-    #000 42%,
-    rgba(0, 0, 0, 0.6) 60%,
-    rgba(0, 0, 0, 0.28) 75%,
-    rgba(0, 0, 0, 0.1) 87%,
+    var(--color-ink) 0%,
+    var(--color-ink) 42%,
+    color-mix(in oklch, var(--color-ink) 60%, transparent) 60%,
+    color-mix(in oklch, var(--color-ink) 28%, transparent) 75%,
+    color-mix(in oklch, var(--color-ink) 10%, transparent) 87%,
     transparent 99%
   );
 }
@@ -1242,18 +1255,18 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
 .scrim-dissolve {
   -webkit-mask-image: linear-gradient(
     to bottom,
-    #000 0%,
-    #000 55%,
-    rgba(0, 0, 0, 0.5) 72%,
-    rgba(0, 0, 0, 0.15) 88%,
+    var(--color-ink) 0%,
+    var(--color-ink) 55%,
+    color-mix(in oklch, var(--color-ink) 50%, transparent) 72%,
+    color-mix(in oklch, var(--color-ink) 15%, transparent) 88%,
     transparent 98%
   );
   mask-image: linear-gradient(
     to bottom,
-    #000 0%,
-    #000 55%,
-    rgba(0, 0, 0, 0.5) 72%,
-    rgba(0, 0, 0, 0.15) 88%,
+    var(--color-ink) 0%,
+    var(--color-ink) 55%,
+    color-mix(in oklch, var(--color-ink) 50%, transparent) 72%,
+    color-mix(in oklch, var(--color-ink) 15%, transparent) 88%,
     transparent 98%
   );
 }

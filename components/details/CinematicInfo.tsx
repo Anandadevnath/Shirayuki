@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   Star, Tv, Clock, Calendar, Building2, Plus,
-  Share2, Check, Sparkles, Award, Languages, Activity,
+  Share2, Check, Film, Languages, Activity,
 } from "lucide-react";
 import type { AnimeDetail } from "@/lib/providers/types";
 import { TiltCard } from "@/components/motion/TiltCard";
@@ -91,7 +91,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[var(--radius-btn)] border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
+        "inline-flex items-center gap-1.5 rounded-[var(--radius-btn)] border px-2.5 py-1 text-[11px] font-semibold",
         cls,
       )}
     >
@@ -135,10 +135,10 @@ function StatCard({
           <Icon className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-faint">
+          <p className="text-[11px] font-semibold text-faint">
             {label}
           </p>
-          <p className="truncate text-sm font-semibold text-snow">{value}</p>
+          <p className="text-sm font-semibold leading-snug text-snow [overflow-wrap:anywhere]">{value}</p>
         </div>
       </div>
     </div>
@@ -173,18 +173,12 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-frost/30 to-transparent"
       />
 
-      {/* ── Hero header (eyebrow + status) ─────────────────────── */}
+      {/* ── Header strip: what is playing + status ─────────────── */}
       <div className="reveal flex items-center justify-between border-b border-line/40 px-5 py-3 sm:px-6">
-        <span className="frost-eyebrow">
-          <Sparkles className="size-3" />
-          Now Streaming
+        <span className="text-sm font-semibold text-frost">
+          Episode {epNum}, {category === "dub" ? "dubbed" : "subtitled"}
         </span>
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-faint">
-          <span className="font-accent">
-            {category.toUpperCase()} · EP {epNum}
-          </span>
-          {status && <StatusBadge status={status} />}
-        </div>
+        {status && <StatusBadge status={status} />}
       </div>
 
       {/* ── Main grid: poster / content / stat rail ────────────── */}
@@ -237,16 +231,12 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
           {/* Eyebrow + title + alt + rating badge */}
           <div className="space-y-1.5">
             <div className="title-rise" style={revealDelay(120)}>
-              <span className="frost-eyebrow mb-2">
-                <Award className="size-3" />
-                {type} · {premiered}
-              </span>
               <h3 className="text-display text-balance text-snow">
                 {anime.title}
               </h3>
               {synonyms.length > 0 && (
                 <p className="mt-1.5 text-sm italic text-faint">
-                  {synonyms.join(" · ")}
+                  {synonyms.join(", ")}
                 </p>
               )}
             </div>
@@ -256,7 +246,7 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
                 className="title-rise flex flex-wrap items-center gap-2 pt-1"
                 style={revealDelay(200)}
               >
-                <span className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-warning">
+                <span className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1 text-[11px] font-semibold text-warning">
                   {anime.rating}
                 </span>
               </div>
@@ -273,7 +263,7 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
                 <button
                   key={g}
                   type="button"
-                  className="genre-pill rounded-[var(--radius-btn)] border border-frost/25 bg-frost/10 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-frost shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:border-frost/60 hover:bg-frost/20"
+                  className="genre-pill rounded-[var(--radius-btn)] border border-frost/25 bg-frost/10 px-3 py-1 text-[0.6875rem] font-semibold text-frost shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:border-frost/60 hover:bg-frost/20"
                 >
                   {g}
                 </button>
@@ -312,6 +302,11 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
                 : anime.malScore ?? "—"
             }
             accent="gold"
+          />
+          <StatCard
+            icon={Film}
+            label="Type"
+            value={premiered === "—" ? type : `${type}, ${premiered}`}
           />
           <StatCard icon={Tv} label="Episodes" value={episodesValue} />
           <StatCard icon={Clock} label="Duration" value={durationValue} />

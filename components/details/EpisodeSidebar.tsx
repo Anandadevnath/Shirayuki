@@ -100,7 +100,7 @@ export function EpisodeSidebar({
 
         <div className="flex items-center gap-1.5">
           {/* Find */}
-          <label className="flex items-center gap-1.5 rounded-[var(--radius-btn)] border border-white/10 bg-base/40 px-2.5 transition-colors focus-within:border-frost/40 hover:border-white/20">
+          <label className="flex items-center gap-1.5 rounded-[var(--radius-btn)] border border-field bg-base/40 px-2.5 transition-colors focus-within:border-frost/60 hover:border-frost/40">
             <span aria-hidden className="text-xs font-semibold text-faint">#</span>
             <input
               value={query}

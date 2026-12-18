@@ -26,7 +26,7 @@ export function QuickLists({ completed }: { completed: AnimeCardModel[] }) {
           between row 1 and row 2. Slightly tighter column gap makes the cards
           a touch wider so they fill more of the panel width. No `.grid-in`
           entrance fade: see <Grid>. */}
-      <div className="grid flex-1 grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="grid content-start grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {completed.map((a) => (
           <AnimeCard key={a.id} anime={a} />
         ))}

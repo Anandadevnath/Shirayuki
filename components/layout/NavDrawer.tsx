@@ -176,7 +176,7 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
             <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4 scroll-frost" aria-label="Site">
               {groups.map((group, gi) => (
                 <div key={group.id} className={cn(gi > 0 && "mt-5")}>
-                  <p className="text-label px-3 pb-1.5 uppercase tracking-wide text-faint">
+                  <p className="text-label px-3 pb-1.5 text-faint">
                     {group.label}
                   </p>
                   <ul className="flex flex-col gap-0.5">

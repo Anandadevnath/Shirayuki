@@ -281,7 +281,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
               the top of that same container. */}
           {/* ── Title strip ─────────────────────────────────────────── */}
           <div className="border-b border-white/10 bg-surface/40 px-5 py-4 backdrop-blur-sm sm:px-6">
-            <h1 className="text-title text-snow sm:text-[1.375rem]">{anime.title}</h1>
+            <h1 className="text-section text-snow">{anime.title}</h1>
             <p className="text-meta mt-0.5 text-muted">
               Episode {displayEp}
               {/* Upstream often titles episodes just "Episode N"; skip the echo. */}

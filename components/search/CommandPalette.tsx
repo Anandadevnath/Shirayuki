@@ -399,7 +399,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
                           <span className="font-accent text-faint">{epText}</span>
                         )}
                         {r.type && (
-                          <span className="font-accent text-[11px] uppercase tracking-wide text-faint/80">
+                          <span className="font-accent text-[11px] text-faint/80">
                             {r.type}
                           </span>
                         )}
@@ -419,7 +419,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-gradient-to-t from-base/95 via-base/70 to-transparent px-5 py-2.5 text-[11px] text-faint">
           <button
             onClick={submitSearch}
-            className="pointer-events-auto group inline-flex items-center gap-2 rounded-sm border border-frost/40 bg-base/40 px-3 py-1 font-accent text-[11px] font-semibold uppercase tracking-wider text-frost transition-colors hover:border-frost/70 hover:text-snow"
+            className="pointer-events-auto group inline-flex items-center gap-2 rounded-sm border border-frost/40 bg-base/40 px-3 py-1 font-accent text-[11px] font-semibold text-frost transition-colors hover:border-frost/70 hover:text-snow"
           >
             See all results
             <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
