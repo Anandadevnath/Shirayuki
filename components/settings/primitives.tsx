@@ -1,0 +1,231 @@
+"use client";
+
+/**
+ * Shared form primitives for the settings surface. Small, token-based, and
+ * accessible — every control is a real labelled input (no decorative controls).
+ */
+
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export function Field({
+  label,
+  hint,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  htmlFor?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className="text-meta font-medium text-snow">
+        {label}
+      </label>
+      {children}
+      {hint && <p className="text-caption text-faint">{hint}</p>}
+    </div>
+  );
+}
+
+export function TextInput({
+  id,
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+  disabled,
+  autoComplete,
+  maxLength,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  type?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  autoComplete?: string;
+  maxLength?: number;
+}) {
+  return (
+    <input
+      id={id}
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      disabled={disabled}
+      autoComplete={autoComplete}
+      maxLength={maxLength}
+      className={cn(
+        "w-full rounded-[var(--radius-btn)] border border-line/70 bg-surface px-3 py-2 text-body text-snow placeholder:text-faint",
+        "transition-colors duration-200 focus-visible:border-frost/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+        disabled && "cursor-not-allowed opacity-50",
+      )}
+    />
+  );
+}
+
+export function Toggle({
+  id,
+  checked,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "press relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200",
+        checked ? "border-frost/60 bg-frost/30" : "border-line/70 bg-surface-2",
+        disabled && "cursor-not-allowed opacity-40",
+      )}
+    >
+      <span
+        className={cn(
+          "pointer-events-none block size-4 rounded-full bg-snow transition-transform duration-200 ease-out",
+          checked ? "translate-x-6" : "translate-x-1",
+        )}
+      />
+    </button>
+  );
+}
+
+export function ToggleRow({
+  id,
+  label,
+  description,
+  checked,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-2.5">
+      <div className="min-w-0">
+        <label htmlFor={id} className="text-body text-snow">
+          {label}
+        </label>
+        {description && <p className="text-caption text-faint">{description}</p>}
+      </div>
+      <Toggle id={id} checked={checked} onChange={onChange} disabled={disabled} />
+    </div>
+  );
+}
+
+export function Select({
+  id,
+  value,
+  onChange,
+  options,
+  disabled,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  disabled?: boolean;
+}) {
+  return (
+    <select
+      id={id}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      disabled={disabled}
+      className={cn(
+        "w-full rounded-[var(--radius-btn)] border border-line/70 bg-surface px-3 py-2 text-body text-snow",
+        "focus-visible:border-frost/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+        disabled && "cursor-not-allowed opacity-50",
+      )}
+    >
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function PrimaryButton({
+  children,
+  onClick,
+  disabled,
+  type = "button",
+  loading,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  type?: "button" | "submit";
+  loading?: boolean;
+}) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled || loading}
+      className={cn(
+        "press rounded-[var(--radius-btn)] bg-frost px-4 py-2 text-meta font-semibold text-on-frost transition-opacity duration-200",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+        (disabled || loading) && "cursor-not-allowed opacity-50",
+      )}
+    >
+      {loading ? "Saving…" : children}
+    </button>
+  );
+}
+
+export function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return (
+    <section className="glass rounded-[var(--radius-lg)] border border-line/60 p-5">
+      <h2 className="text-section text-snow">{title}</h2>
+      {description && <p className="mt-1 max-w-2xl text-caption text-faint">{description}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+export function DisabledNotice({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="status"
+      className="rounded-[var(--radius-btn)] border border-line/60 bg-surface-2 px-4 py-3 text-body text-muted"
+    >
+      {children}
+    </div>
+  );
+}
+
+export function SaveIndicator({ state }: { state: "idle" | "saving" | "saved" | "error" }) {
+  if (state === "idle") return null;
+  const map = {
+    saving: { text: "Saving…", cls: "text-faint" },
+    saved: { text: "Saved", cls: "text-frost" },
+    error: { text: "Couldn't save", cls: "text-red-400" },
+  } as const;
+  const { text, cls } = map[state];
+  return (
+    <span role="status" className={cn("text-caption", cls)}>
+      {text}
+    </span>
+  );
+}
