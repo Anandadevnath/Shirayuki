@@ -105,12 +105,6 @@ export function FranchiseTimeline({
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-base via-base/40 to-transparent" />
 
-                {isCurrent && (
-                  <span className="absolute left-2 bottom-2 z-10 flex items-center gap-1 rounded-md bg-frost/90 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider on-frost">
-                    <Play className="size-2.5 fill-current" /> Now viewing
-                  </span>
-                )}
-
                 <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                   <span className="grid size-10 scale-75 place-items-center rounded-full bg-base/70 text-frost ring-1 ring-frost/50 backdrop-blur-sm transition-transform duration-300 group-hover:scale-100">
                     <Play className="size-4 fill-current" />
@@ -123,6 +117,12 @@ export function FranchiseTimeline({
                       {label}
                     </span>
                     <EpBadges sub={s.episodes.sub} dub={s.episodes.dub} />
+                    {/* In the chip row, not an absolute overlay: the overlay sat on top of the title. */}
+                    {isCurrent && (
+                      <span className="flex items-center gap-1 rounded-sm bg-frost/90 px-1.5 py-0.5 text-[11px] font-bold on-frost">
+                        <Play className="size-2.5 fill-current" /> Now viewing
+                      </span>
+                    )}
                   </div>
                   <span className="line-clamp-2 text-left text-[11px] font-semibold leading-tight text-snow [text-shadow:0_1px_6px_rgba(0,0,0,0.9)] transition-colors group-hover:text-frost">
                     {s.title}

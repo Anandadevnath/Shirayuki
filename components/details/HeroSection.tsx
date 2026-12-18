@@ -5,7 +5,7 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EpBadges } from "@/components/anime/Badges";
 import { slugify } from "@/lib/utils/format";
-import { formatDuration, yearFromAired, isUnreleased } from "@/lib/utils/detail";
+import { formatDuration, isUnreleased } from "@/lib/utils/detail";
 import { HeroActions } from "./HeroActions";
 import { ReadMore } from "./ReadMore";
 
@@ -29,7 +29,6 @@ export function HeroSection({
    *  `/watch/{id}` redirect hop by linking the episode directly. */
   firstEpisode: EpisodeModel | null;
 }) {
-  const year = yearFromAired(anime.aired);
   const duration = formatDuration(anime.duration);
   const unreleased = isUnreleased(anime.status);
   const canWatch = !unreleased && firstEpisode != null;
@@ -49,7 +48,7 @@ export function HeroSection({
         <Link href="/" className="tap-24 transition-colors hover:text-snow">
           Home
         </Link>
-        <span aria-hidden>·</span>
+        <span aria-hidden>/</span>
         {anime.type && (
           <>
             <Link
@@ -58,7 +57,7 @@ export function HeroSection({
             >
               {anime.type}
             </Link>
-            <span aria-hidden>·</span>
+            <span aria-hidden>/</span>
           </>
         )}
         <span className="truncate text-snow">{anime.title}</span>
@@ -93,19 +92,12 @@ export function HeroSection({
         </TiltCard>
 
         <div className="min-w-0 flex-1">
-          {anime.type && (
-            <span className="text-label mb-2 block text-frost">
-              {anime.type}
-              {year ? ` · ${year}` : ""}
-            </span>
-          )}
-
           <h1 className="text-hero text-balance text-snow [text-shadow:0_2px_16px_rgba(0,0,0,0.6)]">
             {anime.title}
           </h1>
 
           {altTitles.length > 0 && (
-            <p className="mt-2 text-sm italic text-faint">{altTitles.join(" · ")}</p>
+            <p className="mt-2 text-sm italic text-faint">{altTitles.join(", ")}</p>
           )}
 
           {/* Compact metadata row — only real, non-fabricated fields render. */}
@@ -138,7 +130,7 @@ export function HeroSection({
             )}
             <EpBadges sub={anime.episodes.sub} dub={anime.episodes.dub} />
             {anime.status && (
-              <span className="rounded-sm border border-line/60 bg-surface/50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider">
+              <span className="rounded-sm border border-line/60 bg-surface/50 px-2 py-1 text-[11px] font-semibold">
                 {anime.status}
               </span>
             )}
@@ -150,7 +142,7 @@ export function HeroSection({
                 <Link
                   key={g}
                   href={`/genre/${slugify(g)}`}
-                  className="rounded-[var(--radius-btn)] border border-line bg-surface/50 px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:border-frost/40 hover:text-frost"
+                  className="inline-flex h-8 items-center rounded-[var(--radius-btn)] border border-line bg-surface/50 px-3 text-xs font-medium text-muted transition-colors hover:border-frost/40 hover:text-frost"
                 >
                   {g}
                 </Link>

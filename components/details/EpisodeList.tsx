@@ -70,7 +70,7 @@ export function EpisodeList({
             ))}
           </div>
         )}
-        <div className="ml-auto flex items-center gap-2 rounded-sm border border-line bg-surface/60 px-3">
+        <div className="ml-auto flex items-center gap-2 rounded-sm border border-field bg-surface/60 px-3">
           <Search className="size-4 text-faint" />
           <input
             value={query}

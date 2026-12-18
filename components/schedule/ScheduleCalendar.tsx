@@ -74,7 +74,7 @@ export function ScheduleItemRow({
           </span>
         </span>
         {showComing && it.isUpcoming && (
-          <span className="shrink-0 self-start rounded-[var(--radius-btn)] bg-frost-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-frost">
+          <span className="shrink-0 self-start rounded-[var(--radius-btn)] bg-frost-soft px-2 py-0.5 text-[11px] font-bold text-frost">
             Coming
           </span>
         )}
@@ -141,7 +141,7 @@ export function ScheduleItemCard({ it }: { it: ScheduleItem }) {
             <span className="font-accent text-[11px] text-faint">Date TBD</span>
           )}
           {it.isUpcoming && (
-            <span className="rounded-[var(--radius-btn)] bg-frost-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-frost">
+            <span className="rounded-[var(--radius-btn)] bg-frost-soft px-2 py-0.5 text-[11px] font-bold text-frost">
               Coming
             </span>
           )}
@@ -317,9 +317,6 @@ export function ScheduleCalendar({
         )}
       </div>
 
-      <p className="mt-1 hidden font-accent text-xs text-faint sm:block">
-        Click a weekday to see its releases
-      </p>
     </div>
   );
 }

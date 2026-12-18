@@ -69,7 +69,7 @@ export function Footer() {
           </div>
 
           <p className="text-desc max-w-md text-muted">
-            Your destination for streaming anime in pure focus — thousands of episodes in HD,
+            Your destination for streaming anime in pure focus: thousands of episodes in HD,
             skip-intro, and continue-watching. No ads.
           </p>
 

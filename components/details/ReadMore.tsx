@@ -14,7 +14,7 @@ export function ReadMore({ text, clamp = 5 }: { text: string; clamp?: number }) 
   return (
     <div className="space-y-1.5">
       <p
-        className={cn("max-w-[72ch] text-desc text-muted/90", expanded ? "" : "overflow-hidden")}
+        className={cn("max-w-[65ch] text-desc text-muted/90", expanded ? "" : "overflow-hidden")}
         style={
           expanded
             ? undefined

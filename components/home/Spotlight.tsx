@@ -514,19 +514,13 @@ export function Spotlight({ items }: { items: SpotlightModel[] }) {
                 the shared container's left padding gutter (0 → ~20px wide,
                 text starts at 32px), so it never displaces the copy and both
                 edges stay flush with the sections below. Simplified to a
-                single hairline rule above and below the label; the rule pair
-                reads as a deliberate marker rather than decoration. */}
+                single hairline rule above and below the slide counter (the
+                tracked vertical "Featured" label was dropped as a tell). */}
             <div
               className="hero-in pointer-events-none absolute left-0 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-4 lg:flex"
               style={heroDelay(520)}
             >
               <span className="h-14 w-px bg-gradient-to-b from-transparent to-frost/50" />
-              <span
-                className="text-label text-frost"
-                style={{ writingMode: "vertical-rl", letterSpacing: "0.42em" }}
-              >
-                Featured
-              </span>
               <span
                 className="font-accent text-[11px] font-medium tabular-nums text-snow/65"
                 style={{ writingMode: "vertical-rl" }}

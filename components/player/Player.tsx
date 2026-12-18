@@ -1023,7 +1023,9 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
              jump because the parent flex-shrinks to 0. */}
             <div
               className={cn(
-                "overflow-hidden transition-[width,opacity] duration-200 ease-out",
+                // focus-within: keyboard users Tab onto the slider, so it must
+                // open (and not clip its focus ring) without a hover.
+                "overflow-hidden transition-[width,opacity] duration-200 ease-out focus-within:w-20 focus-within:overflow-visible focus-within:opacity-100",
                 showVolumeSlider ? "w-20 opacity-100" : "w-0 opacity-0",
                 // On touch (no hover) always show the slider so the user
                 // can find it. sm:hidden would block desktop; instead we
@@ -1077,7 +1079,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
             {/* C8 fix: current quality chip. Always visible so the user
              can see what they're getting, not just the settings panel. */}
             <span
-              className="hidden rounded-sm border border-white/15 bg-base/60 px-1.5 py-0.5 font-accent text-[11px] font-semibold uppercase tracking-wider text-muted backdrop-blur-sm sm:inline-block"
+              className="hidden rounded-sm border border-white/15 bg-base/60 px-1.5 py-0.5 font-accent text-[11px] font-semibold text-muted backdrop-blur-sm sm:inline-block"
               aria-live="polite"
               aria-label={`Current quality: ${level === -1 ? "Auto" : `${currentLevelHeight ?? ""}p`}`}
             >

@@ -28,7 +28,7 @@ function buildSortOptions(supported: SortOption[]): FilterOption[] {
 /**
  * The shared discovery toolbar, styled to the reference design: one row of
  * glass pills — Search, Type, Genre, Status, sort — then a sliders affordance
- * and a warm "Filter" action pill, with a `N anime` count and the Grid/List
+ * and a "Filter" action pill, with a `N anime` count and the Grid/List
  * toggle on the right of the count line.
  *
  * Honesty rules (repo constraint `ui_no_decorative_dead_controls`):
@@ -176,7 +176,7 @@ export function DiscoveryToolbar({
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Search…"
             autoComplete="off"
-            className="h-11 w-full rounded-[var(--radius-btn)] border border-line bg-base/40 pl-9 pr-3 text-sm text-snow outline-none transition-colors duration-200 placeholder:text-faint hover:border-frost/40 focus-visible:border-frost/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
+            className="h-11 w-full rounded-[var(--radius-btn)] border border-field bg-base/40 pl-9 pr-3 text-sm text-snow outline-none transition-colors duration-200 placeholder:text-faint hover:border-frost/40 focus-visible:border-frost/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
           />
         </div>
 
@@ -238,20 +238,23 @@ export function DiscoveryToolbar({
           <SlidersHorizontal className="size-4" />
         </span>
 
-        {/* The warm action pill. When a genre draft or collection draft is
-            pending it APPLIES the selection ("Filter"); otherwise, with
-            filters applied, it clears them ("Clear"). At rest with nothing
-            pending or applied it is honestly dimmed and inert. */}
+        {/* The action pill. When a genre draft or collection draft is
+            pending it APPLIES the selection ("Filter", the frost primary);
+            otherwise, with filters applied, it clears them ("Clear", a quiet
+            outline: a secondary action must not outshout the page). At rest
+            with nothing pending or applied it is honestly dimmed and inert. */}
         <button
           type="button"
           onClick={pending ? onApply : onClear}
           disabled={!pending && !active}
           aria-busy={busy || undefined}
           className={cn(
-            "flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-btn)] border px-4 text-sm font-semibold transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral",
-            pending || active
-              ? "border-coral bg-coral on-coral press"
-              : "cursor-not-allowed border-coral/30 bg-coral/25 text-coral/70",
+            "flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-btn)] border px-4 text-sm font-semibold transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+            pending
+              ? "border-frost bg-frost on-frost press"
+              : active
+                ? "border-field text-snow hover:border-frost/60 hover:text-frost press"
+                : "cursor-not-allowed border-line text-faint",
           )}
         >
           <Funnel className={cn("size-4", busy && "animate-pulse")} />

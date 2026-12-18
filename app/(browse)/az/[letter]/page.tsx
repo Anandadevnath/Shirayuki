@@ -40,11 +40,12 @@ export default async function BrowsePage({ params, searchParams }: Props) {
       {/* ── Hero + alphabet, one centred block ── */}
       <header className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <p className="text-label flex items-center gap-1.5 text-frost">
-            <Compass className="size-3.5" aria-hidden />
-            THE ANIME LIBRARY
-          </p>
-          <h1 className="text-page">Explore the Anime Universe</h1>
+          {/* The plain label is the heading; the figurative "Explore the
+              Anime Universe" heading and its kicker were cut. */}
+          <h1 className="text-page">
+            <Compass className="mr-2 inline size-6 -translate-y-0.5 text-frost" aria-hidden />
+            The anime library
+          </h1>
           <p className="max-w-2xl text-desc text-muted">
             From timeless classics to the latest releases, discover anime by title.
           </p>
