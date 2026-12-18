@@ -119,7 +119,7 @@ export function TiltCard({
       {live && glow && (
         <motion.span
           aria-hidden
-          className="tilt-glow pointer-events-none absolute -inset-1/3 bg-[radial-gradient(circle_at_center,color-mix(in_oklch,var(--color-frost)_26%,transparent),transparent_62%)]"
+          className="tilt-glow pointer-events-none absolute -inset-1/3 bg-[radial-gradient(circle_at_center,color-mix(in_oklch,var(--color-frost)_16%,transparent),transparent_62%)]"
           style={{ x: glowX, y: glowY }}
         />
       )}

@@ -1,0 +1,467 @@
+// Shirayuki backend schema.
+//
+// Runtime uses the POOLED connection (DATABASE_URL); `prisma migrate` uses the
+// DIRECT (non-pooled) connection (DIRECT_URL). Keep both in sync in .env.
+//
+// NOTE: two PARTIAL UNIQUE INDEXES for AnimeMapping cannot be expressed in the
+// Prisma schema DSL and are added by hand in the migration SQL:
+//   · one `verified` mapping per provider anime  → UNIQUE(providerId) WHERE status='verified'
+//   · two provider anime can't verifiably claim one MAL id
+//                                                 → UNIQUE(anilistId)      WHERE status='verified'
+// See prisma/migrations/*/migration.sql and backend/README.md §mapping.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+  runtime  = "nodejs"
+  moduleFormat = "esm"
+}
+
+// Prisma 7: connection URLs live in prisma.config.ts (CLI/migrate) and in the
+// PrismaClient driver adapter (lib/db.ts, runtime). Only the provider stays here.
+datasource db {
+  provider = "postgresql"
+}
+
+/* ── Auth.js (Prisma adapter) ─────────────────────────────────────────────── */
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  // Credentials sign-in. Null for users who only ever link an OAuth identity
+  // (MAL is NOT a login identity, so in practice this is set for every account).
+  passwordHash  String?
+  name          String?
+  image         String?
+  // Bumped on password change → older JWTs are rejected (session-epoch.ts).
+  sessionEpoch  Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  passwordResetTokens PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  settings      UserSettings?
+  watchHistory  WatchHistoryEntry[]
+  episodeProgress EpisodeProgress[]
+  watchlist     WatchlistEntry[]
+  trackerConnections TrackerConnection[]
+  syncJobs      SyncJob[]
+  syncEvents    SyncEvent[]
+  notificationPreference NotificationPreference?
+  notifications NotificationRecord[]
+  importTokens  ImportToken[]
+  playbackReports PlaybackReport[]
+
+  @@index([createdAt])
+}
+
+// Auth.js OAuth adapter table (unused for login today, kept for the adapter contract).
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Password reset / email verification tokens. Store only the HASH of the token.
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expires   DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expires   DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/* ── Settings ─────────────────────────────────────────────────────────────── */
+
+model UserSettings {
+  userId String @id
+  // Profile
+  username    String? @unique
+  displayName String?
+  bio         String?
+  website     String?
+  avatarUrl   String?
+
+  // Playback prefs
+  resumePlayback        Boolean @default(true)
+  autoSkipIntro         Boolean @default(false)
+  autoSkipOutro         Boolean @default(false)
+  autoPlayNext          Boolean @default(true)
+  seekInterval          Int     @default(10)
+  preferredQuality      String  @default("auto")
+  preferredCategory     String  @default("sub")
+  defaultVolume         Float   @default(1)
+  startMuted            Boolean @default(false)
+  playbackRate          Float   @default(1)
+  captionsEnabled       Boolean @default(false)
+
+  // General prefs
+  theme                 String  @default("dark")
+  reduceMotion          Boolean @default(false)
+
+  // Watchlist / tracking prefs
+  trackingEnabled       Boolean @default(true)
+  completionThreshold   Int     @default(80) // percent
+  autoManageWatchlist   Boolean @default(true)
+  autoRemoveCompleted   Boolean @default(false)
+
+  // Notifications
+  browserNotifications  Boolean @default(false)
+  notifyNewEpisodes     Boolean @default(true)
+  notifySyncErrors      Boolean @default(true)
+
+  // Integrity flags
+  onboardedAt           DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/* ── Watch progress ───────────────────────────────────────────────────────── */
+
+// One row per (user, anime) — the "continue watching" summary.
+model WatchHistoryEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  animeId   String // provider slug, e.g. "witch-hat-atelier-18133"
+  title     String
+  poster    String?
+  category  String   @default("sub")
+  server    String   @default("")
+  // pointer to the most recent episode watched for this title
+  episodeId String
+  episodeNumber Int
+  seconds   Float    @default(0)
+  duration  Float    @default(0)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, animeId])
+  @@index([userId, updatedAt])
+}
+
+// One row per (user, episode) — the fine-grained resume + completion record.
+model EpisodeProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  animeId   String
+  episodeId String // opaque provider episode id (never parsed)
+  episodeNumber Int
+  title     String?
+  poster    String?
+  category  String   @default("sub")
+  server    String   @default("")
+  positionSec Float  @default(0)
+  durationSec Float  @default(0)
+  progressPct Float  @default(0)
+  completed   Boolean @default(false)
+  completedAt DateTime?
+  // Idempotency: `${userId}:${episodeId}:${floor(positionSec)}` — replays are no-ops.
+  completionEventId String?
+  lastWatchedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, episodeId])
+  @@index([userId, lastWatchedAt])
+  @@index([userId, animeId])
+}
+
+/* ── Watchlist ────────────────────────────────────────────────────────────── */
+
+enum WatchlistStatus {
+  WATCHING
+  PLANNING
+  COMPLETED
+  ON_HOLD
+  DROPPED
+}
+
+enum WatchlistStatusSource {
+  MANUAL
+  AUTO
+}
+
+model WatchlistEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  animeId     String
+  title       String
+  poster      String?
+  type        String?
+  totalEpisodes Int? // cached, may be null when unknown/unreliable
+  watchedEpisodes Int @default(0)
+  lastWatchedEp Int?
+  status      WatchlistStatus @default(PLANNING)
+  statusSource WatchlistStatusSource @default(MANUAL)
+  addedAt     DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, animeId])
+  @@index([userId, status])
+  @@index([userId, updatedAt])
+}
+
+/* ── Tracker connections (AniList, MyAnimeList) ───────────────────────────── */
+
+enum TrackerProvider {
+  ANILIST
+  MYANIMELIST
+}
+
+model TrackerConnection {
+  id          String   @id @default(cuid())
+  userId      String
+  provider    TrackerProvider
+  // AES-256-GCM encrypted (see backend/utils/crypto.ts) — never stored plaintext.
+  accessTokenEnc  String
+  refreshTokenEnc String?
+  expiresAt   DateTime?
+  scope       String?
+  // Provider-agnostic identity of the linked account (AniList numeric id /
+  // username; MAL numeric id / username). Named generically so one column set
+  // serves every provider.
+  trackerUserId   String?
+  trackerUsername String?
+  // When a refresh/authorize fails with revoked/invalid token → true → reconnect.
+  revoked     Boolean  @default(false)
+  lastSyncAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+}
+
+/* ── MAL identity mapping (candidate vs verified) ─────────────────────────── */
+// Candidate rows hold every scored search result. Verified rows are the single
+// accepted binding per provider anime (partial unique indexes in the migration).
+
+enum MappingStatus {
+  CANDIDATE
+  VERIFIED
+  REJECTED
+}
+
+enum MappingSource {
+  SEARCH
+  USER
+}
+
+model AnimeMapping {
+  id           String   @id @default(cuid())
+  providerId   String // Shirayuki/HiAnime slug
+  // Exactly one of the external ids is set per row, depending on `provider`:
+  // ANILIST rows carry `anilistId`; MYANIMELIST rows carry `malId`. Both are
+  // nullable so a single table serves every provider — the app never mixes
+  // them on one row, and the partial unique indexes below enforce per-provider
+  // uniqueness.
+  anilistId    Int?
+  malId        Int?
+  provider     TrackerProvider @default(ANILIST)
+  title        String?
+  anilistTitle String?
+  confidence   Float    @default(0)
+  score        Float    @default(0)
+  source       MappingSource @default(SEARCH)
+  status       MappingStatus @default(CANDIDATE)
+  verifiedAt   DateTime?
+  lastValidatedAt DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([providerId, anilistId])
+  @@unique([providerId, malId])
+  @@index([providerId, status])
+  @@index([anilistId, status])
+  @@index([malId, status])
+}
+
+/* ── Sync queue ───────────────────────────────────────────────────────────── */
+
+enum SyncOperation {
+  UPDATE_PROGRESS
+  UPDATE_STATUS
+  FULL_SYNC
+}
+
+enum SyncJobStatus {
+  PENDING
+  PROCESSING
+  RETRY_SCHEDULED
+  COMPLETED
+  PERMANENTLY_FAILED
+}
+
+model SyncJob {
+  id           String   @id @default(cuid())
+  userId       String
+  provider     TrackerProvider
+  mappingId    String?
+  operation    SyncOperation
+  // Snapshot of what to push (progress %, status, watched count) — kept on the
+  // job so a retry is deterministic even if local state changes meanwhile.
+  progressSnapshot Json?
+  // Unique per logical operation; re-enqueue of a completed op is a no-op.
+  idempotencyKey String  @unique
+  attempts     Int      @default(0)
+  nextRetryAt  DateTime?
+  status       SyncJobStatus @default(PENDING)
+  // Atomic-claim lease. NULL means "claimable" (a fresh job), so the claim
+  // predicate must explicitly allow NULL — `leaseExpiresAt < now` alone is falsy.
+  leaseOwner   String?
+  leaseExpiresAt DateTime?
+  lastError    String?
+  createdAt    DateTime @default(now())
+  completedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextRetryAt])
+  @@index([status, leaseExpiresAt])
+  @@index([userId, createdAt])
+}
+
+model SyncEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  provider  TrackerProvider
+  jobId     String?
+  operation String
+  ok        Boolean
+  detail    String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/* ── Notifications ────────────────────────────────────────────────────────── */
+
+model NotificationPreference {
+  userId String @id
+  browserEnabled Boolean @default(false)
+  newEpisodes    Boolean @default(true)
+  syncErrors     Boolean @default(true)
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotificationRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String
+  title     String
+  body      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/* ── Playback reports ─────────────────────────────────────────────────────── */
+
+/// A user-submitted playback issue. Anonymous reports are allowed (userId null);
+/// the row is never surfaced back to the client beyond a receipt id.
+model PlaybackReport {
+  id            String   @id @default(cuid())
+  userId        String?
+  animeId       String
+  episodeId     String?
+  episodeNumber Int?
+  category      String
+  message       String?
+  server        String?
+  audio         String?
+  createdAt     DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([animeId, createdAt])
+  @@index([userId, createdAt])
+}
+
+/* ── Import preview tokens (single-use, expiring) ─────────────────────────── */
+
+model ImportToken {
+  id          String   @id @default(cuid())
+  userId      String
+  tokenHash   String   @unique
+  payloadHash String
+  summary     Json
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

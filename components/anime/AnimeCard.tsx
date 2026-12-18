@@ -120,14 +120,14 @@ export const AnimeCard = memo(function AnimeCard({
             get the same affordance; the global :focus-visible ring or the
             in-frame frost ring makes the focus location obvious
           All transform-only → neighboring cards never move. */}
-      <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
+      <div className="relative transform-gpu transition-transform duration-150 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-[0.5rem] shadow-[var(--shadow-soft)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[0.5rem] opacity-0 shadow-[var(--shadow-frost)] transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="pointer-events-none absolute inset-0 rounded-[0.5rem] opacity-0 shadow-[var(--shadow-frost)] transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
         />
 
         {/* Frame: static `ring-1 ring-line` so the resting state is identical
@@ -149,12 +149,13 @@ export const AnimeCard = memo(function AnimeCard({
               default outline is clipped by the card frame. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
           />
-          {/* Poster — gentle cinematic push-in on hover/focus (1.05: reads
-              as a breath, not a zoom; transform-only so rails and grids
-              never reflow). */}
-          <div className="absolute inset-0 transform-gpu transition-transform duration-300 ease-out group-hover:scale-[1.05] group-focus-visible:scale-[1.05]">
+          {/* Poster — static. The old 1.05 push-in made the compositor
+              re-rasterise the full poster every frame inside the tilting 3D
+              frame (profiled: ~40% of hover frame time); the tilt + lift
+              already carry the hover. */}
+          <div className="absolute inset-0">
             {poster}
           </div>
 
@@ -173,7 +174,7 @@ export const AnimeCard = memo(function AnimeCard({
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/75 to-transparent opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/75 to-transparent opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
           />
 
           {/* Top-left overlay — an incoming `topLeftBadge` (e.g. RankedGrid's
@@ -223,7 +224,7 @@ export const AnimeCard = memo(function AnimeCard({
                 flattens the movement. */}
             <div
               className={cn(
-                "flex translate-y-1 transform-gpu items-center gap-2 pt-2.5 opacity-0 transition-[transform,opacity] duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100",
+                "flex translate-y-1 transform-gpu items-center gap-2 pt-2.5 opacity-0 transition-[transform,opacity] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100",
                 revealRowClassName,
               )}
             >
