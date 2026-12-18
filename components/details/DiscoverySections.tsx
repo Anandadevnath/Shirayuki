@@ -34,7 +34,6 @@ export async function DiscoverySections({ animeId }: { animeId: string }) {
     <>
       <Rail
         title="Trending"
-        eyebrow="Airing now"
         items={trending.map(scheduleItemToCard)}
       />
       {/* Ongoing is the broader airing set; only render it when it adds items
@@ -42,7 +41,6 @@ export async function DiscoverySections({ animeId }: { animeId: string }) {
       {ongoing.length > trending.length && (
         <Rail
           title="Ongoing"
-          eyebrow="Currently airing"
           items={ongoing.map(scheduleItemToCard)}
         />
       )}

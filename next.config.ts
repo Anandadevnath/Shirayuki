@@ -23,6 +23,9 @@ const POSTER_HOSTS = [
   // Missing from the allowlist earlier → runtime "next-image-unconfigured-host"
   // exception on the home Spotlight slide 0 + any card using `<Image>`.
   "hianime.at",
+  // hianime moved its media storage to the .fm domain (banners/posters now
+  // served from hianime.fm/storage/media/...).
+  "hianime.fm",
   // Schedule detail-page posters sometimes resolve to MAL's CDN (the release
   // calendar enriches airing titles from their own pages, which occasionally
   // point at myanimelist artwork). Without this, those calendar cards throw

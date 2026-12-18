@@ -33,7 +33,6 @@ export function ReleaseSchedule({ data }: { data: ScheduleModel }) {
   return (
     <section>
       <SectionHeader
-        eyebrow="Weekly"
         title="Release Calendar"
         href="/schedule"
         seeAllLabel="Full schedule"

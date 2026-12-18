@@ -118,7 +118,7 @@ export function EpisodeSidebar({
             aria-pressed={captions}
             aria-label={captions ? "Hide captions" : "Show captions"}
             className={cn(
-              "font-accent text-xs font-semibold transition-colors",
+              "grid size-7 shrink-0 place-items-center rounded-[var(--radius-btn)] font-accent text-xs font-semibold transition-colors",
               captions ? "text-warning" : "text-muted hover:text-snow",
             )}
           >
@@ -277,7 +277,7 @@ export function EpisodeSidebar({
                   {e.title ?? `Episode ${e.number}`}
                 </span>
                 {e.isFiller && (
-                  <span className="shrink-0 rounded-sm bg-warning/15 px-1.5 py-0.5 text-[10px] text-warning">
+                  <span className="shrink-0 rounded-sm bg-warning/15 px-1.5 py-0.5 text-[11px] text-warning">
                     F
                   </span>
                 )}

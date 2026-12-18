@@ -13,10 +13,10 @@ export function QuickLists({ completed }: { completed: AnimeCardModel[] }) {
 
   return (
     <section className="laser-frame laser-live glass flex min-w-0 flex-col rounded-lg p-4 sm:p-5">
-      <CinematicHeader title="Latest Completed" eyebrow="Finished">
+      <CinematicHeader title="Latest Completed">
         <Link
           href="/category/latest-completed"
-          className="text-sm text-muted transition-colors hover:text-frost"
+          className="tap-24 text-sm text-muted transition-colors hover:text-frost"
         >
           View more
         </Link>
@@ -24,11 +24,9 @@ export function QuickLists({ completed }: { completed: AnimeCardModel[] }) {
       {/* Grid flows top-down with uniform row/column gaps so the cards "perfectly
           adjust" to the panel — no uneven content-between stretching the gap
           between row 1 and row 2. Slightly tighter column gap makes the cards
-          a touch wider so they fill more of the panel width. `.grid-in` is the
-          same opacity-only one-shot entrance as <Grid>: additive (never a
-          hidden-until-hydrated wrapper), so the grid cross-fades in as ONE unit
-          and the cards stay visible from frame 0. */}
-      <div className="grid-in grid flex-1 grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          a touch wider so they fill more of the panel width. No `.grid-in`
+          entrance fade: see <Grid>. */}
+      <div className="grid flex-1 grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {completed.map((a) => (
           <AnimeCard key={a.id} anime={a} />
         ))}

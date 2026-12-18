@@ -91,7 +91,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[var(--radius-btn)] border px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider",
+        "inline-flex items-center gap-1.5 rounded-[var(--radius-btn)] border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
         cls,
       )}
     >
@@ -135,7 +135,7 @@ function StatCard({
           <Icon className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[9px] font-semibold uppercase tracking-widest text-faint">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-faint">
             {label}
           </p>
           <p className="truncate text-sm font-semibold text-snow">{value}</p>
@@ -179,7 +179,7 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
           <Sparkles className="size-3" />
           Now Streaming
         </span>
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-faint">
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-faint">
           <span className="font-accent">
             {category.toUpperCase()} · EP {epNum}
           </span>
@@ -256,7 +256,7 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
                 className="title-rise flex flex-wrap items-center gap-2 pt-1"
                 style={revealDelay(200)}
               >
-                <span className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-warning">
+                <span className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-warning">
                   {anime.rating}
                 </span>
               </div>
@@ -273,7 +273,7 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
                 <button
                   key={g}
                   type="button"
-                  className="genre-pill rounded-[var(--radius-btn)] border border-frost/25 bg-gradient-to-br from-frost/15 to-frost/5 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-frost shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:border-frost/60 hover:from-frost/25 hover:to-frost/10"
+                  className="genre-pill rounded-[var(--radius-btn)] border border-frost/25 bg-frost/10 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-frost shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:border-frost/60 hover:bg-frost/20"
                 >
                   {g}
                 </button>
@@ -414,7 +414,7 @@ function ActionButtons({
             "press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] border px-3.5 transition-colors duration-300",
             inList
               ? "border-frost/70 bg-frost/30 text-snow"
-              : "border-frost/40 bg-gradient-to-br from-frost/20 to-frost/5 text-frost hover:border-frost/70 hover:from-frost/30 hover:to-frost/10",
+              : "border-frost/40 bg-frost/10 text-frost hover:border-frost/70 hover:bg-frost/20",
           )}
         >
           {inList ? <Check className="size-3.5" /> : <Plus className="size-3.5 transition-transform group-hover:rotate-90" />}

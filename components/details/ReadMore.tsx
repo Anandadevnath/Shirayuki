@@ -14,7 +14,7 @@ export function ReadMore({ text, clamp = 5 }: { text: string; clamp?: number }) 
   return (
     <div className="space-y-1.5">
       <p
-        className={cn("text-desc text-muted/90", expanded ? "" : "overflow-hidden")}
+        className={cn("max-w-[72ch] text-desc text-muted/90", expanded ? "" : "overflow-hidden")}
         style={
           expanded
             ? undefined
@@ -31,7 +31,7 @@ export function ReadMore({ text, clamp = 5 }: { text: string; clamp?: number }) 
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        className="text-meta inline-flex items-center gap-1 font-semibold text-frost transition-colors hover:text-snow"
+        className="tap-24 text-meta inline-flex items-center gap-1 font-semibold text-frost transition-colors hover:text-snow"
       >
         {expanded ? "Read less" : "Read more"}
         <span

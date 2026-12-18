@@ -3,7 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Captions, Mic, ServerCog } from "lucide-react";
-import { getAnime, getAnimeSeasons, getEpisodes, getServers, getSources, safe, withTimeout } from "@/lib/api";
+import {
+  altServers,
+  findAlternates,
+  getAnime,
+  getAnimeSeasons,
+  getEpisodes,
+  getServers,
+  getSources,
+  safe,
+  withTimeout,
+} from "@/lib/api";
 import type { ServerModel, SourcesModel } from "@/lib/providers/types";
 import { ErrorState } from "@/components/common/States";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -12,6 +22,7 @@ import { EpisodeSidebar } from "@/components/details/EpisodeSidebar";
 import { DetailBackdrop } from "@/components/details/DetailBackdrop";
 import { FranchiseTimeline } from "@/components/details/FranchiseTimeline";
 import { PlayerLoader } from "@/components/player/PlayerLoader";
+import { WatchStage } from "@/components/watch/WatchStage";
 import { cn } from "@/lib/utils/cn";
 
 // Dynamic by necessity (SEC-02): this route resolves an ephemeral stream URL
@@ -60,10 +71,38 @@ export default async function WatchPage({ params, searchParams }: Props) {
   const episodeId = safeDecode(ep);
   const epNum = epNumberOf(episodeId);
 
+  // Warm the franchise timeline now (~4s cold scrape): <FranchiseRail> awaits
+  // the same cache()d promise, so it streams in right after the player
+  // instead of starting its fetch only once the source loop is done.
+  void safe(() => getAnimeSeasons(id));
+  const detailP = safe(() => getAnime(id));
+  // Backup providers are matched by title, so the lookup chains off the
+  // detail fetch. findAlternates bounds each provider search itself.
+  const altsP = detailP.then(async (r) => {
+    if (!r.ok || !r.data) return [];
+    const res = await safe(() => findAlternates(r.data!));
+    return res.ok ? res.data : [];
+  });
+  const serversP = safe(() => getServers(episodeId, epNum));
+  // Start the likely first hianime source as soon as the server list lands,
+  // so its upstream scrape (the slowest call, ~3s cold) overlaps the detail,
+  // episode and backup lookups instead of queueing behind them.
+  const firstP = serversP.then((r) => {
+    if (!r.ok || server?.startsWith("alt:")) return null;
+    const c = cat === "dub" && r.data.dub.length ? "dub" : "sub";
+    const list = c === "dub" ? r.data.dub : r.data.sub;
+    const s = list.find((x) => x.nameId === server) ?? list[0];
+    if (!s) return null;
+    return {
+      nameId: s.nameId,
+      category: c,
+      res: withTimeout(getSources(episodeId, epNum, s.nameId, c), 12_000, `sources:${s.nameId}`),
+    };
+  });
   const [detailRes, epsRes, serversRes] = await Promise.all([
-    safe(() => getAnime(id)),
+    detailP,
     safe(() => getEpisodes(id)),
-    safe(() => getServers(episodeId, epNum)),
+    serversP,
   ]);
 
   if (!detailRes.ok || !detailRes.data) notFound();
@@ -72,43 +111,80 @@ export default async function WatchPage({ params, searchParams }: Props) {
   // New v2 episodeIds are opaque hashes — resolve the real episode number
   // from the episode list instead of trusting a regex on the id.
   const displayEp = episodes.find((e) => e.episodeId === episodeId)?.number ?? epNum;
-  const servers = serversRes.ok
+  const hiServers = serversRes.ok
     ? serversRes.data
     : { sub: [], dub: [], animeId: id, episode: epNum };
 
+  // Backups only hold up the first source when they decide what plays: a
+  // backup picked in the URL, or DUB asked for with no hianime dub.
+  const altsFirst = !!server?.startsWith("alt:") || (cat === "dub" && !hiServers.dub.length);
+  let alts = altsFirst ? await altsP : null;
   const category: "sub" | "dub" =
-    cat === "dub" && servers.dub.length ? "dub" : "sub";
+    cat === "dub" && (hiServers.dub.length || altServers(alts ?? [], "dub").length) ? "dub" : "sub";
+  const hiPool = category === "dub" ? hiServers.dub : hiServers.sub;
+  const preferFirst = (list: ServerModel[]) => {
+    const p = list.find((s) => s.nameId === server);
+    return p ? [p, ...list.filter((s) => s !== p)] : list;
+  };
+
+  // Server failover is a genuine SEQUENTIAL dependency: each candidate must be
+  // tried (and fail) before the next is meaningful, so this cannot be raced.
+  // Each attempt gets a 12s deadline, and each group a budget: a gated
+  // hianime (12s per dead server) must not eat the time the backups need, and
+  // dead backups must not stall first paint. The player's mid-playback
+  // failover still gets every candidate.
+  const hiDeadline = Date.now() + 15_000;
+  let altDeadline: number | null = null;
+  const first = await firstP;
+  type Hit = { server: ServerModel; source: SourcesModel };
+  const tryCandidates = async (list: ServerModel[]): Promise<Hit | null> => {
+    for (const candidate of list) {
+      if (candidate.nameId.startsWith("alt:")) {
+        altDeadline ??= Date.now() + 20_000;
+        if (Date.now() > altDeadline) return null;
+      } else if (Date.now() > hiDeadline) {
+        continue;
+      }
+      const res =
+        first && first.nameId === candidate.nameId && first.category === category
+          ? await first.res
+          : await withTimeout(
+              // Backup providers look episodes up by number, so pass the real
+              // one (epNum is a regex guess on an opaque hash).
+              getSources(episodeId, displayEp, candidate.nameId, category),
+              12_000,
+              `sources:${candidate.nameId}`,
+            );
+      if (res.ok && res.data) return { server: candidate, source: res.data };
+    }
+    return null;
+  };
+  let hit: Hit | null;
+  if (alts) {
+    hit = await tryCandidates(preferFirst([...hiPool, ...altServers(alts, category)]));
+  } else {
+    hit = await tryCandidates(preferFirst(hiPool));
+    alts = await altsP;
+    hit ??= await tryCandidates(altServers(alts, category));
+  }
+  const sources = hit?.source ?? null;
+
+  // hianime servers first, then backup providers (see lib/providers/hybrid).
+  const servers = {
+    ...hiServers,
+    sub: [...hiServers.sub, ...altServers(alts, "sub")],
+    dub: [...hiServers.dub, ...altServers(alts, "dub")],
+  };
   const pool: ServerModel[] = category === "dub" ? servers.dub : servers.sub;
   const preferred = pool.find((s) => s.nameId === server) ?? pool[0] ?? null;
+  const chosen = hit?.server ?? preferred;
+  const ordered = preferFirst(pool);
 
   const currentIdx = episodes.findIndex((e) => e.episodeId === episodeId);
   const nextEp = currentIdx >= 0 ? episodes[currentIdx + 1] : undefined;
+  const prevEp = currentIdx > 0 ? episodes[currentIdx - 1] : undefined;
   const nextHref = nextEp ? `/watch/${id}/${encodeURIComponent(nextEp.episodeId)}` : null;
-
-  const ordered = preferred
-    ? [preferred, ...pool.filter((s) => s.nameId !== preferred.nameId)]
-    : [];
-  let chosen: ServerModel | null = preferred;
-  let sources: SourcesModel | null = null;
-  // Server failover is a genuine SEQUENTIAL dependency: each candidate must be
-  // tried (and fail) before the next is meaningful, so this cannot be raced.
-  // To keep it from ever hanging the render on a stalled server, each attempt
-  // gets an explicit deadline (12s) — long enough for the client's own retry
-  // budget, short enough that a dead server only costs one bounded wait before
-  // the loop moves on. Once a source resolves, the loop breaks and the player
-  // renders; nothing after it waits on the remaining servers.
-  for (const candidate of ordered) {
-    const res = await withTimeout(
-      getSources(episodeId, epNum, candidate.nameId, category),
-      12_000,
-      `sources:${candidate.nameId}`,
-    );
-    if (res.ok && res.data) {
-      chosen = candidate;
-      sources = res.data;
-      break;
-    }
-  }
+  const prevHref = prevEp ? `/watch/${id}/${encodeURIComponent(prevEp.episodeId)}` : null;
 
   const playerSrc = sources
     ? `/api/stream?url=${encodeURIComponent(sources.m3u8)}${
@@ -137,10 +213,19 @@ export default async function WatchPage({ params, searchParams }: Props) {
       <DetailBackdrop src={backgroundSrc} />
 
       {/* ============== Row 1: Player + Episode Sidebar (synced height) ============== */}
-      <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_360px]">
-        {/* ── Left column: player, then the episode-meta panel ─────── */}
-        <div className="flex min-w-0 flex-col gap-4">
-        {/* ── Player container ──────────────────────────────────────── */}
+      <WatchStage
+        anime={{
+          id,
+          title: anime.title,
+          poster: anime.poster,
+          type: anime.type ?? null,
+          totalEpisodes: episodes.length || null,
+        }}
+        prevHref={prevHref}
+        nextHref={nextHref}
+        skipAvailable={{ intro: Boolean(sources?.intro), outro: Boolean(sources?.outro) }}
+        report={{ episodeId, episodeNumber: displayEp, server: chosen?.name ?? null, audio: category }}
+        player={
         <div className="laser-frame glass watch-glass relative flex min-w-0 flex-col overflow-hidden rounded-md">
           <div className="relative">
             {playerSrc && sources ? (
@@ -158,7 +243,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
                 // the user's timestamp. Empty when there is only one server.
                 failover={{
                   episodeId,
-                  episodeNumber: epNum,
+                  episodeNumber: displayEp,
                   category,
                   servers: ordered
                     .filter((s) => s.nameId !== chosen?.nameId)
@@ -169,7 +254,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
                   title: anime.title,
                   poster: anime.poster,
                   episodeId,
-                  episodeNumber: epNum,
+                  episodeNumber: displayEp,
                   category,
                   server: chosen?.nameId ?? "",
                 }}
@@ -188,20 +273,22 @@ export default async function WatchPage({ params, searchParams }: Props) {
             )}
           </div>
         </div>
-
-        {/* ── Episode Meta panel (title + SUB/DUB + server) ────────── */}
-        {/* Separate laser-edged glass panel below the player, rather than a
-            strip inside the player frame. It carries the single `.laser-live`
-            spinning comet for this viewport (the player keeps the static
-            `laser-frame` aura), so the animated border lives here while the
-            one-comet-per-viewport paint-cost guardrail still holds. */}
-        <div className="laser-frame laser-live glass watch-glass relative flex min-w-0 flex-col overflow-hidden rounded-md">
+        }
+        metaContent={
+        <>
+          {/* Episode-meta INNER content. WatchStage wraps this in the meta
+              panel (`laser-frame laser-live glass …`) and renders the toolbar at
+              the top of that same container. */}
           {/* ── Title strip ─────────────────────────────────────────── */}
           <div className="border-b border-white/10 bg-surface/40 px-5 py-4 backdrop-blur-sm sm:px-6">
             <h1 className="text-title text-snow sm:text-[1.375rem]">{anime.title}</h1>
             <p className="text-meta mt-0.5 text-muted">
-              Episode {epNum}
-              {episodes[currentIdx]?.title ? ` · ${episodes[currentIdx]?.title}` : ""}
+              Episode {displayEp}
+              {/* Upstream often titles episodes just "Episode N"; skip the echo. */}
+              {episodes[currentIdx]?.title &&
+              !/^episode\s+\d+$/i.test(episodes[currentIdx].title!.trim())
+                ? ` · ${episodes[currentIdx]?.title}`
+                : ""}
             </p>
           </div>
 
@@ -268,10 +355,10 @@ export default async function WatchPage({ params, searchParams }: Props) {
               </div>
             )}
           </div>
-        </div>
-        </div>
-
-        {/* ── Episode Sidebar (height syncs with player) ──────────── */}
+        </>
+        }
+        sidebar={
+        /* ── Episode Sidebar (height syncs with player) ──────────── */
         <EpisodeSidebar
           animeId={id}
           episodes={episodes}
@@ -282,7 +369,8 @@ export default async function WatchPage({ params, searchParams }: Props) {
           subHref={servers.sub.length ? swHref("sub", preferred?.nameId) : null}
           dubHref={servers.dub.length ? swHref("dub", preferred?.nameId) : null}
         />
-      </div>
+        }
+      />
 
       {/* ============== Rows 2+: franchise, details ============== */}
       <div className="section-stack mt-[var(--space-section)]">

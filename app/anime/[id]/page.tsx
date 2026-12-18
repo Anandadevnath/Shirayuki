@@ -7,6 +7,10 @@ import {
   getAnimeSeasons,
   getAnimeArt,
   safe,
+  withTimeout,
+  type AnimeArtBundle,
+  type Result,
+  type SeasonModel,
 } from "@/lib/api";
 import { DetailBackdrop } from "@/components/details/DetailBackdrop";
 import { HeroSection } from "@/components/details/HeroSection";
@@ -43,21 +47,23 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function AnimePage({ params }: Params) {
   const { id } = await params;
 
-  // Phase 1 — every call is independent and none blocks on the schedule.
-  // `getAnime` is the only REQUIRED call (notFound on failure); the rest are
-  // optional sections that hide gracefully on failure.
-  const [detailRes, epRes, seasonsRes, artRes] = await Promise.all([
+  // Phase 1 — `getAnime` is the only REQUIRED call (notFound on failure).
+  // Seasons and art are 4–5s scrapes when cold, so they no longer block first
+  // paint: both start now, and <DetailExtras> streams the rails that need them
+  // (cache() hands it these same promises). The info panel waits at most
+  // 1.2s for art's producer credits, which only fill gaps in the detail data.
+  const seasonsP = safe(() => getAnimeSeasons(id));
+  const artP = getAnimeArt(id);
+  const [detailRes, epRes, artRes] = await Promise.all([
     safe(() => getAnime(id)),
     safe(() => getEpisodes(id)),
-    safe(() => getAnimeSeasons(id)),
-    safe(() => getAnimeArt(id)),
+    withTimeout(artP, 1_200, "art"),
   ]);
 
   if (!detailRes.ok || !detailRes.data) notFound();
   const a = detailRes.data;
   const episodes = epRes.ok ? epRes.data.episodes : [];
   const firstEpisode = episodes[0] ?? null;
-  const seasons = seasonsRes.ok ? seasonsRes.data?.filter(Boolean) ?? [] : [];
   const art = artRes.ok && artRes.data ? artRes.data : null;
 
   // The "Next episode" card is a streamed island (see NextEpisodeSection): the
@@ -117,18 +123,9 @@ export default async function AnimePage({ params }: Params) {
       <div className="section-stack mt-[var(--space-section)]">
         {episodes.length > 0 && <EpisodeExplorer animeId={id} episodes={episodes} />}
 
-        {art && art.characters.length > 0 && (
-          <CharacterCarousel
-            characters={art.characters}
-            charactersTotal={art.charactersTotal}
-          />
-        )}
-
-        {art && art.voiceActors.length > 0 && (
-          <VoiceActorRail voiceActors={art.voiceActors} />
-        )}
-
-        {seasons.length > 1 && <FranchiseTimeline items={seasons} currentId={id} />}
+        <Suspense fallback={null}>
+          <DetailExtras id={id} artP={artP} seasonsP={seasonsP} />
+        </Suspense>
 
         {/* Discovery rails — schedule-derived (Trending + Ongoing), shown only
             for airing titles since that is when the schedule is fetched. The
@@ -142,6 +139,31 @@ export default async function AnimePage({ params }: Params) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Cast, voice actors and franchise timeline — streamed, because their
+ *  scrapes are the slowest calls on the page. Each hides when empty. */
+async function DetailExtras({
+  id,
+  artP,
+  seasonsP,
+}: {
+  id: string;
+  artP: Promise<AnimeArtBundle | null>;
+  seasonsP: Promise<Result<SeasonModel[] | null>>;
+}) {
+  const [artRes, seasonsRes] = await Promise.all([safe(() => artP), seasonsP]);
+  const art = artRes.ok ? artRes.data : null;
+  const seasons = seasonsRes.ok ? seasonsRes.data?.filter(Boolean) ?? [] : [];
+  return (
+    <>
+      {art && art.characters.length > 0 && (
+        <CharacterCarousel characters={art.characters} charactersTotal={art.charactersTotal} />
+      )}
+      {art && art.voiceActors.length > 0 && <VoiceActorRail voiceActors={art.voiceActors} />}
+      {seasons.length > 1 && <FranchiseTimeline items={seasons} currentId={id} />}
+    </>
   );
 }
 

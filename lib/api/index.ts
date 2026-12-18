@@ -1,5 +1,6 @@
 import { cache } from "react";
 import * as hianime from "../providers/hianime";
+import * as hybrid from "../providers/hybrid";
 
 /**
  * Every page consumes the normalized models via THIS facade — the single choke
@@ -35,7 +36,10 @@ export const getAZ = cache(hianime.getAZ);
 export const getSchedule = cache(hianime.getSchedule);
 export const suggest = cache(hianime.suggest);
 export const getServers = cache(hianime.getServers);
-export const getSources = cache(hianime.getSources);
+// Backup-provider streams: `alt:` server ids resolve on animex/reanime/anikoto/anv.
+export const getSources = cache(hybrid.getSources);
+export const findAlternates = cache(hybrid.findAlternates);
+export const altServers = hybrid.altServers;
 export const getAnimeSeasons = cache(hianime.getAnimeSeasons);
 export const getAnimeArt = cache(hianime.getAnimeArt);
 

@@ -53,7 +53,6 @@ export function EpisodeExplorer({
     <section>
       <SectionHeader
         title={episodes.length ? `Episodes (${episodes.length})` : "Episodes"}
-        eyebrow="Watch"
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">

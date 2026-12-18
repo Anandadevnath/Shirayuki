@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage eyebrow="Legal" title="Privacy Policy" updated="October 2026">
+    <LegalPage title="Privacy Policy" updated="October 2026">
       <p>
         Shirayuki is built to collect as little as possible. This page explains what is
         stored and where.

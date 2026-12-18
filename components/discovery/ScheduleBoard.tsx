@@ -37,14 +37,14 @@ export function ScheduleBoard({
     <div className="flex flex-col gap-[var(--space-section)]">
       {hasWeek && (
         <section>
-          <SectionHeader eyebrow="Weekly" title="Premieres by weekday" />
+          <SectionHeader title="Premieres by weekday" />
           <ScheduleCalendar days={week} />
         </section>
       )}
 
       {hasUpcoming && (
         <section>
-          <SectionHeader eyebrow="Up next" title="Upcoming premieres" />
+          <SectionHeader title="Upcoming premieres" />
           <div className="rounded-xl border border-line/70 bg-surface/40 p-4">
             <ul className="-mx-2 flex flex-col gap-0.5">
               {upcoming.map((it) => (
@@ -61,7 +61,6 @@ export function ScheduleBoard({
               started), so they read as a poster grid rather than calendar
               rows — same card language as the rest of the site. */}
           <SectionHeader
-            eyebrow="Now airing"
             title="Currently airing"
             href="/category/top-airing"
             seeAllLabel="More"

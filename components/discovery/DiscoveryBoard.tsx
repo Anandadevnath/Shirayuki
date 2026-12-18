@@ -366,7 +366,6 @@ export function DiscoveryBoard({
     <div className={className}>
       {showHeader && (
         <PageHeader
-          eyebrow={header.eyebrow}
           icon={header.icon}
           title={header.title}
           lede={header.lede}

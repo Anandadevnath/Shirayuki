@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage eyebrow="Legal" title="Terms of Service" updated="October 2026">
+    <LegalPage title="Terms of Service" updated="October 2026">
       <p>
         Shirayuki is a personal, non-commercial interface that helps you discover and
         play anime. By using the site you agree to these terms.

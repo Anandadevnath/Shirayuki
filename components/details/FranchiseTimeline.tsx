@@ -43,7 +43,7 @@ export function FranchiseTimeline({
   });
 
   return (
-    <RailShell title="Franchise" eyebrow="Watch order">
+    <RailShell title="Franchise">
       {ordered.map((s, i) => {
         const isCurrent = s.isCurrent || s.id === currentId;
         const label =
@@ -80,13 +80,13 @@ export function FranchiseTimeline({
                 </span>
 
                 {s.isMovie && (
-                  <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md bg-base/80 px-1.5 py-0.5 text-[10px] font-bold text-snow backdrop-blur">
+                  <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md bg-base/80 px-1.5 py-0.5 text-[11px] font-bold text-snow backdrop-blur">
                     <Film className="size-2.5" /> Movie
                   </span>
                 )}
 
                 {!s.isMovie && s.year && (
-                  <span className="absolute right-2 top-2 z-10 rounded-md bg-base/80 px-1.5 py-0.5 text-[10px] font-bold text-snow backdrop-blur">
+                  <span className="absolute right-2 top-2 z-10 rounded-md bg-base/80 px-1.5 py-0.5 text-[11px] font-bold text-snow backdrop-blur">
                     {s.year}
                   </span>
                 )}
@@ -106,7 +106,7 @@ export function FranchiseTimeline({
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-base via-base/40 to-transparent" />
 
                 {isCurrent && (
-                  <span className="absolute left-2 bottom-2 z-10 flex items-center gap-1 rounded-md bg-frost/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider on-frost">
+                  <span className="absolute left-2 bottom-2 z-10 flex items-center gap-1 rounded-md bg-frost/90 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider on-frost">
                     <Play className="size-2.5 fill-current" /> Now viewing
                   </span>
                 )}
@@ -119,7 +119,7 @@ export function FranchiseTimeline({
 
                 <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-2.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="rounded-sm bg-base/70 px-1.5 py-0.5 font-accent text-[10px] font-bold text-frost">
+                    <span className="rounded-sm bg-base/70 px-1.5 py-0.5 font-accent text-[11px] font-bold text-frost">
                       {label}
                     </span>
                     <EpBadges sub={s.episodes.sub} dub={s.episodes.dub} />

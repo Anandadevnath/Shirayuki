@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { SCALE, SPRING } from "@/lib/motion/tokens";
 import { useFinePointer } from "@/lib/utils/useMediaQuery";
@@ -62,6 +62,12 @@ export function TiltCard({
   const fine = useFinePointer();
   const reduce = useReducedMotionSSR();
   const enabled = fine && !reduce && !disabled;
+  // Tilt styles and the glow attach on first pointer contact, not at
+  // hydration: applying a 3D transform to every card at rest promoted dozens
+  // of compositor layers in one frame right after hydration (the first-load
+  // card flicker). Stays on afterwards so the spring-back on leave still plays.
+  const [engaged, setEngaged] = useState(false);
+  const live = enabled && engaged;
 
   const ref = useRef<HTMLDivElement>(null);
   // Normalised pointer position: −0.5 (left/top) … 0.5 (right/bottom).
@@ -99,17 +105,18 @@ export function TiltCard({
       ref={ref}
       className={cn("tilt-card", className)}
       style={
-        enabled
+        live
           ? { ...style, rotateX, rotateY, transformPerspective: perspective }
           : style
       }
+      onPointerEnter={enabled && !engaged ? () => setEngaged(true) : undefined}
       onPointerMove={enabled ? onPointerMove : undefined}
       onPointerLeave={enabled ? reset : undefined}
       onPointerCancel={enabled ? reset : undefined}
       whileHover={enabled ? { scale: hoverScale, y: liftY, transition: SPRING.lift } : undefined}
     >
       {children}
-      {enabled && glow && (
+      {live && glow && (
         <motion.span
           aria-hidden
           className="tilt-glow pointer-events-none absolute -inset-1/3 bg-[radial-gradient(circle_at_center,color-mix(in_oklch,var(--color-frost)_26%,transparent),transparent_62%)]"

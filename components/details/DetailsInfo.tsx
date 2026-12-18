@@ -102,7 +102,7 @@ export function DetailsInfo({
               <Link
                 key={g}
                 href={`/genre/${slugify(g)}`}
-                className="rounded-sm border border-line bg-surface/50 px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-frost/40 hover:text-frost"
+                className="tap-24 rounded-sm border border-line bg-surface/50 px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-frost/40 hover:text-frost"
               >
                 {g}
               </Link>

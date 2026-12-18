@@ -74,13 +74,8 @@ export function RankedGrid({
         // the FULL board width; keeping these tracks identical to <Grid> means
         // its posters match every other browse grid (~190px at xl). Keep this
         // ladder in sync with <Grid> if you touch the columns.
-        //
-        // `.grid-in`: the same opacity-only one-shot entrance as <Grid>, so the
-        // arriving ranked grid cross-fades in as ONE unit and masks the
-        // per-image decode burst. Additive only — cards stay visible from frame
-        // 0, and being a pure CSS class it plays on mount identically in this
-        // client component and the server <Grid>.
-        "grid-in grid grid-cols-2 gap-x-3.5 gap-y-7 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7",
+        // No `.grid-in` entrance fade: see <Grid> (it dipped the skeleton).
+        "grid grid-cols-2 gap-x-3.5 gap-y-7 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7",
       )}
     >
       {shown.map((a, i) => {
@@ -90,7 +85,7 @@ export function RankedGrid({
             key={`${a.id}-${i}`}
             anime={a}
             topLeftBadge={
-              <span className="font-display rounded-[0.5rem] bg-base/80 px-1.5 py-0.5 text-[10px] font-bold leading-none text-snow tabular-nums ring-1 ring-white/10 backdrop-blur-sm">
+              <span className="font-display rounded-[0.5rem] bg-base/80 px-1.5 py-0.5 text-[11px] font-bold leading-none text-snow tabular-nums ring-1 ring-white/10 backdrop-blur-sm">
                 #{rank}
               </span>
             }

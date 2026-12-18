@@ -287,18 +287,13 @@ function deriveReferer(data: S.SourcesData): string | null {
   return null;
 }
 
-export async function getSources(
-  episodeId: string,
-  ep: number,
+/** Normalize a hianime-shaped /episode/sources payload (the backup providers
+ *  in ../hybrid emit the same shape). */
+export function toSourcesModel(
+  data: S.SourcesData,
   server: string,
   category: string,
-): Promise<SourcesModel | null> {
-  // Docs: /episode/sources?episodeId=<hash>&server=..&category=.. — same param
-  // flip-flop as getServers; the bare episodeId hash is the accepted + exact form.
-  const path = `${V2}/episode/sources?episodeId=${encodeURIComponent(
-    episodeId,
-  )}&server=${encodeURIComponent(server)}&category=${encodeURIComponent(category)}`;
-  const { data } = await apiFetch(path, S.envelope(S.sourcesData), { noStore: true });
+): SourcesModel | null {
   if (!data.link) return null;
   return {
     m3u8: data.link,
@@ -315,6 +310,21 @@ export async function getSources(
     intro: data.intro ?? null,
     outro: data.outro ?? null,
   };
+}
+
+export async function getSources(
+  episodeId: string,
+  ep: number,
+  server: string,
+  category: string,
+): Promise<SourcesModel | null> {
+  // Docs: /episode/sources?episodeId=<hash>&server=..&category=.. — same param
+  // flip-flop as getServers; the bare episodeId hash is the accepted + exact form.
+  const path = `${V2}/episode/sources?episodeId=${encodeURIComponent(
+    episodeId,
+  )}&server=${encodeURIComponent(server)}&category=${encodeURIComponent(category)}`;
+  const { data } = await apiFetch(path, S.envelope(S.sourcesData), { noStore: true });
+  return toSourcesModel(data, server, category);
 }
 
 /** Franchise timeline — seasons AND interleaved movies, chronologically. */
