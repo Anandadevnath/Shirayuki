@@ -502,12 +502,6 @@
     flex-direction: column;
     gap: var(--space-section);
   }
-  .text-gradient-frost {
-    background: linear-gradient(135deg, var(--color-frost), var(--color-frost-deep));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
   .snap-x-rail {
     scroll-snap-type: x mandatory;
   }
@@ -766,40 +760,7 @@ header[data-scrolled="1"] {
      will-change here would pin a GPU layer forever, per element. */
 }
 
-/* Image reveal — runs once on mount. A PURE opacity cross-fade: the poster
-   fades in from 0 → 1 with no transform. The shimmer placeholder sits in the
-   same absolute box and cross-fades out underneath, so the shimmer itself is
-   the visual carrier of "appearing".
-
-   Why no scale (this was the "cards shake/flicker" bug): the previous version
-   settled each poster through `scale(1.03) → scale(1)`. On a grid or rail of
-   20–60 posters that decode in a burst, EVERY card independently jiggled as
-   its own bitmap landed, and because they land at slightly different times the
-   whole grid read as a noisy shake/flicker. A per-image transform also
-   perturbed the card's rounded frame edge. Opacity-only means each poster
-   simply fades into its final box wherever it sits — calm, and it stays
-   compositor-only.
-
-   Perf note: earlier revisions animated `filter: blur(8px → 0)` for a
-   "blur-up" feel, but filter transitions force the browser into a slow
-   compositing path (especially with `object-cover` posters which already
-   require a rasterization pass). */
-@keyframes image-stack-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-.image-stack {
-  animation: image-stack-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-  /* No permanent will-change. A one-shot keyframe already promotes its element
-     to a compositor layer for the 0.55s run and the browser drops it on
-     completion; a standing `will-change` (contrary to the old comment) is NOT
-     dropped — it would pin a GPU layer per image forever, and on a grid of
-     60+ posters that is the #1 source of paint-memory bloat. */
-}
-@media (prefers-reduced-motion: reduce) {
-  .image-stack { animation: none; }
-}
-/* Shimmer placeholder that sits behind `.image-stack` and fades out as the
+/* Shimmer placeholder that sits over the decoded image and fades out as the
    image lands. The animation runs once, ending at opacity 0, so the
    placeholder never paints over the loaded image. */
 @keyframes shimmer-stack-out {
@@ -816,6 +777,13 @@ header[data-scrolled="1"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .shimmer-stack { animation: none; opacity: 0; }
+}
+/* SmartImage's placeholder covers a real <img>: the skeleton opacity pulse
+   (0.55–0.9) let the poster show through and throb, then `.shimmer-stack`
+   snapped it back to 1 before fading — the first-load card flicker. Keep it
+   fully opaque; the ::after sweep still shows it is loading. */
+.img-shimmer:not(.shimmer-stack) {
+  animation: none;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -988,26 +956,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   animation: enter-fade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* One-unit entrance for an arriving poster grid (<Grid>). The grid mounts
-   AFTER data resolves, so a single wrapper fade reads as the block arriving —
-   it masks the per-image optimizer decode burst (every SmartImage still owns
-   its own shimmer→bitmap cross-fade) without touching the cards themselves.
-   Opacity-only, ON PURPOSE: a container transform (translate/scale) would
-   perturb every child's rounded frame mid-decode and reintroduce the
-   "grid shake" documented at the `.image-stack` note above. Plays once on
-   mount; the global reduced-motion catch-all flattens it (explicit guard
-   below keeps it readable). Never gate the cards behind this — an opacity-0
-   wrapper pre-hydration is the first-load flicker this repo avoids. */
-@keyframes grid-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-.grid-in {
-  animation: grid-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .grid-in { animation: none; }
-}
 
 /* Tab panel swap — a quick 4px settle when a tab's content changes
    (Top 10 periods, schedule weekdays). Short and small so swapping
@@ -1065,30 +1013,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .title-rise { animation: title-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--reveal-delay, 0ms); }
-
-/* Trending "train" marquee — runs entirely off the main thread as a CSS
-   keyframe animation. The duration is set per-element via the
-   `--trend-duration` custom property (computed from track width + drift
-   speed), so a wider / longer rail glides at the same px/s as a short one.
-   Pauses on hover/focus of the wrapping `.trend-marquee-wrap` so a click can
-   land; on touch the React handler stops the animation outright (sets
-   `animation: none`) and drives the transform directly while the finger is
-   down. Pure transform — GPU-composited, no main-thread cost. */
-@keyframes trend-marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
-.trend-marquee {
-  animation: trend-marquee var(--trend-duration, 40s) linear infinite;
-  /* No `will-change`: the running keyframe already promotes the element to a
-     compositor layer for the duration of the animation, and the browser drops
-     it when paused / off-screen. A standing will-change pins a GPU layer
-     forever, which on long marquees doubled paint memory. */
-}
-.trend-marquee-wrap:hover .trend-marquee,
-.trend-marquee-wrap:focus-within .trend-marquee {
-  animation-play-state: paused;
-}
 
 /* Hover-lift preset for cards. transform + border-color only — never
    box-shadow (a shadow transition repaints the whole card body per frame).
@@ -1150,7 +1074,7 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   gap: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--color-frost);
 }
 .frost-eyebrow::before {
@@ -1276,8 +1200,7 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
 .aurora-b { animation: aurora-drift-b 32s ease-in-out infinite; }
 
 /* ── Spotlight → page dissolve (alpha mask, not a covering scrim) ───────────
-   Applied to the hero's ATMOSPHERE wrapper (key art + blurred fill + aurora +
-   petals). The wrapper is h-[calc(100%+12rem)] — 12rem taller than the hero,
+   Applied to the hero's ATMOSPHERE wrapper (key art + blurred fill + aurora). The wrapper is h-[calc(100%+12rem)] — 12rem taller than the hero,
    exactly the Trending section's `-mt-48` overlap — so the artwork physically
    continues past the hero's bottom edge instead of being clipped there. The
    mask is keyed to that extended box: fully opaque through the upper ~40%
@@ -1314,8 +1237,8 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
    which reads as a hard horizontal line even when the artwork itself is
    already transparent. Finishing the dissolve at ~98% of the hero height
    guarantees the tint is gone before the boundary; the page background —
-   body `--color-base` plus the fixed Ambient glows, which are continuous
-   across the boundary — is what shows through and carries the transition. */
+   body `--color-base`, which is continuous across the boundary — is what
+   shows through and carries the transition. */
 .scrim-dissolve {
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -1335,58 +1258,12 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   );
 }
 
-/* ── Crimson petals — the sakura accent ────────────────────────────────────
-   Six sparse petals drift down through the hero at staggered speeds and sway
-   amplitude. The petal shape is a slightly asymmetric double-radius blob set
-   on a deep-crimson → sakura gradient; sway comes from the per-petal
-   --petal-x travel stretched across the fall. Decorative only, never
-   interactive, and removed entirely under reduced-motion. */
-.petal {
-  position: absolute;
-  top: -5%;
-  width: 11px;
-  height: 15px;
-  border-radius: 64% 36% 62% 38% / 56% 64% 36% 44%;
-  background: linear-gradient(148deg, oklch(0.62 0.17 14) 15%, var(--color-sakura) 90%);
-  opacity: 0;
-  animation: petal-fall var(--petal-dur, 15s) linear var(--petal-delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-@keyframes petal-fall {
-  0%   { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 0; }
-  7%   { opacity: var(--petal-o, 0.5); }
-  88%  { opacity: var(--petal-o, 0.5); }
-  100% { transform: translate3d(var(--petal-x, 9vw), 108vh, 0) rotate(320deg); opacity: 0; }
-}
-
-/* Ambient backdrop drift — the three fixed frost glows breathe with a
-   very slow translate/scale sine. Transform-only, behind everything. */
-.ambient-drift { animation: aurora-drift-a 30s ease-in-out infinite; }
-.ambient-drift-2 { animation: aurora-drift-b 38s ease-in-out infinite; }
-.ambient-drift-3 { animation: aurora-drift-a 44s ease-in-out infinite reverse; }
-
-/* PERF-03: the ambient field is three fixed blobs blurred by 140–150px; three
-   full-viewport blurs dominate mobile compositing. At <=767px cut the radius
-   and size (still a soft frost wash at 4–7% opacity). Desktop unchanged. */
-@media (max-width: 767px) {
-  /* Higher specificity than Tailwind's single-class blur utility. */
-  .ambient-field .ambient-blob {
-    --tw-blur: blur(70px);
-    filter: var(--tw-blur);
-    width: 22rem;
-    height: 22rem;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .aurora-a, .aurora-b,
-  .ambient-drift, .ambient-drift-2, .ambient-drift-3,
   .hero-art, .hero-backdrop-art {
     animation: none;
   }
-  /* Petals are pure decoration — under reduced-motion the crimson field is
-     removed entirely, so the hero reads as a calm, static key art composition. */
-  .petal { display: none; }
   .hero-in {
     /* Copy should appear without motion; `both` fill of a 0.001ms run
        would land instantly via the global catch-all — this makes the
@@ -1428,4 +1305,20 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
 .tilt-card:hover > .tilt-glow,
 .tilt-card:focus-within > .tilt-glow {
   opacity: 1;
+}
+
+/* Minimum 24×24 hit area (WCAG 2.5.8) for small text links and chips, with
+   no layout change: an invisible centred box at least 24px each way. Uses
+   ::before, so don't combine it with a ::before decoration. */
+.tap-24 {
+  position: relative;
+}
+.tap-24::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  transform: translate(-50%, -50%);
 }

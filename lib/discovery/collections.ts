@@ -41,8 +41,6 @@ export interface CollectionDef {
   source: CollectionSource;
   /** For `browse`: the upstream category id. For `home`: the bucket key. */
   key: string;
-  /** Page-header eyebrow (uppercased by the header). */
-  eyebrow: string;
   /** Page-header title. */
   title: string;
   /** Page-header lede. */
@@ -62,7 +60,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "All Anime",
     source: "browse",
     key: "az-list",
-    eyebrow: "THE WHOLE CATALOGUE",
     title: "Browse Anime",
     lede: "Explore anime by genre, type, release status, and more.",
     icon: LayoutGrid,
@@ -72,7 +69,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Popular",
     source: "browse",
     key: "most-popular",
-    eyebrow: "DISCOVER SHIRAYUKI",
     title: "Most Popular Anime",
     lede: "Discover fan favorites, all-time classics, and the anime everyone is talking about.",
     icon: Flame,
@@ -82,7 +78,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Airing",
     source: "browse",
     key: "top-airing",
-    eyebrow: "THIS SEASON",
     title: "Currently Airing Anime",
     lede: "Follow ongoing series, discover seasonal standouts, and find your next weekly watch.",
     icon: Sparkles,
@@ -92,7 +87,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Top Airing",
     source: "home",
     key: "Top Airing",
-    eyebrow: "TOP THIS SEASON",
     title: "Top Airing Anime",
     lede: "The highest-ranked series airing right now.",
     icon: TrendingUp,
@@ -102,7 +96,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Trending",
     source: "home",
     key: "trending",
-    eyebrow: "WHAT'S HOT",
     title: "Trending Anime",
     lede: "The titles gaining the most momentum across the community right now.",
     icon: TrendingUp,
@@ -112,7 +105,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Most Favorite",
     source: "browse",
     key: "most-favorite",
-    eyebrow: "FAN FAVORITES",
     title: "Most Favorited Anime",
     lede: "The titles the community keeps coming back to.",
     icon: Star,
@@ -122,7 +114,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Recently Added",
     source: "browse",
     key: "new-anime",
-    eyebrow: "FRESH RELEASES",
     title: "Recently Added",
     lede: "The latest additions to the catalogue, newest first.",
     icon: Clock,
@@ -132,7 +123,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Recently Updated",
     source: "browse",
     key: "recently-updated",
-    eyebrow: "JUST UPDATED",
     title: "Recently Updated",
     lede: "Series that just gained new episodes.",
     icon: RefreshCw,
@@ -142,7 +132,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Upcoming",
     source: "browse",
     key: "top-upcoming",
-    eyebrow: "COMING SOON",
     title: "Upcoming Anime",
     lede: "Announced and upcoming series worth marking on your calendar.",
     icon: CalendarClock,
@@ -152,7 +141,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Completed",
     source: "browse",
     key: "latest-completed",
-    eyebrow: "FINISHED SERIES",
     title: "Completed Anime",
     lede: "Series that have wrapped — binge the full story without waiting for new episodes.",
     icon: ListOrdered,
@@ -162,7 +150,6 @@ export const COLLECTIONS: CollectionDef[] = [
     label: "Latest Episodes",
     source: "home",
     key: "Latest Episode",
-    eyebrow: "NEW EPISODES",
     title: "Latest Episodes",
     lede: "The most recently released episodes across the catalogue.",
     icon: Tv,

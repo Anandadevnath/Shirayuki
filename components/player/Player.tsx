@@ -958,7 +958,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
            pointer so users can see where they're about to seek. */}
           {scrubberHover && duration > 0 && (
             <div
-              className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded-sm bg-base/90 px-1.5 py-0.5 font-accent text-[10px] text-snow shadow-md"
+              className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded-sm bg-base/90 px-1.5 py-0.5 font-accent text-[11px] text-snow shadow-md"
               style={{ left: `${(scrubberHover.x / (scrubberHover.x ? 1 : 1))}px` }}
             >
               {formatTime(scrubberHover.time)}
@@ -966,7 +966,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
           )}
         </div>
 
-        <div className="flex items-center gap-1 text-snow sm:gap-2">
+        <div className="flex items-center gap-1 text-snow max-[400px]:gap-0.5 sm:gap-2">
           {/* A2 fix: all control buttons now use p-2 (40×40 hit target on
            size-5 icons) on mobile, and p-1.5 on sm+ to preserve the
            desktop density. Touch users get a 40px target. */}
@@ -974,7 +974,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
             onClick={togglePlay}
             aria-label={playing ? "Pause (K)" : "Play (K)"}
             aria-pressed={playing}
-            className="grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
+            className="grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
           >
             {playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}
           </button>
@@ -982,7 +982,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
             <button
               onClick={goNext}
               aria-label="Next episode (N)"
-              className="hidden grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:grid sm:size-8"
+              className="hidden grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:grid sm:size-8"
             >
               <SkipForward className="size-5" />
             </button>
@@ -991,14 +991,14 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
           <button
             onClick={() => seekBy(-10)}
             aria-label="Rewind 10 seconds (J)"
-            className="grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
+            className="grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
           >
             <SkipBack className="size-4" />
           </button>
           <button
             onClick={() => seekBy(10)}
             aria-label="Forward 10 seconds (L)"
-            className="grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
+            className="grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
           >
             <SkipForward className="size-4" />
           </button>
@@ -1014,7 +1014,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
               onClick={toggleMute}
               aria-label={isMuted ? "Unmute (M)" : "Mute (M)"}
               aria-pressed={isMuted}
-              className="grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
+              className="grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
             >
               {isMuted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
             </button>
@@ -1048,8 +1048,11 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
           </div>
           {/* Touch-only explicit volume slider — always visible below sm
            so touch users have an obvious target. On sm+ the hover-reveal
-           slider above handles it. */}
-          <div className="w-20 sm:hidden">
+           slider above handles it. Hidden on the narrowest phones: the row
+           cannot fit it beside seven buttons and the clock (it was crushed
+           to ~12px), and iOS ignores scripted volume anyway — the mute
+           button and hardware keys cover it there. */}
+          <div className="w-20 shrink-0 sm:hidden max-[420px]:hidden">
             <input
               type="range"
               min={0}
@@ -1064,15 +1067,17 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
               }}
             />
           </div>
-          <span className="font-accent text-xs tabular-nums text-snow/90" aria-live="off">
-            {formatTime(current)} / {formatTime(duration)}
+          <span className="shrink-0 whitespace-nowrap font-accent text-xs tabular-nums text-snow/90" aria-live="off">
+            {formatTime(current)}
+            {/* Dropped on ≤340px phones so the fullscreen button stays on screen. */}
+            <span className="max-[340px]:hidden"> / {formatTime(duration)}</span>
           </span>
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1 max-[400px]:gap-0.5 sm:gap-2">
             {/* C8 fix: current quality chip. Always visible so the user
              can see what they're getting, not just the settings panel. */}
             <span
-              className="hidden rounded-sm border border-white/15 bg-base/60 px-1.5 py-0.5 font-accent text-[10px] font-semibold uppercase tracking-wider text-muted backdrop-blur-sm sm:inline-block"
+              className="hidden rounded-sm border border-white/15 bg-base/60 px-1.5 py-0.5 font-accent text-[11px] font-semibold uppercase tracking-wider text-muted backdrop-blur-sm sm:inline-block"
               aria-live="polite"
               aria-label={`Current quality: ${level === -1 ? "Auto" : `${currentLevelHeight ?? ""}p`}`}
             >
@@ -1085,7 +1090,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
                 aria-label="Settings"
                 aria-expanded={settings}
                 aria-haspopup="menu"
-                className="grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
+                className="grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
               >
                 <Settings className="size-5" />
               </button>
@@ -1181,7 +1186,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
             <button
               onClick={togglePip}
               aria-label="Picture in picture (P)"
-              className="hidden grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost sm:grid sm:size-8 motion-reduce:transition-none"
+              className="hidden grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost sm:grid sm:size-8 motion-reduce:transition-none"
             >
               <PictureInPicture2 className="size-5" />
             </button>
@@ -1189,14 +1194,14 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
               onClick={toggleCaptions}
               aria-label={captionsOn ? "Hide captions (C)" : "Show captions (C)"}
               aria-pressed={captionsOn}
-              className={cn("grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8", captionsOn && "text-frost")}
+              className={cn("grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8", captionsOn && "text-frost")}
             >
               <Captions className="size-5" />
             </button>
             <button
               onClick={toggleFs}
               aria-label={fs ? "Exit fullscreen (F)" : "Fullscreen (F)"}
-              className="grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
+              className="grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:transition-none sm:size-8"
             >
               {fs ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
             </button>
@@ -1206,7 +1211,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
                 onClick={() => setShowHelp((s) => !s)}
                 aria-label="Keyboard shortcuts (?)"
                 aria-expanded={showHelp}
-                className="hidden grid size-9 place-items-center rounded-sm transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost sm:grid sm:size-8 motion-reduce:transition-none"
+                className="hidden grid size-9 shrink-0 place-items-center rounded-sm max-[400px]:size-8 transition-[transform,background-color] duration-150 hover:scale-110 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost sm:grid sm:size-8 motion-reduce:transition-none"
               >
                 <Keyboard className="size-4" />
               </button>
@@ -1229,51 +1234,51 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
                   <ul className="space-y-1.5 text-snow">
                     <li className="flex items-center justify-between">
                       <span>Play / Pause</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">K / Space</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">K / Space</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Rewind 10s</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">J</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">J</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Forward 10s</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">L</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">L</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Seek 5s</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">← →</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">← →</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Volume</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">↑ ↓</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">↑ ↓</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Mute</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">M</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">M</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Fullscreen</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">F</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">F</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Captions</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">C</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">C</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Skip Intro</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">S</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">S</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Picture in picture</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">P</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">P</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Next episode</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">N</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">N</kbd>
                     </li>
                     <li className="flex items-center justify-between">
                       <span>Jump %</span>
-                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px]">0–9</kbd>
+                      <kbd className="rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px]">0–9</kbd>
                     </li>
                   </ul>
                 </div>

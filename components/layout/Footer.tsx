@@ -38,15 +38,10 @@ export function Footer() {
     // already seats the footer. A margin here stacked on it and left a doubled
     // blank band between the last section and the footer's hairline.
     <footer className="relative z-10 overflow-hidden border-t border-line/70">
-      {/* Frost top hairline + ambient bloom behind the brand. */}
+      {/* Frost top hairline. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-frost/40 to-transparent"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[-7rem] h-72 w-[60rem] max-w-[92vw] -translate-x-1/2 rounded-full opacity-10 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, var(--color-frost-deep), transparent)" }}
       />
 
       <div className="relative mx-auto w-full max-w-[1460px] px-4 py-14 sm:px-6 lg:px-8">
@@ -106,7 +101,7 @@ export function Footer() {
         {/* ── Quick links ── */}
         <nav className="mt-11 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-muted" aria-label="Footer quick links">
           {QUICK_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-sm transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost">
+            <Link key={l.href} href={l.href} className="tap-24 rounded-sm transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost">
               {l.label}
             </Link>
           ))}
@@ -139,7 +134,7 @@ export function Footer() {
           </p>
           <div className="flex items-center gap-5 text-xs text-muted">
             {LEGAL.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-sm transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost">
+              <Link key={l.href} href={l.href} className="tap-24 rounded-sm transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost">
                 {l.label}
               </Link>
             ))}

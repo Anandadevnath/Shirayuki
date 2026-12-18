@@ -41,7 +41,7 @@ export function VoiceActorRail({ voiceActors }: { voiceActors: VoiceActorProfile
   if (!voiceActors.length) return null;
 
   return (
-    <RailShell title="Voice Actors" eyebrow="Cast">
+    <RailShell title="Voice Actors">
       {voiceActors.map((va, i) => {
         const names = va.characters
           .map((c) => c.name)
@@ -66,7 +66,7 @@ export function VoiceActorRail({ voiceActors }: { voiceActors: VoiceActorProfile
                 </h3>
 
                 {va.language && (
-                  <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[10px] font-semibold text-frost">
+                  <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[11px] font-semibold text-frost">
                     {va.language}
                   </span>
                 )}
@@ -74,7 +74,7 @@ export function VoiceActorRail({ voiceActors }: { voiceActors: VoiceActorProfile
                 {names.length > 0 && (
                   <div
                     className={cn(
-                      "mt-1.5 flex items-center gap-1.5 text-[10.5px] text-muted opacity-0 transition-opacity duration-300",
+                      "mt-1.5 flex items-center gap-1.5 text-[11px] text-muted opacity-0 transition-opacity duration-300",
                       "group-hover:opacity-100 group-focus-within:opacity-100",
                       "[@media(pointer:coarse)]:opacity-100 motion-reduce:opacity-100",
                     )}

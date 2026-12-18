@@ -16,7 +16,7 @@ export function RankRow({ anime, rank }: { anime: AnimeCardModel; rank?: number 
       {rank != null && (
         <span
           aria-hidden
-          className="w-6 shrink-0 text-right font-display text-xl font-bold leading-none text-gradient-frost/60 transition-colors group-hover:text-gradient-frost"
+          className="w-6 shrink-0 text-right font-display text-xl font-bold leading-none text-frost/60 transition-colors group-hover:text-frost"
         >
           {rank}
         </span>

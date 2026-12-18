@@ -64,18 +64,6 @@ function MyListButton({ anime }: { anime: SpotlightModel }) {
  */
 const MAX_SLIDES = 7;
 
-/** Sparse crimson-petal field — six petals with varied fall duration, start
- *  delay, horizontal sway and peak opacity. Decorative only (aria-hidden in
- *  the JSX), pure CSS transform/opacity loops, hidden under reduced-motion. */
-const PETALS = [
-  { left: 58, dur: 13, delay: 0, x: 9, o: 0.55 },
-  { left: 67, dur: 17, delay: 3.5, x: -7, o: 0.4 },
-  { left: 76, dur: 15, delay: 7, x: 11, o: 0.5 },
-  { left: 86, dur: 19, delay: 1.8, x: -9, o: 0.35 },
-  { left: 44, dur: 21, delay: 5, x: -12, o: 0.3 },
-  { left: 93, dur: 16, delay: 10, x: 7, o: 0.45 },
-];
-
 export function Spotlight({ items }: { items: SpotlightModel[] }) {
   const list = (items ?? []).slice(0, MAX_SLIDES);
   const n = list.length;
@@ -282,7 +270,7 @@ export function Spotlight({ items }: { items: SpotlightModel[] }) {
       onBlur={() => setInteracting(false)}
     >
       <div className="relative flex h-[94svh] min-h-[min(680px,94svh)] max-h-[1120px] w-full flex-col">
-        {/* ── Atmosphere — art, aurora and petals share ONE alpha mask that
+        {/* ── Atmosphere — art and aurora share ONE alpha mask that
             extends 12rem PAST the hero's bottom edge (exactly the Trending
             `-mt-48` overlap). The artwork therefore never terminates at the
             hero container boundary: it continues into the transition area and
@@ -290,7 +278,7 @@ export function Spotlight({ items }: { items: SpotlightModel[] }) {
             boundary row and the rows below it are the same continuous paint.
             pointer-events-none keeps the overhang from stealing hovers or
             swipes from the Trending cards riding above it. ── */}
-        {/* The atmosphere plane (key art + blurred fill + aurora + petals).
+        {/* The atmosphere plane (key art + blurred fill + aurora).
             It scrolls normally with the page — the scroll-linked transform
             that made it lag/drift downward was removed (see the parallax note
             above). The layers underneath keep their own CSS keyframes. */}
@@ -385,29 +373,6 @@ export function Spotlight({ items }: { items: SpotlightModel[] }) {
           <div aria-hidden className="absolute inset-0 overflow-hidden">
             <div className="aurora-a absolute -left-[12%] top-[12%] h-[62%] w-[55%] rounded-full bg-frost/[0.08] blur-[130px]" />
             <div className="aurora-b absolute -right-[10%] top-[38%] h-[58%] w-[46%] rounded-full bg-frost-deep/[0.08] blur-[140px]" />
-          </div>
-
-          {/* ── Drifting crimson petals — the sakura accent: a sparse field of
-              six petals falling through the scene at staggered speeds and
-              sway amplitudes (pure transform/opacity CSS loops, decorative,
-              aria-hidden, pointer-events-none). They share the atmosphere
-              mask, and are hidden entirely under reduced-motion. ── */}
-          <div aria-hidden className="absolute inset-0 overflow-hidden">
-            {PETALS.map((p, i) => (
-              <span
-                key={i}
-                className="petal"
-                style={
-                  {
-                    left: `${p.left}%`,
-                    "--petal-dur": `${p.dur}s`,
-                    "--petal-delay": `${p.delay}s`,
-                    "--petal-x": `${p.x}vw`,
-                    "--petal-o": p.o,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
           </div>
         </motion.div>
 

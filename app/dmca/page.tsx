@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function DmcaPage() {
   return (
-    <LegalPage eyebrow="Legal" title="DMCA" updated="October 2026">
+    <LegalPage title="DMCA" updated="October 2026">
       <p>
         Shirayuki does not host any content. It is a discovery interface that links to
         material hosted by non-affiliated third parties.

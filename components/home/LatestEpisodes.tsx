@@ -199,7 +199,7 @@ const FlowCard = memo(function FlowCard({
           <EpBadges sub={anime.episodes.sub} dub={anime.episodes.dub} />
         </div>
         {epNum != null && (
-          <span className="absolute right-3 top-3 rounded-md bg-frost-soft px-2 py-0.5 text-[10px] font-bold text-frost backdrop-blur-sm">
+          <span className="absolute right-3 top-3 rounded-md bg-frost-soft px-2 py-0.5 text-[11px] font-bold text-frost backdrop-blur-sm">
             EP {epNum}
           </span>
         )}
@@ -344,7 +344,7 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
 
   return (
     <section className="relative">
-      <CinematicHeader title="Latest Episodes" eyebrow="Just aired" />
+      <CinematicHeader title="Latest Episodes" />
 
       {/* 3D stage */}
       <div

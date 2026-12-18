@@ -46,7 +46,7 @@ export function HeroSection({
           a faint type-lift shadow — the same guard the hero title uses — to
           stay legible even where the artwork is bright. */}
       <nav className="mb-5 flex items-center gap-1.5 text-xs text-muted [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
-        <Link href="/" className="transition-colors hover:text-snow">
+        <Link href="/" className="tap-24 transition-colors hover:text-snow">
           Home
         </Link>
         <span aria-hidden>·</span>
@@ -54,7 +54,7 @@ export function HeroSection({
           <>
             <Link
               href={`/category/${slugify(anime.type)}`}
-              className="transition-colors hover:text-snow"
+              className="tap-24 transition-colors hover:text-snow"
             >
               {anime.type}
             </Link>

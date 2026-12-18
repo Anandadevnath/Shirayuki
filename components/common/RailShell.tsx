@@ -17,12 +17,10 @@ export const RAIL_FADE =
  */
 export function RailShell({
   title,
-  eyebrow,
   href,
   children,
 }: {
   title: string;
-  eyebrow?: string;
   href?: string;
   children: ReactNode;
 }) {
@@ -32,7 +30,7 @@ export function RailShell({
 
   return (
     <section className="relative">
-      <SectionHeader title={title} eyebrow={eyebrow} href={href}>
+      <SectionHeader title={title} href={href}>
         <div className="hidden gap-1 sm:flex">
           <button
             onClick={() => scroll(-1)}

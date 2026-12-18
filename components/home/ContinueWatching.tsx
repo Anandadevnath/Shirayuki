@@ -51,7 +51,7 @@ export function ContinueWatching() {
 
   return (
     <section>
-      <SectionHeader title="Continue Watching" eyebrow="Jump back in">
+      <SectionHeader title="Continue Watching">
         <div className="flex shrink-0 gap-2">
           <button
             onClick={() => scrollRail(-1)}

@@ -92,12 +92,12 @@ export const AnimeCard = memo(function AnimeCard({
 
   /** Top-right marker: current episode, else score. */
   const topRight = epNum != null ? (
-    <span className="absolute right-2 top-2 rounded-md bg-frost-soft px-1.5 py-0.5 text-[10px] font-bold text-frost">
+    <span className="absolute right-2 top-2 rounded-md bg-frost-soft px-1.5 py-0.5 text-[11px] font-bold text-frost">
       EP {epNum}
     </span>
   ) : (
     !!anime.score && (
-      <span className="absolute right-2 top-2 flex items-center gap-0.5 rounded-md bg-base/85 px-1.5 py-0.5 text-[10px] font-bold text-snow">
+      <span className="absolute right-2 top-2 flex items-center gap-0.5 rounded-md bg-base/85 px-1.5 py-0.5 text-[11px] font-bold text-snow">
         <Star className="size-2.5 fill-warning text-warning" /> {anime.score}
       </span>
     )

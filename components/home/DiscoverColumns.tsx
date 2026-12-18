@@ -54,7 +54,7 @@ function DiscoverColumn({
 
   return (
     <section className="glass flex flex-col rounded-lg p-4 sm:p-5" aria-label={title}>
-      <h3 className="text-gradient-frost text-title mb-1 font-bold">
+      <h3 className="text-title mb-1 font-bold text-snow">
         {title}
       </h3>
       <ul className="flex flex-1 flex-col">
@@ -66,7 +66,7 @@ function DiscoverColumn({
       </ul>
       <Link
         href={href}
-        className="mt-3 inline-flex items-center gap-1 rounded-sm text-sm font-medium text-muted transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
+        className="tap-24 mt-3 inline-flex items-center gap-1 rounded-sm text-sm font-medium text-muted transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
       >
         View more
         <ChevronRight className="size-4" />

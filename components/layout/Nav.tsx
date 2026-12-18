@@ -191,7 +191,7 @@ export function Nav() {
             >
               <Search className="size-4 transition-colors duration-200 group-hover:text-frost" />
               <span className="hidden xl:inline">Search anime…</span>
-              <kbd className="ml-2 hidden rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[10px] text-faint xl:inline">
+              <kbd className="ml-2 hidden rounded border border-line bg-base px-1.5 py-0.5 font-accent text-[11px] text-faint xl:inline">
                 ⌘K
               </kbd>
             </button>
@@ -218,7 +218,7 @@ export function Nav() {
               ) : sessionUser ? (
                 <span
                   aria-hidden="true"
-                  className="grid size-5 place-items-center rounded-full bg-frost/20 font-accent text-[10px] font-semibold uppercase text-frost"
+                  className="grid size-5 place-items-center rounded-full bg-frost/20 font-accent text-[11px] font-semibold uppercase text-frost"
                 >
                   {accountInitial}
                 </span>

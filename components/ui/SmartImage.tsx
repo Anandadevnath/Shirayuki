@@ -19,9 +19,11 @@ import { cn } from "@/lib/utils/cn";
  * instances is cheap, and the SSR markup is identical for server parents.
  *
  * Load paths:
- *  - Network: img mounts bare (under the shimmer), `onLoad` fires → shimmer
- *    gets `.shimmer-stack` (crossfades out) and the img gets `.image-stack`
- *    (fades + settles) in the same commit — one coordinated entrance.
+ *  - Network: img mounts bare (under the shimmer), `onLoad` fires → the SAME
+ *    shimmer element gains `.shimmer-stack` and fades out over the fully
+ *    opaque image. One fade only: also fading the img from 0 (`.image-stack`)
+ *    stacked a second opacity dip under the shimmer's, and swapping the
+ *    shimmer for a new element restarted its sweep — both read as flicker.
  *  - Already cached when React hydrates: `onLoad` will never fire for an
  *    <img> that completed before hydration, so `useLayoutEffect` (pre-paint)
  *    checks `img.complete && naturalWidth > 0` and marks the cached path —
@@ -77,11 +79,7 @@ export function SmartImage({
         alt={alt}
         // Crossfade only for a network decode this session; a cached bitmap is
         // already painted under the shimmer and must not replay an entrance.
-        className={cn(
-          state === "ready" && "image-stack",
-          state === "error" && "opacity-0",
-          className,
-        )}
+        className={cn(state === "error" && "opacity-0", className)}
         onLoad={(e) => {
           onLoad?.(e);
           setState((s) => (s === "loading" ? "ready" : s));
@@ -97,11 +95,17 @@ export function SmartImage({
           - ready:   one-shot crossfade out, synced with the img's fade-in
           - cached:  removed immediately (pre-paint)
           - error:   static frosted surface — no infinite loop */}
-      {state === "loading" && (
-        <span className="absolute inset-0 bg-surface-2 shimmer-loop" />
-      )}
-      {state === "ready" && (
-        <span className="shimmer-stack absolute inset-0 bg-surface-2 shimmer" />
+      {(state === "loading" || state === "ready") && (
+        <span
+          className={cn(
+            "img-shimmer absolute inset-0 bg-surface-2 shimmer-loop",
+            state === "ready" && "shimmer-stack",
+          )}
+          // Unmount once faded so its infinite sweep stops running unseen.
+          onAnimationEnd={(e) => {
+            if (e.animationName === "shimmer-stack-out") setState("cached");
+          }}
+        />
       )}
       {state === "error" && (
         <span className="absolute inset-0 bg-surface-2" />

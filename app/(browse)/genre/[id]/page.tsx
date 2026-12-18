@@ -24,7 +24,7 @@ export default async function GenrePage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-[var(--space-header)]">
-      <PageHeader eyebrow="Genre" title={titleize(id)} />
+      <PageHeader title={titleize(id)} />
       {!res.ok ? (
         <ErrorState retryHref={`/genre/${encodeURIComponent(id)}`} />
       ) : !res.data.results.length ? (

@@ -56,11 +56,7 @@ export default async function SchedulePage() {
   return (
     <div className="flex flex-col gap-[var(--space-section)]">
       <PageHeader
-        eyebrow={
-          <span className="text-label flex items-center gap-2 text-frost">
-            <CalendarDays className="size-3.5" /> WEEKLY ANIME GUIDE
-          </span>
-        }
+        icon={CalendarDays}
         title="Anime Release Schedule"
         lede={
           <>
@@ -68,7 +64,7 @@ export default async function SchedulePage() {
             the week. Shown as premiere days only, since no broadcast times are
             published upstream.
             {s.updatedAt && (
-              <span className="mt-1 block font-accent text-[11px] text-faint">
+              <span className="mt-1 block font-accent text-xs text-faint">
                 Updated {new Date(s.updatedAt).toLocaleString()}
               </span>
             )}

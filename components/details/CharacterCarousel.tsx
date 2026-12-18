@@ -43,7 +43,7 @@ export function CharacterCarousel({
       : "Characters";
 
   return (
-    <RailShell title={title} eyebrow="Cast">
+    <RailShell title={title}>
       {characters.map((c, i) => {
         const vas = c.voiceActors ?? (c.voiceActor ? [c.voiceActor] : []);
         const primary = c.voiceActor ?? vas[0] ?? null;
@@ -67,7 +67,7 @@ export function CharacterCarousel({
                   {c.name ?? "Unknown"}
                 </h3>
                 {c.role && (
-                  <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[10px] font-semibold text-frost">
+                  <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[11px] font-semibold text-frost">
                     {c.role}
                   </span>
                 )}
@@ -77,7 +77,7 @@ export function CharacterCarousel({
                 {primary && (
                   <div
                     className={cn(
-                      "mt-1.5 flex items-center gap-1.5 text-[10.5px] text-muted opacity-0 transition-opacity duration-300",
+                      "mt-1.5 flex items-center gap-1.5 text-[11px] text-muted opacity-0 transition-opacity duration-300",
                       "group-hover:opacity-100 group-focus-within:opacity-100",
                       "[@media(pointer:coarse)]:opacity-100 motion-reduce:opacity-100",
                     )}

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function WatchlistPage() {
   return (
     <div className="flex flex-col gap-[var(--space-header)]">
-      <PageHeader eyebrow="Pick up where you left off" title="Watchlist" />
+      <PageHeader title="Watchlist" />
       <WatchlistClient />
     </div>
   );

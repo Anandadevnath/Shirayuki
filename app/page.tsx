@@ -118,14 +118,15 @@ async function HomeBoard({
           fetchPriority="high"
         />
       )}
-      {home.spotlight.length > 0 && <Spotlight items={home.spotlight} />}
-
       {/* Document-level <h1> for the home page. The spotlight carousel
           surfaces an <h2> per slide (the anime title); screen readers and
           crawlers need a stable page-level heading that summarises the
           page rather than the currently-active slide. Visually hidden so
-          the hero art stays uncluttered. */}
+          the hero art stays uncluttered. Placed BEFORE the spotlight so
+          the outline starts at h1, not at a slide's h2. */}
       <h1 className="sr-only">Browse, discover and watch anime — Sode no Shirayuki</h1>
+
+      {home.spotlight.length > 0 && <Spotlight items={home.spotlight} />}
 
       {/* Section stack — ONE coordinated reveal. Every section renders
           directly (no per-section <Reveal>), so the board appears all at
@@ -144,8 +145,7 @@ async function HomeBoard({
           <Trending
             items={home.trending}
             title="Trending"
-            eyebrow="Hot right now"
-            icon={<Flame className="size-3.5 fill-frost/25" />}
+            icon={<Flame className="size-5 fill-frost/25" />}
             ariaLabelPrefix="Trending"
             id="trending-heading"
             offsetClassName="-mt-48"
@@ -186,15 +186,14 @@ async function HomeBoard({
               ranked cards in a multi-row GRID so the 15 upstream titles land
               as ~3 stacked rows: same cards, same design language, same
               ranking numbers, more of them visible at once. It shares the
-              <Trending> shell purely for the section header (eyebrow, icon,
+              <Trending> shell purely for the section header (icon,
               accent bar) and adopts the grid layout instead of the marquee.
               No "See all" link: the upstream hianime.at has no dedicated
               /upcoming listing page. */}
           <Trending
             items={home.upcoming}
             title="Top Upcoming"
-            eyebrow="Premieres"
-            icon={<CalendarClock className="size-3.5 text-frost/70" />}
+            icon={<CalendarClock className="size-5 text-frost/70" />}
             ariaLabelPrefix="Upcoming"
             id="upcoming-heading"
             offsetClassName="mt-0"

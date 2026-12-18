@@ -57,9 +57,10 @@ async function Results({ query, page }: { query: string; page: number }) {
 
   return (
     <>
-      <p className="mb-4 text-sm text-muted">
+      {/* h2 so the outline runs h1 → h2 → card h3s. */}
+      <h2 className="mb-4 text-sm font-normal text-muted">
         Results for <span className="text-snow">“{query}”</span>
-      </p>
+      </h2>
       <Grid items={data.results} />
       <Pagination
         basePath="/search"
