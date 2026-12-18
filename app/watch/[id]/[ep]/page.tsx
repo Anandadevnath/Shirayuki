@@ -3,7 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Captions, Mic, ServerCog } from "lucide-react";
-import { getAnime, getAnimeSeasons, getEpisodes, getServers, getSources, safe, withTimeout } from "@/lib/api";
+import {
+  altServers,
+  findAlternates,
+  getAnime,
+  getAnimeSeasons,
+  getEpisodes,
+  getServers,
+  getSources,
+  safe,
+  withTimeout,
+} from "@/lib/api";
 import type { ServerModel, SourcesModel } from "@/lib/providers/types";
 import { ErrorState } from "@/components/common/States";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -61,10 +71,16 @@ export default async function WatchPage({ params, searchParams }: Props) {
   const episodeId = safeDecode(ep);
   const epNum = epNumberOf(episodeId);
 
-  const [detailRes, epsRes, serversRes] = await Promise.all([
-    safe(() => getAnime(id)),
+  const detailP = safe(() => getAnime(id));
+  // Backup providers are matched by title, so the lookup chains off the
+  // detail fetch but still runs alongside episodes/servers. findAlternates
+  // bounds each provider search itself.
+  const altsP = detailP.then((r) => (r.ok && r.data ? safe(() => findAlternates(r.data!)) : null));
+  const [detailRes, epsRes, serversRes, altsRes] = await Promise.all([
+    detailP,
     safe(() => getEpisodes(id)),
     safe(() => getServers(episodeId, epNum)),
+    altsP,
   ]);
 
   if (!detailRes.ok || !detailRes.data) notFound();
@@ -73,9 +89,16 @@ export default async function WatchPage({ params, searchParams }: Props) {
   // New v2 episodeIds are opaque hashes — resolve the real episode number
   // from the episode list instead of trusting a regex on the id.
   const displayEp = episodes.find((e) => e.episodeId === episodeId)?.number ?? epNum;
-  const servers = serversRes.ok
+  const hiServers = serversRes.ok
     ? serversRes.data
     : { sub: [], dub: [], animeId: id, episode: epNum };
+  // hianime servers first, then backup providers (see lib/providers/hybrid).
+  const alts = altsRes?.ok ? altsRes.data : [];
+  const servers = {
+    ...hiServers,
+    sub: [...hiServers.sub, ...altServers(alts, "sub")],
+    dub: [...hiServers.dub, ...altServers(alts, "dub")],
+  };
 
   const category: "sub" | "dub" =
     cat === "dub" && servers.dub.length ? "dub" : "sub";
@@ -100,9 +123,22 @@ export default async function WatchPage({ params, searchParams }: Props) {
   // budget, short enough that a dead server only costs one bounded wait before
   // the loop moves on. Once a source resolves, the loop breaks and the player
   // renders; nothing after it waits on the remaining servers.
+  // Separate budgets: a gated hianime (12s per dead server) must not eat the
+  // time the backup providers need, and dead backups must not stall first
+  // paint. The player's mid-playback failover still gets every candidate.
+  const hiDeadline = Date.now() + 15_000;
+  let altDeadline: number | null = null;
   for (const candidate of ordered) {
+    if (candidate.nameId.startsWith("alt:")) {
+      altDeadline ??= Date.now() + 20_000;
+      if (Date.now() > altDeadline) break;
+    } else if (Date.now() > hiDeadline) {
+      continue;
+    }
     const res = await withTimeout(
-      getSources(episodeId, epNum, candidate.nameId, category),
+      // Backup providers look episodes up by number, so pass the real one
+      // (epNum is a regex guess on an opaque hash).
+      getSources(episodeId, displayEp, candidate.nameId, category),
       12_000,
       `sources:${candidate.nameId}`,
     );
@@ -170,7 +206,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
                 // the user's timestamp. Empty when there is only one server.
                 failover={{
                   episodeId,
-                  episodeNumber: epNum,
+                  episodeNumber: displayEp,
                   category,
                   servers: ordered
                     .filter((s) => s.nameId !== chosen?.nameId)
