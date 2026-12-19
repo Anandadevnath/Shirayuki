@@ -20,7 +20,7 @@ import { EpisodeExplorer } from "@/components/details/EpisodeExplorer";
 import { CharacterCarousel } from "@/components/details/CharacterCarousel";
 import { VoiceActorRail } from "@/components/details/VoiceActorRail";
 import { FranchiseTimeline } from "@/components/details/FranchiseTimeline";
-import { DiscoverySections } from "@/components/details/DiscoverySections";
+import { ExploreSections } from "@/components/details/ExploreSections";
 import { truncate } from "@/lib/utils/format";
 import { jsonLdHtml } from "@/lib/utils/jsonld";
 import { isAiringStatus, yearFromAired } from "@/lib/utils/detail";
@@ -108,11 +108,9 @@ export default async function AnimePage({ params }: Params) {
           <DetailExtras id={id} artP={artP} seasonsP={seasonsP} />
         </Suspense>
 
-        {airing && (
-          <Suspense fallback={<DiscoverySkeleton />}>
-            <DiscoverySections animeId={id} />
-          </Suspense>
-        )}
+        <Suspense fallback={<DiscoverySkeleton />}>
+          <ExploreSections anime={a} animeId={id} />
+        </Suspense>
       </div>
     </div>
   );

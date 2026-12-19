@@ -21,6 +21,7 @@ import CinematicInfo from "@/components/details/CinematicInfo";
 import { EpisodeSidebar } from "@/components/details/EpisodeSidebar";
 import { DetailBackdrop } from "@/components/details/DetailBackdrop";
 import { FranchiseTimeline } from "@/components/details/FranchiseTimeline";
+import { ExploreSections } from "@/components/details/ExploreSections";
 import { PlayerLoader } from "@/components/player/PlayerLoader";
 import { WatchStage } from "@/components/watch/WatchStage";
 import { cn } from "@/lib/utils/cn";
@@ -320,11 +321,15 @@ export default async function WatchPage({ params, searchParams }: Props) {
       />
 
       <div className="section-stack mt-[var(--space-section)]">
+        <CinematicInfo anime={anime} category={category} epNum={displayEp} />
+
         <Suspense fallback={<FranchiseRailSkeleton />}>
           <FranchiseRail animeId={id} />
         </Suspense>
 
-        <CinematicInfo anime={anime} category={category} epNum={displayEp} />
+        <Suspense fallback={null}>
+          <ExploreSections anime={anime} animeId={id} />
+        </Suspense>
       </div>
     </>
   );
