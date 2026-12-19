@@ -101,28 +101,24 @@ export async function checkRateLimit(
 ): Promise<RateLimitResult> {
   const url = env.UPSTASH_REDIS_REST_URL;
   const token = env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return memoryLimit(key, config);
 
-  if (url && token) {
-    const now = Date.now();
-    const until = allowMemo.get(key);
-    if (until !== undefined && until > now) {
-      return { allowed: true, retryAfterSeconds: config.windowSeconds };
-    }
-    if (until !== undefined) allowMemo.delete(key);
+  const now = Date.now();
+  const until = allowMemo.get(key);
+  if (until !== undefined && until > now) {
+    return { allowed: true, retryAfterSeconds: config.windowSeconds };
+  }
+  if (until !== undefined) allowMemo.delete(key);
 
-    const r = await upstashLimit(url, token, key, config);
-    if (r) {
-      if (r.allowed) {
-        allowMemo.set(key, now + VERDICT_TTL_MS);
-        if (allowMemo.size > 10_000) {
-          for (const [k, v] of allowMemo) if (v <= now) allowMemo.delete(k);
-        }
-      }
-      return r;
+  const r = await upstashLimit(url, token, key, config);
+  if (!r) return memoryLimit(key, config);
+  if (r.allowed) {
+    allowMemo.set(key, now + VERDICT_TTL_MS);
+    if (allowMemo.size > 10_000) {
+      for (const [k, v] of allowMemo) if (v <= now) allowMemo.delete(k);
     }
   }
-
-  return memoryLimit(key, config);
+  return r;
 }
 
 export function clientKey(req: { headers: Headers }, scope: string): string {
@@ -133,7 +129,7 @@ export function clientKey(req: { headers: Headers }, scope: string): string {
     .split(",")
     .map((h) => h.trim())
     .filter(Boolean);
-  return `${scope}:${hashKey(hops.length ? hops[hops.length - 1]! : "unknown")}`;
+  return `${scope}:${hashKey(hops.length ? hops[hops.length - 1] : "unknown")}`;
 }
 
 export function hashKey(input: string): string {

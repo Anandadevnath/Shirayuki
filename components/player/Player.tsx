@@ -641,7 +641,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
         src={
           captionsOn && trackIdx >= 0 && activeTracks[trackIdx]
             ? `/api/subtitle?url=${encodeURIComponent(
-                activeTracks[trackIdx]!.src,
+                activeTracks[trackIdx].src,
               )}${activeReferer ? `&referer=${encodeURIComponent(activeReferer)}` : ""}`
             : null
         }

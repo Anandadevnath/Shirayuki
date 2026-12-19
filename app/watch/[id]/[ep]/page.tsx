@@ -239,7 +239,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
             <p className="text-meta mt-0.5 text-muted">
               Episode {displayEp}
               {episodes[currentIdx]?.title &&
-              !/^episode\s+\d+$/i.test(episodes[currentIdx].title!.trim())
+              !/^episode\s+\d+$/i.test(episodes[currentIdx].title.trim())
                 ? ` · ${episodes[currentIdx]?.title}`
                 : ""}
             </p>

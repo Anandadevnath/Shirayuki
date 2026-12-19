@@ -8,9 +8,9 @@ const TIMING = /^(\d{1,2}:)?\d{1,2}:\d{2}\.\d{3}\s+-->\s+(\d{1,2}:)?\d{1,2}:\d{2
 
 function toSeconds(stamp: string): number {
   const parts = stamp.split(":");
-  const seconds = parseFloat(parts[parts.length - 1]!);
-  const minutes = parseInt(parts[parts.length - 2]!, 10);
-  const hours = parts.length === 3 ? parseInt(parts[0]!, 10) : 0;
+  const seconds = parseFloat(parts[parts.length - 1]);
+  const minutes = parseInt(parts[parts.length - 2], 10);
+  const hours = parts.length === 3 ? parseInt(parts[0], 10) : 0;
   return hours * 3600 + minutes * 60 + seconds;
 }
 
@@ -33,13 +33,13 @@ export function parseVtt(src: string): VttCue[] {
 
     const timingIdx = lines.findIndex((l) => TIMING.test(l));
     if (timingIdx === -1) continue;
-    const timingLine = lines[timingIdx]!;
+    const timingLine = lines[timingIdx];
     const m = timingLine.match(
       /((?:\d{1,2}:)?\d{1,2}:\d{2}\.\d{3})\s+-->\s+((?:\d{1,2}:)?\d{1,2}:\d{2}\.\d{3})/,
     );
     if (!m) continue;
-    const start = toSeconds(m[1]!);
-    const end = toSeconds(m[2]!);
+    const start = toSeconds(m[1]);
+    const end = toSeconds(m[2]);
 
     const textLines = lines.slice(timingIdx + 1);
     if (!textLines.length) continue;
@@ -58,7 +58,7 @@ export function findCue(cues: VttCue[], time: number): VttCue | null {
   let hi = cues.length - 1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
-    const c = cues[mid]!;
+    const c = cues[mid];
     if (time < c.start) hi = mid - 1;
     else if (time >= c.end) lo = mid + 1;
     else return c;

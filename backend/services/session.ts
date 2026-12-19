@@ -20,7 +20,7 @@ export async function requireUser(opts: { checkEpoch?: boolean } = {}): Promise<
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) throw new UnauthenticatedError();
-  const sessionUser = session!.user as { id: string; email?: string | null; epoch?: number };
+  const sessionUser = session.user as { id: string; email?: string | null; epoch?: number };
 
   if (opts.checkEpoch !== false) {
     const tokenEpoch = sessionUser.epoch;
