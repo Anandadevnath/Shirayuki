@@ -81,7 +81,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[var(--radius-btn)] border px-2.5 py-1 text-[11px] font-semibold",
+        "inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 py-1 text-[11px] font-semibold",
         cls,
       )}
     >
@@ -159,7 +159,7 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
   ].filter((d) => d.value);
 
   return (
-    <section className="laser-frame glass relative isolate mt-6 overflow-hidden rounded-xl bg-transparent">
+    <section className="laser-frame glass relative isolate mt-6 overflow-hidden rounded-[var(--radius-sm)] bg-transparent">
       <div
         aria-hidden
         className="absolute inset-y-0 right-0 -z-10 w-full opacity-25 md:w-[55%] md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent,black_70%)]"
@@ -181,7 +181,7 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
       <div className="flex flex-col gap-5 px-5 py-6 sm:px-8 sm:py-8 md:min-h-[22rem] md:justify-center lg:px-12 lg:py-10">
         {anime.poster && (
           <div className="reveal md:hidden" style={revealDelay(60)}>
-            <div className="relative aspect-[2/3] w-32 overflow-hidden rounded-md ring-1 ring-frost/25 shadow-[var(--shadow-soft)]">
+            <div className="relative aspect-[2/3] w-32 overflow-hidden rounded-[var(--radius-sm)] ring-1 ring-frost/25 shadow-[var(--shadow-soft)]">
               <SmartImage src={anime.poster} alt={anime.title} fill sizes="128px" quality={85} className="object-cover" />
             </div>
           </div>
@@ -287,7 +287,7 @@ function ActionButtons({
           }}
           aria-pressed={inList}
           className={cn(
-            "press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] border px-3.5 transition-colors duration-300",
+            "press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border px-3.5 transition-colors duration-300",
             inList
               ? "border-frost/70 bg-frost/30 text-snow"
               : "border-frost/40 bg-frost/10 text-frost hover:border-frost/70 hover:bg-frost/20",
@@ -299,7 +299,7 @@ function ActionButtons({
         <button
           type="button"
           onClick={() => void shareAnime(anime, flashToast)}
-          className="press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] border border-line/60 bg-surface/60 px-3.5 text-muted transition-colors duration-300 hover:border-frost/30 hover:bg-surface-2/60 hover:text-snow"
+          className="press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border border-line/60 bg-surface/60 px-3.5 text-muted transition-colors duration-300 hover:border-frost/30 hover:bg-surface-2/60 hover:text-snow"
         >
           <Share2 className="size-3.5" />
           Share
@@ -314,7 +314,7 @@ function ActionButtons({
           }}
           aria-pressed={done}
           className={cn(
-            "press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] border px-3.5 transition-colors duration-300",
+            "press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border px-3.5 transition-colors duration-300",
             done
               ? "border-success/50 bg-success/15 text-success"
               : "border-line/60 bg-surface/60 text-muted hover:border-success/40 hover:bg-success/10 hover:text-success",

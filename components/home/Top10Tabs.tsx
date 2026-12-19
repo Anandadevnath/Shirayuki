@@ -15,7 +15,7 @@ const PERIODS = [
 
 type PeriodKey = (typeof PERIODS)[number]["key"];
 
-export function Top10Tabs({ buckets }: { buckets: Top10Buckets }) {
+export function Top10Tabs({ buckets, limit }: { buckets: Top10Buckets; limit?: number }) {
   const counts = useMemo(
     () =>
       PERIODS.map((p) => ({ ...p, count: buckets[p.key]?.length ?? 0 })),
@@ -25,14 +25,14 @@ export function Top10Tabs({ buckets }: { buckets: Top10Buckets }) {
     counts.find((c) => c.count > 0)?.key ?? "day",
   );
 
-  const items = buckets[active] ?? [];
+  const items = (buckets[active] ?? []).slice(0, limit);
 
   const { bindTrack, bindBtn, barStyle } = useTabIndicator(active);
 
   return (
     <section className="laser-frame laser-live glass flex flex-col rounded-lg p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <SectionTitle>Top 10</SectionTitle>
+        <SectionTitle>{`Top ${limit ?? 10}`}</SectionTitle>
         <div
           ref={bindTrack}
           role="tablist"

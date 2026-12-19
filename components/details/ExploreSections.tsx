@@ -34,7 +34,7 @@ export async function ExploreSections({ anime, animeId }: { anime: AnimeDetail; 
       {anime.recommended.length > 0 && <Rail title="Related" items={anime.recommended} />}
       {g1 && <GenreRail genre={g1} excludeId={animeId} title={`More ${g1}`} />}
       {home && trending.length > 0 && (
-        <div className="grid grid-cols-1 items-start gap-x-6 gap-y-[var(--space-section)] lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,340px)]">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-[var(--space-section)] lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,340px)]">
           <div className="min-w-0">
             <SectionHeader title="Trending now" href="/category/most-popular" />
             <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
@@ -43,7 +43,7 @@ export async function ExploreSections({ anime, animeId }: { anime: AnimeDetail; 
               ))}
             </div>
           </div>
-          <Top10Tabs buckets={home.top10} />
+          <Top10Tabs buckets={home.top10} limit={7} />
         </div>
       )}
       {g2 && <GenreRail genre={g2} excludeId={animeId} title={`More ${g2}`} />}
