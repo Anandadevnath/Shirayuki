@@ -10,20 +10,7 @@ import { RAIL_FADE } from "@/components/common/RailShell";
 import { cn } from "@/lib/utils/cn";
 import { useReducedMotionSSR } from "@/lib/utils/useReducedMotion";
 
-/**
- * Shared release-calendar pieces. Used by both the full /schedule page and the
- * home page section so the two stay visually identical without duplicating
- * markup. The calendar is tabbed: pick a weekday (Sat → Fri) and that day's
- * releases stream out as a horizontal, left→right rail of poster cards — the
- * same card language as the rest of the site's rails. Rows (used by the
- * upcoming list on /schedule) render the real theme "Estimated Schedule"
- * fields when present — air time + episode number — plus the premiere date
- * fallback, so a row shows title + type + (air time · episode) + date.
- */
-
-/** "2026-11-30" → "Nov 30, 2026". Parsed as UTC so the local timezone never
- *  shifts the displayed day (the API emits a bare premiere date). */
-export function formatDate(iso: string): string {
+function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
@@ -34,13 +21,32 @@ export function formatDate(iso: string): string {
   });
 }
 
-/** Compact poster-thumb row: thumbnail, title, type pill + air time/episode/date. */
+function ScheduleMeta({ it }: { it: ScheduleItem }) {
+  return (
+    <>
+      <TypePill type={it.type} />
+      {it.airTime && (
+        <span className="rounded bg-base/60 px-1 py-0.5 font-accent text-[11px] font-semibold text-frost">
+          {it.airTime}
+        </span>
+      )}
+      {it.episodeNumber && <span className="text-[11px] text-faint">{it.episodeNumber}</span>}
+      {it.premiereDate ? (
+        <span className="font-accent text-[11px] font-semibold text-frost">
+          {formatDate(it.premiereDate)}
+        </span>
+      ) : (
+        <span className="font-accent text-[11px] text-faint">Date TBD</span>
+      )}
+    </>
+  );
+}
+
 export function ScheduleItemRow({
   it,
   showComing = false,
 }: {
   it: ScheduleItem;
-  /** Render the "Coming" chip (used where the whole list is upcoming). */
   showComing?: boolean;
 }) {
   return (
@@ -57,20 +63,7 @@ export function ScheduleItemRow({
             {it.title}
           </span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <TypePill type={it.type} />
-            {it.airTime && (
-              <span className="rounded bg-base/60 px-1 py-0.5 font-accent text-[11px] font-semibold text-frost">
-                {it.airTime}
-              </span>
-            )}
-            {it.episodeNumber && <span className="text-[11px] text-faint">{it.episodeNumber}</span>}
-            {it.premiereDate ? (
-              <span className="font-accent text-[11px] font-semibold text-frost">
-                {formatDate(it.premiereDate)}
-              </span>
-            ) : (
-              <span className="font-accent text-[11px] text-faint">Date TBD</span>
-            )}
+            <ScheduleMeta it={it} />
           </span>
         </span>
         {showComing && it.isUpcoming && (
@@ -83,11 +76,7 @@ export function ScheduleItemRow({
   );
 }
 
-/** Portrait schedule card for the horizontal day rail: poster on top, then the
- *  title and the schedule meta (type · air time · episode · premiere date ·
- *  "Coming"). Shares the site's poster-card proportions and hover lift so the
- *  calendar reads as another rail rather than a bespoke widget. */
-export function ScheduleItemCard({ it }: { it: ScheduleItem }) {
+function ScheduleItemCard({ it }: { it: ScheduleItem }) {
   return (
     <Link
       href={`/anime/${it.id}`}
@@ -108,9 +97,6 @@ export function ScheduleItemCard({ it }: { it: ScheduleItem }) {
               <div className="grid h-full place-items-center text-faint">No image</div>
             )}
           </div>
-          {/* Frosted hover/focus ring — opacity cross-fade, GPU-composited.
-              The deeper bottom scrim lands with it so titles stay readable
-              over bright art (same treatment as AnimeCard). */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 rounded-[0.875rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -126,20 +112,7 @@ export function ScheduleItemCard({ it }: { it: ScheduleItem }) {
           {it.title}
         </h3>
         <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <TypePill type={it.type} />
-          {it.airTime && (
-            <span className="rounded bg-base/60 px-1 py-0.5 font-accent text-[11px] font-semibold text-frost">
-              {it.airTime}
-            </span>
-          )}
-          {it.episodeNumber && <span className="text-[11px] text-faint">{it.episodeNumber}</span>}
-          {it.premiereDate ? (
-            <span className="font-accent text-[11px] font-semibold text-frost">
-              {formatDate(it.premiereDate)}
-            </span>
-          ) : (
-            <span className="font-accent text-[11px] text-faint">Date TBD</span>
-          )}
+          <ScheduleMeta it={it} />
           {it.isUpcoming && (
             <span className="rounded-[var(--radius-btn)] bg-frost-soft px-2 py-0.5 text-[11px] font-bold text-frost">
               Coming
@@ -151,11 +124,6 @@ export function ScheduleItemCard({ it }: { it: ScheduleItem }) {
   );
 }
 
-/** Tabbed release calendar: a weekday nav (Sat → Fri) with release counts above
- *  a horizontal rail. Selecting a day swaps the rail to that day's releases,
- *  laid out left→right as poster cards in the same masked, snap-scrolling
- *  viewport the site's other rails use. The rail resets to its start whenever
- *  the day changes so the first release is always in view. */
 export function ScheduleCalendar({
   days,
   className,
@@ -163,15 +131,9 @@ export function ScheduleCalendar({
 }: {
   days: ScheduleWeekday[];
   className?: string;
-  /** Home-marquee mode: auto-advance the active weekday on a timer, sweeping
-   *  each day's rail forward before looping. Never runs under
-   *  prefers-reduced-motion and freezes while hovered / focused / touched
-   *  (mirrors the Trending marquee's pause behavior). */
   autoRotate?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  // Default to the first weekday that actually has releases (Saturday in the
-  // canonical Sat→Fri order) so the calendar opens on something meaningful.
   const [active, setActive] = useState(() => {
     const first = days.findIndex((d) => d.items.length > 0);
     return first === -1 ? 0 : first;
@@ -181,7 +143,6 @@ export function ScheduleCalendar({
 
   const select = (i: number) => {
     setActive(i);
-    // Day changed → return the rail to the start so the first card is visible.
     const scroller = scrollerRef.current;
     if (!scroller) return;
     scroller.scrollTo({ left: 0, behavior: reduce ? "auto" : "smooth" });
@@ -196,15 +157,9 @@ export function ScheduleCalendar({
     });
   };
 
-  // Auto-rotate marquee (home teaser): sweep the active day's rail forward in
-  // viewport steps, then advance the weekday tab and loop. Skipped entirely
-  // under prefers-reduced-motion (the calendar stays a plain manual widget)
-  // and paused while hovered / focused / touched so an interaction can land.
   const pausedRef = useRef(false);
   useEffect(() => {
     if (!autoRotate || reduce) return;
-    // ms between timer steps — the sweep cadence (also the dwell once a day
-    // has been swept to its end).
     const STEP = 3200;
     let timer: number;
     const step = () => {
@@ -213,15 +168,11 @@ export function ScheduleCalendar({
         ? scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 4
         : true;
       if (!pausedRef.current && atEnd) {
-        // Day swept → reset the rail and advance the weekday, looping Sat→Fri.
         scroller?.scrollTo({ left: 0 });
         setActive((a) => (a + 1) % days.length);
       } else if (!pausedRef.current) {
-        // Still releases off-screen → sweep the rail on by ~a viewport.
         scroller?.scrollBy({ left: scroller.clientWidth * 0.85, behavior: "smooth" });
       }
-      // Paused (pausedRef.current) → re-arm without acting; the loop resumes
-      // the moment hover / focus / touch ends.
       timer = window.setTimeout(step, STEP);
     };
     timer = window.setTimeout(step, STEP);
@@ -234,8 +185,6 @@ export function ScheduleCalendar({
   return (
     <div
       className={cn(className)}
-      // Freeze the auto-rotate while the user is hovering / focused / touching
-      // the calendar so a tab or card click always lands before the next step.
       onPointerEnter={() => { pausedRef.current = true; }}
       onPointerLeave={() => { pausedRef.current = false; }}
       onFocus={() => { pausedRef.current = true; }}
@@ -243,8 +192,6 @@ export function ScheduleCalendar({
       onTouchStart={() => { pausedRef.current = true; }}
       onTouchEnd={() => { pausedRef.current = false; }}
     >
-      {/* Weekday nav (Sat → Fri) with release counts — clicking a day swaps the
-          rail below to that day's releases. Scroll chevrons sit at the end. */}
       <div className="mb-3 flex items-center gap-2">
         <nav
           role="tablist"
@@ -298,7 +245,6 @@ export function ScheduleCalendar({
         </div>
       </div>
 
-      {/* The selected day's releases, laid out horizontally (left → right) */}
       <div
         id="schedule-panel"
         role="tabpanel"

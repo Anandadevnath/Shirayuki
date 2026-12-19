@@ -1,14 +1,3 @@
-/**
- * Playback service (§5). Turns a raw progress write into a persisted upsert,
- * applying the monotonic guard + completion rule from `playback.rules.ts`.
- *
- * Perf: this runs OFF the media path (the client throttles to the 5s cadence and
- * the route is fire-and-forget). Nothing here is awaited by playback.
- *
- * Identity: keys on provider ids only (animeId slug + opaque episodeId). Never
- * parses episodeId, never stores stream URLs.
- */
-
 import type { HistoryRepo, EpisodeProgressRecord } from "../../repositories/history.repo.ts";
 import {
   decideCompletion,
@@ -19,7 +8,7 @@ import {
 } from "./playback.rules.ts";
 import { TRACKING } from "../../config/constants.ts";
 
-export interface ProgressWriteResult {
+interface ProgressWriteResult {
   accepted: boolean;
   completed: boolean;
   newlyCompleted: boolean;
@@ -29,7 +18,7 @@ export interface ProgressWriteResult {
   episodeId: string;
 }
 
-export interface PlaybackService {
+interface PlaybackService {
   recordProgress(input: ProgressInput, thresholdPct: number): Promise<ProgressWriteResult>;
   markWatched(
     userId: string,
@@ -54,7 +43,6 @@ function toExisting(row: EpisodeProgressRecord | null): ExistingProgress | null 
 export function createPlaybackService(repo: HistoryRepo, now: () => number = Date.now): PlaybackService {
   return {
     async recordProgress(input, thresholdPct = TRACKING.DEFAULT_COMPLETION_THRESHOLD) {
-      // Ignore trivially-early writes (matches the local MIN_PERSIST_SECONDS rule).
       if (input.positionSec < TRACKING.MIN_PERSIST_SECONDS) {
         return {
           accepted: false,
@@ -115,7 +103,6 @@ export function createPlaybackService(repo: HistoryRepo, now: () => number = Dat
     async markWatched(userId, animeId, episode) {
       const existingRow = await repo.findEpisode(userId, episode.episodeId);
       const existing = toExisting(existingRow);
-      // Manual mark always completes, never un-completes.
       const completionEventId =
         existing?.completionEventId ?? `${userId}:${episode.episodeId}:manual`;
       const newlyCompleted = !existing?.completed;

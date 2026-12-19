@@ -1,10 +1,3 @@
-/**
- * Cron drain (§9). Guarded by CRON_SECRET — Vercel sends
- * `Authorization: Bearer <CRON_SECRET>` for scheduled invocations; we also
- * accept `?secret=` for manual/self-hosted pokes. Runs the abandoned-lease
- * sweep + claims + processes due jobs.
- */
-
 import { NextRequest } from "next/server";
 import { drainSyncJobs } from "@/backend/jobs/drain";
 import { getDb, isDbConfigured } from "@/lib/db";
@@ -12,7 +5,6 @@ import { getCapabilities } from "@/backend/config/capabilities";
 import { fail, disabled } from "@/backend/services/http";
 
 export const runtime = "nodejs";
-// Never cached — this mutates job state.
 export const dynamic = "force-dynamic";
 
 function authorize(req: NextRequest): boolean {

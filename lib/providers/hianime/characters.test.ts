@@ -52,7 +52,6 @@ test("does not merge distinct characters that both lack an id", () => {
     char({ id: null, name: "Nami", voiceActor: va("c", "C") }),
   ];
   const out = dedupeCharacters(list);
-  // Nami (first) + Zoro only — the later Nami merges into the first by name.
   assert.equal(out.length, 2);
   assert.deepEqual(out.map((c) => c.name), ["Nami", "Zoro"]);
   assert.deepEqual(out[0].voiceActors?.map((v) => v.name), ["A", "C"]);

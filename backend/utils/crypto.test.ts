@@ -34,7 +34,7 @@ test("ciphertext uses a fresh IV per call (same plaintext differs)", () => {
 test("tampered ciphertext fails GCM authentication", () => {
   const enc = encryptSecret("token", KEY_HEX);
   const buf = Buffer.from(enc, "base64");
-  buf[buf.length - 1] ^= 0xff; // flip a ciphertext bit
+  buf[buf.length - 1] ^= 0xff;
   assert.throws(() => decryptSecret(buf.toString("base64"), KEY_HEX));
 });
 

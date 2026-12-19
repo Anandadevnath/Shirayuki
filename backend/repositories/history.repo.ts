@@ -1,8 +1,3 @@
-/**
- * Watch-history data access (§5). Prisma wrapper behind a narrow interface so
- * the playback service (which owns the rules) is unit-testable with a fake.
- */
-
 import type { PrismaClient } from "@/lib/db";
 
 export interface EpisodeProgressRecord {

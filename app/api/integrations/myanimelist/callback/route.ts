@@ -5,11 +5,6 @@ import { requireDb, getDb, disabled } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/**
- * GET /api/integrations/myanimelist/callback — server-side code exchange
- * (with the PKCE verifier). Never a browser fetch (CSP forbids it). Redirects
- * back to settings.
- */
 export async function GET(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;

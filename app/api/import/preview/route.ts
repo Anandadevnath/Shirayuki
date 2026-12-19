@@ -1,8 +1,3 @@
-/**
- * POST /api/import/preview — dry-run import. Writes NOTHING to the DB except a
- * single-use, expiring preview token (hashed) that apply must present.
- */
-
 import { NextRequest } from "next/server";
 import { requireUser } from "@/backend/services/session";
 import {
@@ -28,7 +23,6 @@ export async function POST(req: NextRequest) {
     return errorResponse(err);
   }
 
-  // Size guard before parsing.
   const contentLength = Number(req.headers.get("content-length") ?? "0");
   if (contentLength > IMPORT.MAX_BYTES) {
     return fail(413, "Import file is too large (max 5 MB).");
@@ -60,7 +54,6 @@ export async function POST(req: NextRequest) {
       historyIds: new Set(historyRows.map((r) => r.animeId)),
     });
 
-    // Issue a single-use preview token bound to (userId, payload hash).
     const token = newOpaqueToken(32);
     const hash = payloadHash(parsed.data);
     await createImportTokenRepo(db).create({

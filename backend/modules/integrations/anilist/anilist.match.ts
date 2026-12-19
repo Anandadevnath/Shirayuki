@@ -1,18 +1,3 @@
-/**
- * AniList identity matching (§AniList). Pure scoring + the auto-verify decision.
- *
- * The provider payload carries no AniList id, so identity is resolved by
- * searching AniList's `Media` and scoring each hit on title / format / year.
- * Two layers: candidate rows (every scored result) and a single verified
- * binding, set only when the match is unambiguous AND high-confidence.
- *
- * Remakes / sequels / specials are DIFFERENT provider anime with their own
- * slugs, so the scorer requires format agreement and a year within ±1 — a bare
- * near-title match ("Season 2" vs "Season 1") stays a candidate, never verified.
- *
- * Leaf module: imports only config constants — safe under `node --test`.
- */
-
 import { ANILIST_MATCH } from "../../../config/constants.ts";
 
 export interface ProviderAnime {
@@ -26,12 +11,10 @@ export interface ProviderAnime {
 export interface AniListCandidate {
   anilistId: number;
   title: string;
-  /** AniList alternative titles (romaji/english/native/synonyms). */
   altTitles?: string[];
   type: string | null;
   year: number | null;
   episodes: number | null;
-  /** AniList also exposes idMal — useful as a corroborating signal, not required. */
   idMal?: number | null;
 }
 
@@ -43,7 +26,6 @@ export interface ScoredCandidate {
   reasons: string[];
 }
 
-/** Lowercase, drop bracket groups, strip punctuation, drop leading articles. */
 export function normalizeTitle(raw: string): string {
   return raw
     .toLowerCase()
@@ -54,7 +36,7 @@ export function normalizeTitle(raw: string): string {
     .trim();
 }
 
-export function levenshtein(a: string, b: string): number {
+function levenshtein(a: string, b: string): number {
   const m = a.length;
   const n = b.length;
   if (m === 0) return n;
@@ -72,7 +54,7 @@ export function levenshtein(a: string, b: string): number {
   return prev[n]!;
 }
 
-export function titleSimilarity(a: string, b: string): number {
+function titleSimilarity(a: string, b: string): number {
   const s = normalizeTitle(a);
   const t = normalizeTitle(b);
   if (!s && !t) return 1;
@@ -81,7 +63,6 @@ export function titleSimilarity(a: string, b: string): number {
   return 1 - levenshtein(s, t) / Math.max(s.length, t.length);
 }
 
-/** AniList format enum → normalized bucket for comparison. */
 const FORMAT_ALIASES: Record<string, string> = {
   tv: "tv",
   tv_short: "special",
@@ -92,12 +73,11 @@ const FORMAT_ALIASES: Record<string, string> = {
   music: "music",
 };
 
-export function normalizeFormat(type: string | null | undefined): string | null {
+function normalizeFormat(type: string | null | undefined): string | null {
   if (!type) return null;
   return FORMAT_ALIASES[type.trim().toLowerCase()] ?? null;
 }
 
-/** Score one candidate; higher is better. `confidence` is score clamped to [0,1]. */
 export function scoreCandidate(provider: ProviderAnime, mal: AniListCandidate): ScoredCandidate {
   const reasons: string[] = [];
   let score = 0;
@@ -154,12 +134,6 @@ export function confidenceFor(provider: ProviderAnime, candidate: AniListCandida
   return scoreCandidate(provider, candidate).confidence;
 }
 
-/**
- * Pick the single mapping to auto-verify, or null to stay pending.
- * Auto-verify ONLY when one candidate clears HIGH_CONFIDENCE, its runner-up is
- * clearly behind (margin ≥ 0.1), and it doesn't collide with another title's
- * verified AniList id.
- */
 export function chooseBestMapping(
   scored: ScoredCandidate[],
   conflictingAniListIds: ReadonlySet<number> = new Set(),
@@ -176,7 +150,6 @@ export function chooseBestMapping(
   return top;
 }
 
-/** Candidates worth persisting for later user confirmation, best first. */
 export function rankCandidates(scored: ScoredCandidate[]): ScoredCandidate[] {
   return [...scored]
     .filter((c) => c.confidence >= ANILIST_MATCH.CANDIDATE_MIN)

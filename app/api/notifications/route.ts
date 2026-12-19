@@ -3,11 +3,6 @@ import { errorResponse, ok, requireDb, getDb } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/**
- * GET /api/notifications — the user's notification records.
- * NOTE: these are records the server has created (e.g. sync errors). We do NOT
- * claim background browser delivery — no push provider is configured (§7).
- */
 export async function GET() {
   const guard = requireDb();
   if (guard) return guard;

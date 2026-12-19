@@ -1,12 +1,8 @@
 "use client";
 
-/**
- * Shared form primitives for the settings surface. Small, token-based, and
- * accessible — every control is a real labelled input (no decorative controls).
- */
-
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import type { TrackerStatus } from "./api";
 
 export function Field({
   label,
@@ -68,7 +64,7 @@ export function TextInput({
   );
 }
 
-export function Toggle({
+function Toggle({
   id,
   checked,
   onChange,
@@ -227,5 +223,63 @@ export function SaveIndicator({ state }: { state: "idle" | "saving" | "saved" | 
     <span role="status" className={cn("text-caption", cls)}>
       {text}
     </span>
+  );
+}
+
+export function TrackerAccount({
+  connection,
+  busy,
+  onSync,
+  onDisconnect,
+}: {
+  connection: TrackerStatus["connection"];
+  busy: boolean;
+  onSync: () => void;
+  onDisconnect: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <dl className="grid gap-2 text-body sm:grid-cols-2">
+        <div>
+          <dt className="text-caption text-faint">Account</dt>
+          <dd className="text-snow">{connection?.trackerUsername ?? "Connected"}</dd>
+        </div>
+        <div>
+          <dt className="text-caption text-faint">Last sync</dt>
+          <dd className="text-snow">{connection?.lastSyncAt ? new Date(connection.lastSyncAt).toLocaleString() : "Never"}</dd>
+        </div>
+      </dl>
+      <div className="flex flex-wrap gap-3">
+        <PrimaryButton onClick={onSync} loading={busy}>Sync now</PrimaryButton>
+        <button
+          type="button"
+          onClick={onDisconnect}
+          disabled={busy}
+          className="press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2 text-meta text-muted hover:text-snow disabled:opacity-50"
+        >
+          Disconnect
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function SyncActivity({ jobs }: { jobs: TrackerStatus["jobs"] }) {
+  if (jobs.length === 0) return null;
+  return (
+    <div className="mt-5">
+      <h3 className="text-meta font-medium text-snow">Recent sync activity</h3>
+      <ul className="mt-2 divide-y divide-line/40 text-caption">
+        {jobs.map((j) => (
+          <li key={j.id} className="flex items-center justify-between gap-3 py-2">
+            <span className="text-muted">{j.operation.replace(/_/g, " ").toLowerCase()}</span>
+            <span className={j.status === "PERMANENTLY_FAILED" ? "text-red-400" : j.status === "COMPLETED" ? "text-frost" : "text-faint"}>
+              {j.status.replace(/_/g, " ").toLowerCase()}
+              {j.lastError ? ` — ${j.lastError}` : ""}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

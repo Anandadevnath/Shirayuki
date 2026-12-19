@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { createAuthService, EmailTakenError, WeakPasswordError, InvalidCredentialsError } from "./auth.service.ts";
 import type { AuthRepo, AuthUserRow, TokenRow } from "../../repositories/auth.repo.ts";
 
-/** In-memory auth repo double. */
 function fakeAuthRepo(): AuthRepo {
   const users = new Map<string, AuthUserRow>();
   const byEmail = new Map<string, string>();
@@ -124,7 +123,6 @@ test("reset request returns a token, confirmation is single-use", async () => {
   assert.ok(req?.token);
   await s.confirmPasswordReset(req!.token, "Reset-Pass-77");
   assert.ok(await s.verifyCredentials("i@j.com", "Reset-Pass-77"));
-  // Replaying the same token fails.
   await assert.rejects(() => s.confirmPasswordReset(req!.token, "Another-Pass-88"), InvalidCredentialsError);
 });
 
@@ -132,7 +130,7 @@ test("reset token expires", async () => {
   const s = svc();
   await s.register({ email: "k@l.com", password: "Shirayuki42" });
   const req = await s.requestPasswordReset("k@l.com");
-  clock += 2 * 60 * 60 * 1000; // > 1h
+  clock += 2 * 60 * 60 * 1000;
   await assert.rejects(() => s.confirmPasswordReset(req!.token, "Reset-Pass-77"), InvalidCredentialsError);
 });
 

@@ -49,8 +49,6 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const db = getDb();
-    // Username uniqueness is a friendly pre-check; the unique constraint is the
-    // real arbiter (a concurrent claim would throw P2002 → USERNAME_TAKEN).
     if (parsed.data.username) {
       const taken = await db.userSettings.findFirst({
         where: { username: parsed.data.username, NOT: { userId: user.id } },
@@ -60,7 +58,6 @@ export async function PATCH(req: NextRequest) {
     }
     const service = createSettingsService(createSettingsRepo(db));
     const { settings } = await service.updateProfile(user.id, parsed.data);
-    // Keep the auth display fields roughly in sync (name/image).
     if (parsed.data.displayName !== undefined || parsed.data.avatarUrl !== undefined) {
       await db.user.update({
         where: { id: user.id },

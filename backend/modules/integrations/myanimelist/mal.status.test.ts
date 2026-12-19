@@ -49,7 +49,6 @@ test("shouldApplyAutoMalStatus blocks a downgrade of a terminal status", () => {
   assert.equal(shouldApplyAutoMalStatus("completed", "watching", false), false);
   assert.equal(shouldApplyAutoMalStatus("dropped", "watching", false), false);
   assert.equal(shouldApplyAutoMalStatus("watching", "watching", false), true);
-  // A manual user action may still change a terminal status.
   assert.equal(shouldApplyAutoMalStatus("completed", "watching", true), true);
 });
 

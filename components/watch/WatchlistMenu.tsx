@@ -1,18 +1,5 @@
 "use client";
 
-/**
- * "Edit List" status menu (watch page + detail hero). A single control that
- * reflects and sets the user's list status for a title:
- *   Watching · Planned · Watched · On-Hold · Dropped · Remove.
- *
- * Persistence is local-first using the EXISTING `lib/watchlist/local` store
- * (the signed-out fallback), then MIRRORED to the server through the tracking
- * layer when signed in (`mirrorWatchlistStatus` / `mirrorWatchlistRemove`) —
- * the same additive pattern progress uses. The button re-reads on the existing
- * `WATCHLIST_EVENT` so every mounted control stays in sync without prop
- * drilling, and it never navigates away from the watch page.
- */
-
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bookmark, BookmarkCheck, Check, ChevronDown, Trash2 } from "lucide-react";
@@ -29,7 +16,7 @@ import {
 import { mirrorWatchlistStatus, mirrorWatchlistRemove } from "@/lib/tracking/client";
 import { cn } from "@/lib/utils/cn";
 
-export interface WatchlistMenuProps {
+interface WatchlistMenuProps {
   anime: {
     id: string;
     title: string;
@@ -37,7 +24,6 @@ export interface WatchlistMenuProps {
     type: string | null;
     totalEpisodes?: number | null;
   };
-  /** "compact" for the player toolbar, "default" for the hero. */
   variant?: "default" | "compact";
   className?: string;
 }
@@ -61,27 +47,20 @@ export function WatchlistMenu({ anime, variant = "default", className }: Watchli
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anime.id]);
 
-  // The meta panel uses `overflow-hidden` (rounded corners + laser frame), which
-  // would CLIP an in-flow dropdown. Positioning is computed from the button's
-  // viewport rect and the menu is rendered in a portal to <body>, so it escapes
-  // the clip and any stacking context. Recomputed while open (scroll/resize).
   const place = useCallback(() => {
     const btn = buttonRef.current;
     if (!btn) return;
     const r = btn.getBoundingClientRect();
-    const MENU_W = 176; // w-44
-    const MENU_H = 216; // ~5 items + Remove + status header
+    const MENU_W = 176;
+    const MENU_H = 216;
     const GAP = 8;
     const left = Math.max(8, Math.min(r.left, window.innerWidth - MENU_W - 8));
-    // Prefer opening downward; flip above the button when the menu would run
-    // past the viewport bottom, and clamp so it never overflows either edge.
     const below = r.bottom + GAP;
     const flipUp = below + MENU_H > window.innerHeight && r.top - GAP - MENU_H > 0;
     const top = flipUp
       ? r.top - GAP - MENU_H
       : Math.max(GAP, Math.min(below, window.innerHeight - MENU_H - GAP));
     setPos({ top, left });
-    // The toast always anchors just below the button (clamped to the viewport).
     setFlashPos({
       top: Math.min(r.bottom + GAP, window.innerHeight - 28),
       left,
@@ -92,7 +71,6 @@ export function WatchlistMenu({ anime, variant = "default", className }: Watchli
     if (open) place();
   }, [open, place]);
 
-  // Click-outside + Escape to dismiss, plus reposition on scroll/resize.
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent | TouchEvent) => {
@@ -135,7 +113,7 @@ export function WatchlistMenu({ anime, variant = "default", className }: Watchli
 
   const choose = (next: ListStatus) => {
     const entry = setStatus(base, next);
-    if (!entry) return; // unsafe/refused key
+    if (!entry) return;
     mirrorWatchlistStatus({
       animeId: anime.id,
       title: anime.title,

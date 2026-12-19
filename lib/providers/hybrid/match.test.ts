@@ -9,7 +9,6 @@ const frieren: MatchTarget = {
   episodes: { sub: 28, dub: 28 },
 };
 
-// Trimmed from live /search?q=frieren responses.
 const animex = [
   { id: "x", publicId: "sousou-no-frieren-154587", title: "Frieren: Beyond Journey’s End", jname: "Sousou no Frieren", type: "TV", episodes: { sub: 28, dub: 28, total: 28 } },
 ];
@@ -32,7 +31,6 @@ test("rejects a different season, type or episode total", () => {
   assert.equal(pickMatch("anikoto", frieren, anikoto.slice(0, 1)), null);
   assert.equal(pickMatch("anv", { ...frieren, type: "MOVIE" }, anv), null);
   assert.equal(pickMatch("anv", frieren, [{ ...anv[0], episodes: 12 }]), null);
-  // small drift on an airing show is fine
   assert.ok(pickMatch("anv", frieren, [{ ...anv[0], episodes: 27 }]));
 });
 

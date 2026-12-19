@@ -15,7 +15,6 @@ const LEGAL = [
   { href: "/dmca", label: "DMCA" },
 ];
 
-/** Brand-circle social link. */
 function Social({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   return (
     <a
@@ -34,18 +33,13 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    // No top margin: the page shell's own bottom run-out (`pb-24` on <main>)
-    // already seats the footer. A margin here stacked on it and left a doubled
-    // blank band between the last section and the footer's hairline.
     <footer className="relative z-10 overflow-hidden border-t border-line/70">
-      {/* Frost top hairline. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-frost/40 to-transparent"
       />
 
       <div className="relative mx-auto w-full max-w-[1460px] px-4 py-14 sm:px-6 lg:px-8">
-        {/* ── Brand ── */}
         <div className="flex flex-col items-center gap-5 text-center">
           <div className="flex translate-x-5 items-center sm:translate-x-8">
             <span className="relative h-20 w-[4.5rem] shrink-0 sm:h-24 sm:w-20">
@@ -73,7 +67,6 @@ export function Footer() {
             skip-intro, and continue-watching. No ads.
           </p>
 
-          {/* ── Socials ── */}
           <div className="flex items-center gap-2.5">
             <Social href="https://x.com" label="X (Twitter)">
               <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
@@ -98,7 +91,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* ── Quick links ── */}
         <nav className="mt-11 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-muted" aria-label="Footer quick links">
           {QUICK_LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="tap-24 rounded-sm transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost">
@@ -107,14 +99,6 @@ export function Footer() {
           ))}
         </nav>
 
-        {/* ── Alphabetical browse ──
-            The former genre-chip block lived above this row; it was removed
-            because the full 48-genre taxonomy duplicated the browse surface
-            and left a large dead band at the foot of the page. The A–Z row
-            stays — it is the footer's one compact browse affordance — and the
-            quick-links block above now sits directly against it, so the
-            spacing reads as one centred cluster rather than a gap where the
-            chips used to be. */}
         <nav className="mt-8 flex flex-wrap justify-center gap-1.5" aria-label="Browse A–Z">
           {AZ_LETTERS.map((l) => (
             <Link
@@ -127,7 +111,6 @@ export function Footer() {
           ))}
         </nav>
 
-        {/* ── Bottom bar ── */}
         <div className="mt-12 flex flex-col gap-3 border-t border-line/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-faint">
             © {year} <span className="font-semibold text-muted">Shirayuki</span>. All rights reserved.

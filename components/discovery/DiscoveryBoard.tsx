@@ -31,27 +31,6 @@ import {
 } from "@/lib/discovery/collections";
 import { DiscoveryToolbar, type SortOption } from "./DiscoveryToolbar";
 
-/**
- * Client filter/sort/view layer over the unified Category page.
- *
- * The page fetches its canonical collection server-side (RSC) and hands the raw
- * `items` down. SSR renders the *unfiltered* grid, so first paint is stable and
- * there is no hydration mismatch; filtering only kicks in after interaction.
- * Cards render through the shared <Grid> so the card ladder is never forked.
- *
- * Collection + genre changes are staged and applied by the warm pill, and the
- * URL / header follow the APPLIED selection so a shared or refreshed link lands
- * on the same view:
- *
- *   · Status  — switches which COLLECTION is shown. Browse-backed collections
- *               load `/api/browse?category=…`; home-backed ones (Trending,
- *               Latest Episodes) load `/api/collection?key=…`.
- *   · Genre   — multi-select OR union of `/api/browse?genre=…` listings.
- *
- * The URL is synced with `history.replaceState` (NOT a router navigation), so
- * the RSC page is never re-rendered and the user's selection is never reset.
- * The page seeds the initial collection from its route id or `?collection=`.
- */
 export function DiscoveryBoard({
   items,
   collectionId = DEFAULT_COLLECTION_ID,
@@ -64,33 +43,17 @@ export function DiscoveryBoard({
   className,
 }: {
   items: AnimeCardModel[];
-  /** The collection the server-rendered page represents (route id or
-   *  `?collection=` seed). */
   collectionId?: string;
-  /** genre taxonomy for the Genre control (from the provider) */
   genres?: { slug: string; name: string }[];
-  /** catalogue-wide count for the `N anime` line */
   totalCount?: number;
-  /** Render the board's own page header. Off for routes that own their hero
-   *  (e.g. Browse A–Z), so the two headers can't duplicate. */
   showHeader?: boolean;
-  /** Offer the Status/collection switcher. Off for routes whose scope is a
-   *  single fixed catalogue (e.g. Browse A–Z). */
   showCollection?: boolean;
-  /** Render the whole filter/sort toolbar. Off for routes that just list the
-   *  catalogue without client-side filtering (e.g. Browse A–Z). */
   showToolbar?: boolean;
-  /** The route's own server <Pagination>. Rendered only while no genre is
-   *  applied (a genre listing pages itself, client-side, with its own count). */
   pagination?: ReactNode;
   className?: string;
 }) {
-  // The server page's listing, kept as the base to restore when filters clear.
   const [baseItems, setBaseItems] = useState(items);
-  // Cards a collection switch resolved to (null → the route's own collection).
   const [collectionItems, setCollectionItems] = useState<AnimeCardModel[] | null>(null);
-  // The genre listing (OR-union of the selected genres) for the current genre
-  // page, plus that page's pagination — null when no genre is applied.
   const [genreItems, setGenreItems] = useState<AnimeCardModel[] | null>(null);
   const [genrePage, setGenrePage] = useState(1);
   const [genreTotalPages, setGenreTotalPages] = useState(1);
@@ -100,12 +63,8 @@ export function DiscoveryBoard({
   const [appliedGenres, setAppliedGenres] = useState<string[]>([]);
   const [draftGenres, setDraftGenres] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  // Guards a resolved fetch from overwriting a newer one.
   const applyTokenRef = useRef(0);
 
-  // Re-seed ONLY when the server genuinely serves a different page/collection
-  // (pagination, a new route). Keyed on identity, not array reference, so an
-  // incidental re-render can never reset the user's selection.
   const serverKey = useMemo(
     () =>
       `${collectionId}::${items.length}::${items[0]?.id ?? ""}::${items[items.length - 1]?.id ?? ""}`,
@@ -134,18 +93,6 @@ export function DiscoveryBoard({
   const [sort, setSort] = useState<DiscoverySort>("default");
   const [view, setView] = useState<"grid" | "list">("grid");
 
-  // Source = the cards the grid shows.
-  //
-  // Genre and collection are both "which listing" selectors, and neither the
-  // genre listings nor the collection listings are guaranteed to be subsets of
-  // the route's page (e.g. az-list page 1 is the alphabetically-first 30
-  // titles, while /genre/comedy is a completely different set). So an applied
-  // selector REPLACES the base rather than intersecting with it:
-  //   · genres applied  → the OR-union of those genre listings;
-  //   · else collection → the applied collection listing;
-  //   · else            → the route's server page.
-  // Applying a collection clears any applied genres (and vice-versa) so the two
-  // never silently fight over the same slot.
   const collectionSource = collectionItems ?? baseItems;
   const source = genreItems ?? collectionSource;
 
@@ -164,10 +111,6 @@ export function DiscoveryBoard({
     [draftGenres, appliedGenres],
   );
 
-  // Write the APPLIED COLLECTION into the address bar via its canonical path
-  // (or `?collection=` for home buckets). `replaceState` avoids an RSC
-  // navigation, so the selection is never reset, and a refresh re-seeds the
-  // page from the same URL.
   const syncUrl = useCallback((collectionIdValue: string) => {
     if (typeof window === "undefined") return;
     const path = collectionPath(collectionIdValue);
@@ -176,23 +119,13 @@ export function DiscoveryBoard({
     }
   }, []);
 
-  // The header follows the APPLIED collection, so it tracks the grid.
   const appliedDef = collectionById(appliedCollection);
   const header = appliedDef ?? COLLECTIONS[0];
 
-  // Keep the browser tab title in step with the collection.
   useEffect(() => {
     document.title = `${header.title} · Shirayuki`;
   }, [header.title]);
 
-  /**
-   * Fetch the OR-union of the given genres' listings for one page.
-   *
-   * A single genre is paginated exactly as the upstream reports it. For
-   * multiple genres (no multi-genre endpoint) we fetch the same page number of
-   * each and union the results, and report the MAX page count so the controls
-   * never promise more than one of the genres can serve.
-   */
   const loadGenrePage = useCallback(
     async (
       slugs: string[],
@@ -219,11 +152,6 @@ export function DiscoveryBoard({
     const token = ++applyTokenRef.current;
     setLoading(true);
     try {
-      // Genres and the collection share the one "which listing" slot, so only
-      // the control the user actually changed is applied:
-      //   · a pending genre change replaces the listing with the genre union
-      //     (the collection resets to the neutral default);
-      //   · otherwise a pending collection change clears any applied genres.
       const genresWon = genresPending;
       const collectionWon = !genresPending && collectionPending;
 
@@ -248,7 +176,7 @@ export function DiscoveryBoard({
       } else if (collectionWon) {
         const def = collectionById(draftCollection);
         if (!def || def.id === DEFAULT_COLLECTION_ID) {
-          nextCollection = null; // back to the route's canonical listing
+          nextCollection = null;
         } else if (def.source === "home") {
           const res = await fetch(
             `/api/collection?key=${encodeURIComponent(def.key)}`,
@@ -263,25 +191,22 @@ export function DiscoveryBoard({
           nextCollection = ((await res.json()) as Paginated<AnimeCardModel>).results;
         }
         nextCollectionId = def?.id ?? DEFAULT_COLLECTION_ID;
-        // Switching collection supersedes the genre filter.
         nextGenres = null;
         nextAppliedGenres = [];
         nextGenreTotalPages = 1;
       }
 
-      if (token !== applyTokenRef.current) return; // superseded
+      if (token !== applyTokenRef.current) return;
       setCollectionItems(nextCollection);
       setGenreItems(nextGenres);
       setGenrePage(1);
       setGenreTotalPages(nextGenreTotalPages);
       setAppliedCollection(nextCollectionId);
       setAppliedGenres(nextAppliedGenres);
-      // Keep the drafts in step with what is now applied.
       setDraftGenres(nextAppliedGenres);
       if (genresWon) setDraftCollection(DEFAULT_COLLECTION_ID);
       syncUrl(nextCollectionId);
     } catch {
-      // Keep the previous view on failure; the drafts remain for a retry.
     } finally {
       if (token === applyTokenRef.current) setLoading(false);
     }
@@ -299,7 +224,6 @@ export function DiscoveryBoard({
     syncUrl,
   ]);
 
-  /** Move to another page of the applied genre listing, in place. */
   const goToGenrePage = useCallback(
     async (page: number) => {
       if (!appliedGenres.length) return;
@@ -315,7 +239,6 @@ export function DiscoveryBoard({
         setGenreTotalPages(next.totalPages);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch {
-        // Keep the current page on failure.
       } finally {
         if (token === applyTokenRef.current) setLoading(false);
       }
@@ -451,10 +374,6 @@ export function DiscoveryBoard({
         </div>
       )}
 
-      {/* Genre pagination. The route's own <Pagination> describes the server
-          listing (e.g. az-list's 342 pages), which is wrong once a genre is
-          applied — the genre listing has its own page count (Action = 130). So
-          the board pages the genre listing itself, in place. */}
       {hasGenreFilter && genreTotalPages > 1 && !loading && (
         <GenrePager
           currentPage={genrePage}
@@ -463,18 +382,11 @@ export function DiscoveryBoard({
         />
       )}
 
-      {/* The route's server pagination, shown only while no genre overrides the
-          listing. */}
       {!hasGenreFilter && pagination && <div className="mt-10">{pagination}</div>}
     </div>
   );
 }
 
-/**
- * Client-side pager for an applied genre listing. Mirrors the shared
- * <Pagination> visuals, but drives a callback (fetch page N in place) instead of
- * navigating to a route whose listing no longer matches the applied genres.
- */
 function GenrePager({
   currentPage,
   totalPages,

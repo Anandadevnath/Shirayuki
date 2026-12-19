@@ -34,7 +34,6 @@ export async function POST(req: NextRequest) {
   try {
     const service = createAuthService({ repo: createAuthRepo(getDb()) });
     await service.changePassword(userId, parsed.data.currentPassword, parsed.data.newPassword);
-    // Invalidate every other JWT for this user; the caller must re-authenticate.
     await bumpSessionEpoch(userId);
     return ok({ changed: true, reauthRequired: true });
   } catch (err) {

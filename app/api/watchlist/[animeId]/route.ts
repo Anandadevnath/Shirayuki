@@ -32,9 +32,6 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ animeId: 
   try {
     const service = createWatchlistService(createWatchlistRepo(getDb()));
     const updated = await service.patch(user.id, decodeURIComponent(animeId), parsed.data);
-    // Setting a status is the "bookmark" action: resolve + push to every linked
-    // tracker. Only when a status was actually set — a bare watchedEpisodes patch
-    // is not a bookmark and shouldn't trigger a mapping search.
     if (parsed.data.status !== undefined) {
       const bookmark = { animeId: updated.animeId, title: updated.title, type: updated.type };
       void syncBookmarkToAniList(getDb(), user.id, bookmark).catch(() => {});

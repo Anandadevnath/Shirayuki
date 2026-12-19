@@ -9,15 +9,12 @@ import { DiscoveryBoard } from "@/components/discovery/DiscoveryBoard";
 import { Pagination } from "@/components/common/Pagination";
 import { EmptyState, ErrorState } from "@/components/common/States";
 
-/** Upstream list pages serve 30 titles each. */
 const PAGE_SIZE = 30;
 
 type Props = {
   searchParams: Promise<{ page?: string; collection?: string }>;
 };
 
-/** The neutral default collection ("All Anime"), unless a valid `?collection=`
- *  id is supplied (home-backed collections land here). */
 function resolveCollection(param?: string) {
   if (param) {
     const byId = collectionById(param);
@@ -31,11 +28,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: resolveCollection(collection).title };
 }
 
-/**
- * The neutral Category landing route. It opens the general "All Anime" browse
- * view (NOT Most Popular), with a neutral heading and a Status default of
- * "All Anime"; `/category/most-popular` remains the explicit Popular route.
- */
 export default async function CategoryBrowsePage({ searchParams }: Props) {
   const { page = "1", collection: collectionParam } = await searchParams;
   const pageNum = Math.max(1, Number(page) || 1);

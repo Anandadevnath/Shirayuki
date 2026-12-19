@@ -1,12 +1,6 @@
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/common/SectionHeader";
 
-/**
- * Shared shell for the legal/static pages (Terms, Privacy, DMCA). These are
- * the destinations the footer and the navigation drawer link to; they exist
- * so those links resolve to a real route instead of a 404. Styling mirrors
- * the browse pages: the standard `PageHeader` + a prose column.
- */
 export function LegalPage({
   title,
   updated,

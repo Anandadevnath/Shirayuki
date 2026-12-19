@@ -50,7 +50,6 @@ test("flattens a character's full voiceActors set without double-counting", () =
   ]);
   assert.equal(out.length, 2);
   assert.deepEqual(out.map((v) => v.name), ["Tanaka", "Yamada"]);
-  // Each VA is credited to the single character once.
   for (const v of out) assert.deepEqual(v.characters.map((c) => c.name), ["Luffy"]);
 });
 
@@ -59,8 +58,6 @@ test("does not merge distinct null-id VAs sharing a name", () => {
     char({ id: "c1", name: "A", voiceActor: va(null, "Sato") }),
     char({ id: "c2", name: "B", voiceActor: va(null, "Sato") }),
   ]);
-  // Same name + no id → collapses to one key (name-based fallback). This is
-  // the intended fallback behaviour: with no id, the name is the only signal.
   assert.equal(out.length, 1);
   assert.deepEqual(out[0].characters.map((c) => c.name), ["A", "B"]);
 });

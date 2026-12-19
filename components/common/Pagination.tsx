@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
-/** Builds a page href preserving the base path + existing query (minus page). */
 export function Pagination({
   basePath,
   currentPage,
@@ -17,8 +16,6 @@ export function Pagination({
   if (totalPages <= 1) return null;
 
   const href = (p: number) => {
-    // M5 fix: drop `?page=1` from the URL. Page 1 is the implicit default;
-    // emitting it pollutes analytics and breaks canonical-link checks.
     const params = new URLSearchParams({ ...query });
     if (p !== 1) params.set("page", String(p));
     const qs = params.toString();

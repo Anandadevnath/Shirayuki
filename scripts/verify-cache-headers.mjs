@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-/**
- * Post-deploy cache-header verification (SEC-02). Asserts the DEPLOYED site
- * emits the intended shared-cache policy, which the build cannot observe. Not
- * part of the PR gate (needs a live deployment). Exit 0 = pass.
- *
- * Usage: node scripts/verify-cache-headers.mjs [baseUrl]
- *        BASE_URL=https://example.vercel.app node scripts/verify-cache-headers.mjs
- *
- * Issues a small, bounded number of GETs (2 per route) — no flooding.
- */
 
 const base = (process.argv[2] || process.env.BASE_URL || "https://shirayuki-livid.vercel.app").replace(/\/$/, "");
 
@@ -42,7 +32,6 @@ function check(name, cond, detail) {
 async function main() {
   console.log(`Verifying cache headers against ${base}\n`);
 
-  // ── Home — MUST be shared-cacheable (s-maxage), not no-store ──
   console.log("GET /");
   const home = await head("/");
   check("home is not no-store", !/no-store/i.test(home.cacheControl), `got "${home.cacheControl}"`);
@@ -56,10 +45,6 @@ async function main() {
     `x-vercel-cache="${home2.vercelCache}" age="${home2.age}"`,
   );
 
-  // ── Watch HTML — dynamic by design (ephemeral token), so no-store is OK ──
-  // We only assert it does NOT claim to be shared-cacheable (a lie would be
-  // worse than no-store): if it is `public, s-maxage=...` while embedding a
-  // per-request token, that is a real problem.
   console.log("GET /watch/<sample>");
   const watch = await head("/watch/one-piece-1/ep-1");
   const watchShared = /s-maxage=\d+/.test(watch.cacheControl) && !/private|no-store/i.test(watch.cacheControl);
@@ -69,7 +54,6 @@ async function main() {
     `got "${watch.cacheControl}" — a per-request token route must not be publicly cached`,
   );
 
-  // ── Ephemeral API — MUST be no-store ──
   console.log("GET /api/sources (missing params)");
   const sources = await head("/api/sources");
   check(

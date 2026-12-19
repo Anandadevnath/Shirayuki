@@ -30,7 +30,6 @@
     "motion": "^14.3.0",
     "next": "^15.5.28",
     "next-auth": "^5.0.0-beta.32",
-    "pg": "^8.23.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.4.0",
@@ -40,7 +39,6 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^22.10.0",
-    "@types/pg": "^8.23.1",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "eslint": "9.39.5",

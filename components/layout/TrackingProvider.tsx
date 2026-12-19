@@ -1,15 +1,5 @@
 "use client";
 
-/**
- * Seeds the client tracking layer with whether this visitor is signed in AND
- * tracking is enabled.
- *
- * The root layout stays a SYNC server component (making it `async` and calling
- * auth() would force every route dynamic and break the home page's ISR), so the
- * flag is resolved here from the AuthSessionProvider's session + one capabilities
- * probe. Renders nothing and never blocks — tracking stays off until it resolves.
- */
-
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { setTrackingContext } from "@/lib/tracking/client";

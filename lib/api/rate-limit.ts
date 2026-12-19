@@ -1,58 +1,13 @@
-/**
- * Scoped rate limiting for the first-party proxy routes (SEC-01).
- *
- * ── Why this is designed the way it is ────────────────────────────────────
- * An earlier remediation added a per-REQUEST rate gate that ran on every
- * `/api/stream` call. That broke playback: a single HLS episode fires *hundreds*
- * of segment requests (one per 2–6 s of video, plus retries, seeks and ABR
- * switches), so a per-request limit throttled normal viewing into stutter, and
- * a distributed (Upstash) check added a serial network round-trip to the
- * hottest path. It was reverted.
- *
- * The abuse we actually need to stop is the OPEN-RELAY surface: a caller
- * looping the proxy to relay arbitrary public content / burn egress. That abuse
- * lives in MANIFEST and SUBTITLE requests — the entry points a script would
- * hit — NOT in the segment flood that real playback generates. So the limiter
- * here is deliberately SCOPED:
- *
- *   · `scope: "manifest"` — bucket for playlist/manifest fetches. Counted.
- *   · `scope: "subtitle"` — bucket for subtitle fetches. Counted.
- *   · SEGMENTS ARE NEVER RATE-LIMITED. The route only calls this for the
- *     playlist branch and for /api/subtitle; the segment branch does not call
- *     it at all. Real playback therefore never touches the limiter.
- *
- * The limits are generous (default 120 manifest requests / 60 s per client)
- * because a legitimate session switches servers / episodes / qualities many
- * times; the goal is to stop *sustained abuse*, not to be tight.
- *
- * ── Deployment fit ────────────────────────────────────────────────────────
- * Vercel serverless gives each instance its own memory, so an in-memory limiter
- * is only a per-instance dampener, not a global cap. That is an acceptable
- * first line here (it still stops a single hot client hammering one instance),
- * and it never breaks playback. A distributed store (Upstash Redis over REST,
- * via `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) upgrades it to a
- * global limit when configured. If the store is unreachable the request is
- * ALLOWED (fail-open) — a false 429 on a manifest would break an episode load,
- * which is worse than a brief gap in abuse protection.
- *
- * Leaf module: no provider/framework imports, unit-testable under `node --test`.
- */
-
-export interface RateLimitResult {
+interface RateLimitResult {
   allowed: boolean;
-  /** Seconds until the window resets, for `Retry-After`. */
   retryAfterSeconds: number;
 }
 
 export interface RateLimitConfig {
-  /** Requests allowed per client per window, for the scoped bucket. */
   limit: number;
-  /** Window length in seconds. */
   windowSeconds: number;
 }
 
-/** Generous defaults: a full viewing session makes far fewer manifest calls
- *  than this; a script looping the relay hits it quickly. Env-overridable. */
 export const DEFAULT_MANIFEST_LIMIT: RateLimitConfig = {
   limit: Number(process.env.PROXY_MANIFEST_RATE_LIMIT) > 0
     ? Number(process.env.PROXY_MANIFEST_RATE_LIMIT)
@@ -71,11 +26,8 @@ export const DEFAULT_SUBTITLE_LIMIT: RateLimitConfig = {
     : 60,
 };
 
-/* ── In-memory fixed window (per-instance fallback) ───────────────────────── */
-
 const windows = new Map<string, { count: number; resetAt: number }>();
 
-/** Test-only reset. */
 export function __resetRateWindows(): void {
   windows.clear();
   allowMemo.clear();
@@ -91,7 +43,6 @@ export function memoryLimit(
 
   if (!entry || entry.resetAt <= now) {
     windows.set(key, { count: 1, resetAt: now + windowMs });
-    // Opportunistic sweep so the map cannot grow unbounded.
     if (windows.size > 5000) {
       for (const [k, v] of windows) if (v.resetAt <= now) windows.delete(k);
     }
@@ -103,10 +54,6 @@ export function memoryLimit(
   return { allowed: entry.count <= config.limit, retryAfterSeconds };
 }
 
-/* ── Upstash Redis fixed window (distributed, optional) ───────────────────── */
-
-/** INCR + EXPIRE NX + TTL over the REST pipeline. Returns null on any
- *  transport error so the caller can fall back / fail open. */
 async function upstashLimit(
   url: string,
   token: string,
@@ -144,19 +91,8 @@ async function upstashLimit(
   }
 }
 
-/* ── Allow memo (avoid a store round-trip on repeat manifest bursts) ───────── */
-
-/**
- * A key that just passed is not re-checked against the shared store for a few
- * seconds. This keeps a burst of manifest requests (e.g. ABR re-fetching a
- * variant playlist) from paying a per-request round-trip, while a client that
- * was NOT recently seen still pays the real check — so it cannot be used to
- * bypass the limit. Denials are never memoized.
- */
 const VERDICT_TTL_MS = 5_000;
 const allowMemo = new Map<string, number>();
-
-/* ── Public entry ─────────────────────────────────────────────────────────── */
 
 export async function checkRateLimit(
   key: string,
@@ -184,18 +120,11 @@ export async function checkRateLimit(
       }
       return r;
     }
-    // Store unreachable → fall through to the in-memory dampener (never MORE open).
   }
 
   return memoryLimit(key, config);
 }
 
-/**
- * Derive a stable, non-PII rate-limit key. `x-real-ip` (platform-set) is
- * preferred; otherwise the RIGHTMOST `x-forwarded-for` hop — the leftmost is
- * caller-forgeable (the platform appends its own hop after any spoofed value).
- * The IP is hashed so raw addresses are never stored as keys.
- */
 export function clientKey(req: { headers: Headers }, scope: string): string {
   const realIp = (req.headers.get("x-real-ip") ?? "").trim();
   if (realIp) return `${scope}:${hashKey(realIp)}`;
@@ -207,7 +136,6 @@ export function clientKey(req: { headers: Headers }, scope: string): string {
   return `${scope}:${hashKey(hops.length ? hops[hops.length - 1]! : "unknown")}`;
 }
 
-/** FNV-1a → hex. Not cryptographic; only used to avoid storing raw IPs. */
 export function hashKey(input: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {

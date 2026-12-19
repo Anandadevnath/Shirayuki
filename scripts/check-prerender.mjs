@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-/**
- * Prerender sanity check for the home route. `/` is prerendered at build time
- * (revalidate = 60), so a build-time upstream failure would bake the ErrorState
- * into the static HTML while CI stayed green. Fails if the generated home HTML
- * looks like the error state or is blank. With `--allow-unreachable`, an error
- * state is a warning instead of a failure (for CI builds with a dummy API).
- */
 
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -26,17 +19,14 @@ function findHomeHtml() {
 }
 
 const SUCCESS_MARKERS = [
-  // Real board content the page renders only when the home payload resolved.
-  "Browse, discover and watch anime", // the sr-only <h1>
-  "section-stack", // the board wrapper class
+  "Browse, discover and watch anime",
+  "section-stack",
 ];
 const ERROR_MARKERS = ["Something melted", "We couldn", "t reach the provider"];
 
 function main() {
   const file = findHomeHtml();
   if (!file) {
-    // A pure dynamic build (no prerendered home) is acceptable here; the cache
-    // test asserts the intended route config separately.
     console.log("Prerender check skipped: no prerendered home HTML found.");
     process.exit(0);
   }

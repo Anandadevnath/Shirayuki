@@ -1,21 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type TrackerStatus } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
-import { Panel, PrimaryButton, DisabledNotice } from "../primitives";
-
-interface AniListStatus {
-  configured: boolean;
-  connection: {
-    provider: string;
-    connected: boolean;
-    needsReconnect: boolean;
-    trackerUsername: string | null;
-    lastSyncAt: string | null;
-  } | null;
-  jobs: { id: string; operation: string; status: string; attempts: number; lastError: string | null }[];
-}
+import { Panel, PrimaryButton, DisabledNotice, TrackerAccount, SyncActivity } from "../primitives";
 
 interface UnmappedCandidate {
   anilistId: number;
@@ -32,13 +20,13 @@ interface UnmappedItem {
 }
 
 export function AniListPanel({ ctx }: { ctx: SettingsContext }) {
-  const [status, setStatus] = useState<AniListStatus | null>(null);
+  const [status, setStatus] = useState<TrackerStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [unmapped, setUnmapped] = useState<UnmappedItem[]>([]);
 
   const load = useCallback(async () => {
-    const res = await api.get<AniListStatus>("/api/integrations/anilist/status");
+    const res = await api.get<TrackerStatus>("/api/integrations/anilist/status");
     if (res.ok) setStatus(res.data);
   }, []);
 
@@ -55,7 +43,6 @@ export function AniListPanel({ ctx }: { ctx: SettingsContext }) {
     if (ctx.signedIn && ctx.capabilities.anilist.configured) void loadUnmapped();
   }, [ctx.signedIn, ctx.capabilities.anilist.configured, loadUnmapped]);
 
-  // Surface the redirect result (?anilist=connected|denied|error).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const a = params.get("anilist");
@@ -77,7 +64,6 @@ export function AniListPanel({ ctx }: { ctx: SettingsContext }) {
   }
 
   async function connect() {
-    // Server-side redirect to AniList's authorize page (never a browser fetch).
     window.location.href = "/api/integrations/anilist/connect";
   }
 
@@ -108,7 +94,6 @@ export function AniListPanel({ ctx }: { ctx: SettingsContext }) {
     }
     setFlash("Title linked to AniList. Syncing…");
     setUnmapped((prev) => prev.filter((i) => i.providerId !== providerId));
-    // Push the newly-linked title right away.
     void api.post("/api/integrations/anilist/sync", { providerId });
   }
 
@@ -132,29 +117,12 @@ export function AniListPanel({ ctx }: { ctx: SettingsContext }) {
           <PrimaryButton onClick={() => void connect()}>Connect AniList</PrimaryButton>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
-          <dl className="grid gap-2 text-body sm:grid-cols-2">
-            <div>
-              <dt className="text-caption text-faint">Account</dt>
-              <dd className="text-snow">{c?.trackerUsername ?? "Connected"}</dd>
-            </div>
-            <div>
-              <dt className="text-caption text-faint">Last sync</dt>
-              <dd className="text-snow">{c?.lastSyncAt ? new Date(c.lastSyncAt).toLocaleString() : "Never"}</dd>
-            </div>
-          </dl>
-          <div className="flex flex-wrap gap-3">
-            <PrimaryButton onClick={() => void syncNow()} loading={busy}>Sync now</PrimaryButton>
-            <button
-              type="button"
-              onClick={() => void disconnect()}
-              disabled={busy}
-              className="press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2 text-meta text-muted hover:text-snow disabled:opacity-50"
-            >
-              Disconnect
-            </button>
-          </div>
-        </div>
+        <TrackerAccount
+          connection={c}
+          busy={busy}
+          onSync={() => void syncNow()}
+          onDisconnect={() => void disconnect()}
+        />
       )}
 
       {connected && unmapped.length > 0 && (
@@ -198,22 +166,7 @@ export function AniListPanel({ ctx }: { ctx: SettingsContext }) {
         </div>
       )}
 
-      {status && status.jobs.length > 0 && (
-        <div className="mt-5">
-          <h3 className="text-meta font-medium text-snow">Recent sync activity</h3>
-          <ul className="mt-2 divide-y divide-line/40 text-caption">
-            {status.jobs.map((j) => (
-              <li key={j.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="text-muted">{j.operation.replace(/_/g, " ").toLowerCase()}</span>
-                <span className={j.status === "PERMANENTLY_FAILED" ? "text-red-400" : j.status === "COMPLETED" ? "text-frost" : "text-faint"}>
-                  {j.status.replace(/_/g, " ").toLowerCase()}
-                  {j.lastError ? ` — ${j.lastError}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {status && <SyncActivity jobs={status.jobs} />}
     </Panel>
   );
 }

@@ -4,14 +4,8 @@ import { useEffect, useState } from "react";
 import { Check, Plus, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { isInList as isInListLocal, toggleList, WATCHLIST_EVENT } from "@/lib/watchlist/local";
+import { shareAnime } from "@/lib/utils/share";
 
-/**
- * Client-only action buttons for the detail hero. Kept as a small island
- * so `HeroSection` itself stays a server component and the hero's
- * poster/metadata paint server-side. Mirrors the button behavior from the
- * watch page's `CinematicInfo` (same `toggleList` util + `WATCHLIST_EVENT`
- * sync + `aria-pressed`), without editing that file.
- */
 export function HeroActions({
   anime,
 }: {
@@ -63,26 +57,7 @@ export function HeroActions({
 
       <button
         type="button"
-        onClick={async () => {
-          const url =
-            typeof window !== "undefined"
-              ? `${window.location.origin}/anime/${anime.id}`
-              : `/anime/${anime.id}`;
-          try {
-            if (typeof navigator !== "undefined" && navigator.share) {
-              await navigator.share({ title: anime.title, url });
-              return;
-            }
-          } catch {
-            /* user cancelled */
-          }
-          try {
-            await navigator.clipboard.writeText(url);
-            flashToast("Link copied");
-          } catch {
-            flashToast("Couldn't copy link");
-          }
-        }}
+        onClick={() => void shareAnime(anime, flashToast)}
         className="press text-btn inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] border border-line bg-surface/60 px-3.5 text-muted transition-colors duration-300 hover:border-frost/40 hover:text-snow"
       >
         <Share2 className="size-3.5" />

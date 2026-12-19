@@ -1,18 +1,10 @@
 "use client";
 
-/**
- * Typed fetch helpers for the settings surface. Same-origin only (CSP
- * `connect-src 'self'`), credentials included so the session cookie rides along.
- * All errors are surfaced as a small result object so components can render an
- * actionable message rather than throwing.
- */
-
-export interface ApiResult<T> {
+interface ApiResult<T> {
   ok: boolean;
   status: number;
   data: T | null;
   error?: string;
-  /** Machine code from the server (e.g. NOT_CONFIGURED, EMAIL_NOT_CONFIGURED). */
   code?: string;
   disabled?: boolean;
 }
@@ -63,39 +55,16 @@ export interface SessionResponse {
   expires?: string;
 }
 
-export interface PublicSettings {
-  profile: {
-    username: string | null;
-    displayName: string | null;
-    bio: string | null;
-    website: string | null;
-    avatarUrl: string | null;
-  };
-  playback: {
-    resumePlayback: boolean;
-    autoSkipIntro: boolean;
-    autoSkipOutro: boolean;
-    autoPlayNext: boolean;
-    seekInterval: number;
-    preferredQuality: string;
-    preferredCategory: string;
-    defaultVolume: number;
-    startMuted: boolean;
-    playbackRate: number;
-    captionsEnabled: boolean;
-  };
-  general: { theme: string; reduceMotion: boolean };
-  tracking: {
-    trackingEnabled: boolean;
-    completionThreshold: number;
-    autoManageWatchlist: boolean;
-    autoRemoveCompleted: boolean;
-  };
-  notifications: {
-    browserNotifications: boolean;
-    notifyNewEpisodes: boolean;
-    notifySyncErrors: boolean;
-  };
-  onboarded: boolean;
-  updatedAt: string;
+export type { PublicSettingsDto as PublicSettings } from "@/backend/schemas/serialize";
+
+export interface TrackerStatus {
+  configured: boolean;
+  connection: {
+    provider: string;
+    connected: boolean;
+    needsReconnect: boolean;
+    trackerUsername: string | null;
+    lastSyncAt: string | null;
+  } | null;
+  jobs: { id: string; operation: string; status: string; attempts: number; lastError: string | null }[];
 }

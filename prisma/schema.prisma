@@ -1,15 +1,3 @@
-// Shirayuki backend schema.
-//
-// Runtime uses the POOLED connection (DATABASE_URL); `prisma migrate` uses the
-// DIRECT (non-pooled) connection (DIRECT_URL). Keep both in sync in .env.
-//
-// NOTE: two PARTIAL UNIQUE INDEXES for AnimeMapping cannot be expressed in the
-// Prisma schema DSL and are added by hand in the migration SQL:
-//   · one `verified` mapping per provider anime  → UNIQUE(providerId) WHERE status='verified'
-//   · two provider anime can't verifiably claim one MAL id
-//                                                 → UNIQUE(anilistId)      WHERE status='verified'
-// See prisma/migrations/*/migration.sql and backend/README.md §mapping.
-
 generator client {
   provider = "prisma-client"
   output   = "../lib/generated/prisma"
@@ -17,8 +5,6 @@ generator client {
   moduleFormat = "esm"
 }
 
-// Prisma 7: connection URLs live in prisma.config.ts (CLI/migrate) and in the
-// PrismaClient driver adapter (lib/db.ts, runtime). Only the provider stays here.
 datasource db {
   provider = "postgresql"
 }
@@ -29,12 +15,9 @@ model User {
   id            String    @id @default(cuid())
   email         String    @unique
   emailVerified DateTime?
-  // Credentials sign-in. Null for users who only ever link an OAuth identity
-  // (MAL is NOT a login identity, so in practice this is set for every account).
   passwordHash  String?
   name          String?
   image         String?
-  // Bumped on password change → older JWTs are rejected (session-epoch.ts).
   sessionEpoch  Int       @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -58,7 +41,6 @@ model User {
   @@index([createdAt])
 }
 
-// Auth.js OAuth adapter table (unused for login today, kept for the adapter contract).
 model Account {
   id                String  @id @default(cuid())
   userId            String
@@ -100,7 +82,6 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-// Password reset / email verification tokens. Store only the HASH of the token.
 model PasswordResetToken {
   id        String   @id @default(cuid())
   userId    String
@@ -131,14 +112,12 @@ model EmailVerificationToken {
 
 model UserSettings {
   userId String @id
-  // Profile
   username    String? @unique
   displayName String?
   bio         String?
   website     String?
   avatarUrl   String?
 
-  // Playback prefs
   resumePlayback        Boolean @default(true)
   autoSkipIntro         Boolean @default(false)
   autoSkipOutro         Boolean @default(false)
@@ -151,22 +130,18 @@ model UserSettings {
   playbackRate          Float   @default(1)
   captionsEnabled       Boolean @default(false)
 
-  // General prefs
   theme                 String  @default("dark")
   reduceMotion          Boolean @default(false)
 
-  // Watchlist / tracking prefs
   trackingEnabled       Boolean @default(true)
-  completionThreshold   Int     @default(80) // percent
+  completionThreshold   Int     @default(80)
   autoManageWatchlist   Boolean @default(true)
   autoRemoveCompleted   Boolean @default(false)
 
-  // Notifications
   browserNotifications  Boolean @default(false)
   notifyNewEpisodes     Boolean @default(true)
   notifySyncErrors      Boolean @default(true)
 
-  // Integrity flags
   onboardedAt           DateTime?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -176,16 +151,14 @@ model UserSettings {
 
 /* ── Watch progress ───────────────────────────────────────────────────────── */
 
-// One row per (user, anime) — the "continue watching" summary.
 model WatchHistoryEntry {
   id        String   @id @default(cuid())
   userId    String
-  animeId   String // provider slug, e.g. "witch-hat-atelier-18133"
+  animeId   String
   title     String
   poster    String?
   category  String   @default("sub")
   server    String   @default("")
-  // pointer to the most recent episode watched for this title
   episodeId String
   episodeNumber Int
   seconds   Float    @default(0)
@@ -199,12 +172,11 @@ model WatchHistoryEntry {
   @@index([userId, updatedAt])
 }
 
-// One row per (user, episode) — the fine-grained resume + completion record.
 model EpisodeProgress {
   id        String   @id @default(cuid())
   userId    String
   animeId   String
-  episodeId String // opaque provider episode id (never parsed)
+  episodeId String
   episodeNumber Int
   title     String?
   poster    String?
@@ -215,7 +187,6 @@ model EpisodeProgress {
   progressPct Float  @default(0)
   completed   Boolean @default(false)
   completedAt DateTime?
-  // Idempotency: `${userId}:${episodeId}:${floor(positionSec)}` — replays are no-ops.
   completionEventId String?
   lastWatchedAt DateTime @default(now())
   createdAt DateTime @default(now())
@@ -250,7 +221,7 @@ model WatchlistEntry {
   title       String
   poster      String?
   type        String?
-  totalEpisodes Int? // cached, may be null when unknown/unreliable
+  totalEpisodes Int?
   watchedEpisodes Int @default(0)
   lastWatchedEp Int?
   status      WatchlistStatus @default(PLANNING)
@@ -276,17 +247,12 @@ model TrackerConnection {
   id          String   @id @default(cuid())
   userId      String
   provider    TrackerProvider
-  // AES-256-GCM encrypted (see backend/utils/crypto.ts) — never stored plaintext.
   accessTokenEnc  String
   refreshTokenEnc String?
   expiresAt   DateTime?
   scope       String?
-  // Provider-agnostic identity of the linked account (AniList numeric id /
-  // username; MAL numeric id / username). Named generically so one column set
-  // serves every provider.
   trackerUserId   String?
   trackerUsername String?
-  // When a refresh/authorize fails with revoked/invalid token → true → reconnect.
   revoked     Boolean  @default(false)
   lastSyncAt  DateTime?
   createdAt   DateTime @default(now())
@@ -298,8 +264,6 @@ model TrackerConnection {
 }
 
 /* ── MAL identity mapping (candidate vs verified) ─────────────────────────── */
-// Candidate rows hold every scored search result. Verified rows are the single
-// accepted binding per provider anime (partial unique indexes in the migration).
 
 enum MappingStatus {
   CANDIDATE
@@ -314,12 +278,7 @@ enum MappingSource {
 
 model AnimeMapping {
   id           String   @id @default(cuid())
-  providerId   String // Shirayuki/HiAnime slug
-  // Exactly one of the external ids is set per row, depending on `provider`:
-  // ANILIST rows carry `anilistId`; MYANIMELIST rows carry `malId`. Both are
-  // nullable so a single table serves every provider — the app never mixes
-  // them on one row, and the partial unique indexes below enforce per-provider
-  // uniqueness.
+  providerId   String
   anilistId    Int?
   malId        Int?
   provider     TrackerProvider @default(ANILIST)
@@ -363,16 +322,11 @@ model SyncJob {
   provider     TrackerProvider
   mappingId    String?
   operation    SyncOperation
-  // Snapshot of what to push (progress %, status, watched count) — kept on the
-  // job so a retry is deterministic even if local state changes meanwhile.
   progressSnapshot Json?
-  // Unique per logical operation; re-enqueue of a completed op is a no-op.
   idempotencyKey String  @unique
   attempts     Int      @default(0)
   nextRetryAt  DateTime?
   status       SyncJobStatus @default(PENDING)
-  // Atomic-claim lease. NULL means "claimable" (a fresh job), so the claim
-  // predicate must explicitly allow NULL — `leaseExpiresAt < now` alone is falsy.
   leaseOwner   String?
   leaseExpiresAt DateTime?
   lastError    String?
@@ -429,8 +383,6 @@ model NotificationRecord {
 
 /* ── Playback reports ─────────────────────────────────────────────────────── */
 
-/// A user-submitted playback issue. Anonymous reports are allowed (userId null);
-/// the row is never surfaced back to the client beyond a receipt id.
 model PlaybackReport {
   id            String   @id @default(cuid())
   userId        String?

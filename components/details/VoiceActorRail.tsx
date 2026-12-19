@@ -4,19 +4,6 @@ import { RailShell } from "@/components/common/RailShell";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { cn } from "@/lib/utils/cn";
 
-/**
- * Voice Actors rail — the person-first counterpart to `CharacterCarousel`
- * (which is character-first, revealing the VA on hover). Here each card is the
- * VA: portrait, name, language, and the character(s) they voice on the title.
- *
- * The character list is revealed on hover/focus on fine pointers and rests
- * visible on touch + reduced motion — the same `[@media(pointer:coarse)]` +
- * `motion-reduce:` pattern the character cards and AnimeCard use. A VA can
- * voice several characters, so the list can carry more than one name.
- *
- * Server-rendered through the shared `RailShell` (masked scroll + chevrons),
- * so no per-card JS. Hidden by the page when the bundle has no VAs.
- */
 function Portrait({ src, alt }: { src: string | null; alt: string }) {
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-[0.5rem] bg-surface-2 ring-1 ring-line">
@@ -54,7 +41,6 @@ export function VoiceActorRail({ voiceActors }: { voiceActors: VoiceActorProfile
             <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1 group-focus-within:-translate-y-1">
               <Portrait src={va.poster} alt={va.name ?? "Voice actor"} />
 
-              {/* Bottom scrim carries name + language + roles */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
@@ -85,7 +71,6 @@ export function VoiceActorRail({ voiceActors }: { voiceActors: VoiceActorProfile
                 )}
               </div>
 
-              {/* Frost focus ring */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"

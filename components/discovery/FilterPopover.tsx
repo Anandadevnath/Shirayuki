@@ -1,57 +1,27 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { usePopover } from "@/lib/utils/usePopover";
 
-/** One option in a popover panel. */
 export interface FilterOption {
   value: string;
   label: string;
-  /** Render the row dimmed and unselectable. Used for options the loaded data
-   *  cannot honour (e.g. a sort that needs catalogue-wide fields), so the menu
-   *  matches the reference without offering a silent no-op. */
   disabled?: boolean;
   hint?: string;
 }
 
-/** Shared dark popover trigger + panel used by the discovery filter bar.
- *
- *  Two shapes are supported by one component so the toolbar can mirror the
- *  reference design (checkbox multi-select for Type, radio dots for the sort):
- *  - `multiple` → real `<input type="checkbox">` items, `onChange` toggles a
- *    value in/out of the current selection.
- *  - single → real `<input type="radio">` items, `onChange` sets the value.
- *
- *  Honesty rules baked in: the trigger label reflects the actual selection
- *  ("Type", "TV", "2 types"), and the accent (frost) only lights up when the
- *  facet is genuinely filtering. No option is ever rendered that the caller
- *  cannot honour — the caller supplies the real option list.
- */
-export interface FilterPopoverProps {
-  /** Accessible base name of the facet, e.g. "Type". */
+interface FilterPopoverProps {
   label: string;
   options: FilterOption[];
-  /** selected values (one for single-select) */
   value: string[];
   onChange: (value: string[]) => void;
   multiple?: boolean;
-  /** panel layout — a plain list or a 3/4-column grid (genre-style) */
   columns?: 1 | 2 | 3 | 4;
-  /** include an "All" row (multi only). It is highlighted, and checked,
-   *  exactly when the selection is empty — i.e. "all" means "no restriction",
-   *  so only pass this when an empty selection genuinely means "everything". */
   allLabel?: string;
-  /** The value(s) that mean "nothing filtered" for the accent. The trigger is
-   *  accent-tinted only when `value` differs from this. Defaults to `[]`, so a
-   *  single-select whose default is a real option (e.g. sort = "default")
-   *  passes `restingValue={["default"]}` and stays neutral at rest. */
   restingValue?: string[];
-  /** Render the trigger dimmed and non-interactive. Used for a facet the
-   *  upstream cannot honour, so the bar keeps its silhouette without offering
-   *  a control that pretends to filter. */
   disabled?: boolean;
-  /** Tooltip explaining a disabled trigger. */
   hint?: string;
   className?: string;
 }
@@ -85,9 +55,7 @@ export function FilterPopover({
   hint,
   className,
 }: FilterPopoverProps) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { open, setOpen, rootRef, triggerRef } = usePopover();
   const panelId = useId();
 
   const resting =
@@ -95,28 +63,6 @@ export function FilterPopover({
     value.every((v) => restingValue.includes(v));
   const active = !resting;
   const selected = new Set(value);
-
-  // Close on outside pointer / Esc, returning focus to the trigger. A single
-  // document listener while open keeps the component free of portals (the
-  // panel is absolutely positioned within the trigger's relative wrapper).
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   const toggle = (v: string) => {
     if (!multiple) {
@@ -240,7 +186,6 @@ export function FilterPopover({
   );
 }
 
-/** The custom check/radio indicator drawn over the visually-hidden input. */
 function Box({
   checked,
   round,

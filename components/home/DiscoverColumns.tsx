@@ -4,7 +4,6 @@ import type { AnimeCardModel } from "@/lib/providers/types";
 import { EpBadges } from "@/components/anime/Badges";
 import { SmartImage } from "@/components/ui/SmartImage";
 
-/** A single compact row — poster, title, then sub/dub badges and the type. */
 function DiscoverRow({ anime }: { anime: AnimeCardModel }) {
   return (
     <Link
@@ -40,7 +39,6 @@ function DiscoverRow({ anime }: { anime: AnimeCardModel }) {
   );
 }
 
-/** One glass column: gradient heading, rows, then a "View more" footer link. */
 function DiscoverColumn({
   title,
   items,
@@ -75,12 +73,6 @@ function DiscoverColumn({
   );
 }
 
-/**
- * Five compact discovery columns — Top Airing / Most Popular / Most Favorite /
- * Recently Added / Latest Completed — laid out side by side on desktop and
- * stacking down on mobile. Dense counterpart to the poster rails above; each
- * column hides when empty.
- */
 export function DiscoverColumns({
   topAiring,
   mostPopular,

@@ -106,7 +106,6 @@ test("applyDiscoveryFilters: type match is case-insensitive (canonical menu vs u
     card({ id: "1", title: "One Piece", type: "TV" }),
     card({ id: "2", title: "Akira", type: "MOVIE" }),
   ];
-  // The menu offers "Movie" (canonical), the upstream card type is "MOVIE".
   assert.deepEqual(
     titles(applyDiscoveryFilters(items, { query: "", type: ["Movie"] })),
     ["Akira"],
@@ -135,7 +134,6 @@ test("sortItems: title asc/desc is stable and locale-aware, input untouched", ()
   assert.deepEqual(titles(asc), ["attack", "Bleach", "Étoile"]);
   const desc = sortItems(items, "title-desc");
   assert.deepEqual(titles(desc), ["Étoile", "Bleach", "attack"]);
-  // original order preserved
   assert.deepEqual(titles(items), ["Étoile", "attack", "Bleach"]);
 });
 

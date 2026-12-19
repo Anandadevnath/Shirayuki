@@ -11,7 +11,6 @@ import { DiscoveryBoard } from "@/components/discovery/DiscoveryBoard";
 import { Pagination } from "@/components/common/Pagination";
 import { EmptyState, ErrorState } from "@/components/common/States";
 
-/** Upstream list pages serve 30 titles each. */
 const PAGE_SIZE = 30;
 
 type Props = {
@@ -19,15 +18,6 @@ type Props = {
   searchParams: Promise<{ page?: string; collection?: string }>;
 };
 
-/**
- * Resolve the collection a request represents:
- *   · `?collection=<id>` (home-backed collections land here) wins;
- *   · else the route id maps to a known collection;
- *   · else fall back to the neutral default.
- *
- * The route id itself is also the browse key, so an unknown `/category/<x>`
- * still fetches `/browse/<x>` (organic upstream ids keep working).
- */
 function resolveCollection(routeId: string, param?: string) {
   if (param) {
     const byId = collectionById(param);
@@ -42,16 +32,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return { title: resolveCollection(id, collection).title };
 }
 
-/**
- * Explicit collection route — `/category/most-popular`, `/category/top-airing`,
- * `/category/<upstream-id>`. The neutral default lives at `/category`.
- */
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { page = "1", collection: collectionParam } = await searchParams;
   const pageNum = Math.max(1, Number(page) || 1);
   const def = resolveCollection(id, collectionParam);
-  // When the id is not a known collection it IS the upstream browse key.
   const browseDef =
     collectionForBrowseKey(id) === undefined && !collectionParam
       ? { ...def, source: "browse" as const, key: id }
@@ -83,8 +68,6 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 : undefined
             }
             pagination={
-              /* Pagination only applies to browse-backed collections; a home
-                 bucket is a fixed snapshot. Hidden while a genre is applied. */
               browseDef.source === "browse" ? (
                 <Pagination
                   basePath={`/category/${encodeURIComponent(id)}`}

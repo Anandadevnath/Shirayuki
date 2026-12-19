@@ -4,17 +4,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/**
- * Deployment assertion (§13, §2b): a route handler that touches Prisma, Argon2,
- * or the Auth.js instance MUST run on the Node runtime — those cannot run on
- * edge. We scan app/api/** and flag any such route that is not `runtime =
- * "nodejs"`. Routes that touch neither (the pure proxy routes) may keep the
- * default runtime.
- */
-
 const API_DIR = fileURLToPath(new URL("../../app/api/", import.meta.url));
 
-/** Signals that a route depends on Node-only server machinery. */
 const NODE_ONLY_MARKERS = [
   "@/lib/db",
   "@/lib/auth",

@@ -5,12 +5,6 @@ import { errorResponse, ok, requireDb, getDb } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/**
- * GET /api/integrations/anilist/unmapped — bookmarked titles that have no
- * VERIFIED AniList mapping, with their stored search candidates so the user can
- * confirm the right entry. DB-only (no AniList call): resolving candidates is
- * what the bookmark/sync paths do; this just surfaces what needs a decision.
- */
 export async function GET() {
   const guard = requireDb();
   if (guard) return guard;

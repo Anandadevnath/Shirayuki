@@ -104,7 +104,6 @@ test("duplicate completion events produce the same id (DB unique → no double-c
 
 test("monotonic guard rejects a stale backwards write", () => {
   const existing = existingAt({ positionSec: 500, updatedAt: 10_000 });
-  // Older timestamp AND a rewind → rejected.
   assert.equal(shouldAcceptProgress({ positionSec: 100, updatedAt: 9_000 }, existing), false);
 });
 

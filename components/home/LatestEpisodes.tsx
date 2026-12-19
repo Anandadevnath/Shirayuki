@@ -9,23 +9,13 @@ import { EpBadges } from "@/components/anime/Badges";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { cn } from "@/lib/utils/cn";
 
-// Auto-advance cadence, ms between steps. Latest Episodes drifts left-to-right
-// (active index decreasing) — deliberately opposite to the Trending marquee.
 const AUTOPLAY_MS = 3200;
 
-// ── Coverflow geometry ──────────────────────────────────────────────────────
-// Each card is placed relative to the active one. Its offset (i - active) drives
-// a 3D transform so neighbours rotate away, sink back on the Z axis and shrink —
-// the "floating posters under glass" look from the reference shelves.
-const STEP_X = 88; // horizontal travel per card, % of the card's own width
-const STEP_Z = 120; // how far back each step sinks, px
-const STEP_RY = 34; // yaw per step, deg (clamped so far cards don't over-rotate)
-const STEP_SCALE = 0.12; // shrink per step
-const VISIBLE = 3; // cards rendered each side of centre; beyond this they fade out
-
-// Shortest signed distance from the active card to card `i` around a ring of
-// `len` cards — so the posters at the "end" wrap around and fill the opposite
-// side, making the shelf feel endless in both directions.
+const STEP_X = 88;
+const STEP_Z = 120;
+const STEP_RY = 34;
+const STEP_SCALE = 0.12;
+const VISIBLE = 3;
 function wrapOffset(off: number, len: number): number {
   const half = len / 2;
   if (off > half) return off - len;
@@ -38,7 +28,6 @@ type Pose = {
   opacity: number;
   zIndex: number;
   blur: number;
-  /** Recede-scrim opacity for non-centre posters (0 on the hero). */
   scrim: number;
 };
 
@@ -58,16 +47,6 @@ function pose(offset: number): Pose {
   };
 }
 
-/**
- * One poster in the coverflow. The centre card (`active`) blooms forward with
- * its frost ring and reveals its meta; side cards angle back, dim and, on
- * click, glide to the centre instead of navigating. All motion is
- * transform/opacity only (GPU-composited) and flattened under reduced-motion.
- *
- * Memoized: receives a precomputed `Pose` (hoisted to the parent's useMemo)
- * so neighbour cards don't re-render on every state tick — only the active
- * card's props actually change when `active` flips.
- */
 const FlowCard = memo(function FlowCard({
   anime,
   p,
@@ -89,7 +68,6 @@ const FlowCard = memo(function FlowCard({
       aria-hidden={hidden}
       tabIndex={hidden ? -1 : undefined}
       onClick={(e) => {
-        // Side posters pull to centre first; only the focused one navigates.
         if (!active) {
           e.preventDefault();
           onSelect();
@@ -108,18 +86,9 @@ const FlowCard = memo(function FlowCard({
         hidden && "pointer-events-none",
       )}
     >
-      {/* The poster frame — split into a static base + a hover-only shadow
-          overlay so neither shadow ever needs to "transition" (which forces
-          a paint every frame). The recede blur (--blur) is also dropped
-          from the transition list so the filter value snaps to the new
-          card position in a single frame. */}
       <div
         className={cn(
           "relative h-full w-full overflow-hidden rounded-[1.5rem] bg-surface-2 ring-1",
-          // Only the receding side cards get the blur filter. Applying any
-          // `filter` (even blur(0)) to the active hero forces a compositor layer
-          // that hi-DPI browsers rasterize at 1× and upscale — softening the
-          // poster. The hero's blur is always 0, so we simply omit the filter.
           !active && "[filter:blur(var(--blur))]",
           active
             ? "ring-frost/60 shadow-[var(--shadow-soft)]"
@@ -130,18 +99,9 @@ const FlowCard = memo(function FlowCard({
           <div
             className={cn(
               "absolute inset-0 transition-transform duration-700 ease-out",
-              // Zoom is hover-only: a permanent scale on the hero wastes bitmap
-              // resolution (a scaled-up render of an already-limited source reads
-              // soft), while the hover bloom keeps the interactive feel.
               active && "group-hover:scale-[1.08]",
             )}
           >
-            {/* Hidden cards (more than VISIBLE positions away) skip the
-                <SmartImage> entirely — the receding opacity-0 wrapper
-                already means the poster can't be seen, but the Image's
-                network request + decode + compositor layer were still
-                paid for. Off-stage cards render a flat surface-2 fill
-                that costs nothing. Same pixels at every visible slot. */}
             {hidden ? (
               <div className="absolute inset-0 bg-surface-2" />
             ) : (
@@ -149,12 +109,6 @@ const FlowCard = memo(function FlowCard({
                 src={anime.poster}
                 alt={anime.title}
                 fill
-                // Card renders at ~222×296 CSS px (~444×592 device px @2dpr), so a
-                // 600px sizes hint → 640 variant is the right raster either way.
-                // NOTE: several upstream posters are only ~210×300 (e.g. the
-                // hianime.at storage webp / anipix thumbnails) — the optimizer
-                // never upscales, so those cards are source-limited; fixing their
-                // sharpness needs higher-res art from the API, not bigger hints.
                 sizes="(max-width:640px) 80vw, (max-width:1024px) 60vw, 600px"
                 quality={90}
                 className="object-cover"
@@ -165,20 +119,17 @@ const FlowCard = memo(function FlowCard({
           <div className="grid h-full place-items-center text-faint">No image</div>
         )}
 
-        {/* Recede scrim — non-centre posters darken toward the back of the stack */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-base transition-opacity duration-500"
           style={{ opacity: active ? 0 : p.scrim }}
         />
 
-        {/* Bottom gradient for legible meta */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/55 to-transparent"
         />
 
-        {/* Top hairline + raking glare (centre only) */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
@@ -194,7 +145,6 @@ const FlowCard = memo(function FlowCard({
           />
         )}
 
-        {/* Badges */}
         <div className="absolute left-3 top-3">
           <EpBadges sub={anime.episodes.sub} dub={anime.episodes.dub} />
         </div>
@@ -204,16 +154,10 @@ const FlowCard = memo(function FlowCard({
           </span>
         )}
 
-        {/* Meta — collapsed on side cards, revealed on the hero */}
         <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
           <h3
             className={cn(
               "text-title line-clamp-2 text-snow [text-shadow:0_1px_10px_rgba(0,0,0,0.95)] transition-opacity duration-500",
-              // The featured card's title is a size step up from the rail's
-              // `.text-title` default, so the explicit size wins the merge —
-              // keep the weight too, or the one visible title in this rail
-              // (side cards stay at opacity-0) renders lighter than every
-              // poster card title on the site.
               active ? "text-[1.125rem] font-semibold sm:text-[1.25rem]" : "opacity-0",
             )}
           >
@@ -251,46 +195,25 @@ const FlowCard = memo(function FlowCard({
 });
 
 export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
-  // Open on the middle card so the fan is balanced on both sides at first paint.
   const [active, setActive] = useState(() => Math.floor(((items?.length ?? 1) - 1) / 2));
-  // Auto-advance pauses while hovered/focused/dragging.
   const [interacting, setInteracting] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
 
   const len = items?.length ?? 0;
-  // Wrap-around navigation: stepping past either end loops back to the other.
   const go = useCallback((dir: 1 | -1) => setActive((a) => (a + dir + len) % len), [len]);
 
-  // Hoist pose calculation so neighbour FlowCards receive a stable Pose prop
-  // and memo() can skip them when only the active index changes. Recomputed
-  // only when the list or the active card changes.
   const poses = useMemo(
     () => items.map((_, i) => pose(wrapOffset(i - active, len))),
     [items, active, len],
   );
 
-  // Stable per-index click handlers — a fresh inline `() => setActive(i)` on
-  // every render would defeat FlowCard's memo (the prop would always be a new
-  // function reference). Cache one handler per index in a useMemo so each
-  // FlowCard receives a stable callback across re-renders. Recomputed only
-  // when the list length changes (not on every active flip).
   const selectHandlers = useMemo(
     () => items.map((_, i) => () => setActive(i)),
-    // setActive is stable across renders, so an empty dep array is correct.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [len],
   );
 
-  // Auto-advance LEFT-TO-RIGHT — posters slide in from the left, so the active
-  // index steps backward (-1). Opposite to Trending's right-to-left drift.
-  //
-  // `motionOk` is an explicit client-side guard: stays false during SSR + the
-  // first effect tick, flips true on mount only if the user has NOT requested
-  // reduced motion. This way a reduced-motion user never sees a transient
-  // autoplay interval start (the global CSS rule squashes transition-duration
-  // to 0.001ms but the JS interval would still call setActive on a 3.2s
-  // cadence — annoying for a user who has explicitly opted out of motion).
   const [motionOk, setMotionOk] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -306,7 +229,6 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
     return () => window.clearInterval(id);
   }, [auto, go]);
 
-  // Keyboard arrows when the stage has focus.
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
@@ -317,7 +239,6 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
     }
   };
 
-  // Pointer / touch swipe. Any drag also counts as interaction (pauses auto).
   const onPointerDown = (e: React.PointerEvent) => {
     drag.current = { x: e.clientX, moved: false };
     setInteracting(true);
@@ -335,7 +256,6 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
     drag.current = null;
   };
 
-  // Keep active valid if the list length changes.
   useEffect(() => {
     setActive((a) => ((a % len) + len) % len);
   }, [len]);
@@ -346,7 +266,6 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
     <section className="relative">
       <CinematicHeader title="Latest Episodes" />
 
-      {/* 3D stage */}
       <div
         ref={stageRef}
         role="group"
@@ -378,7 +297,6 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
           />
         ))}
 
-        {/* Big edge arrows, like the reference shelf */}
         <button
           onClick={() => go(-1)}
           aria-label="Previous"

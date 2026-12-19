@@ -1,12 +1,5 @@
 "use client";
 
-/**
- * Settings board — the client island behind /settings. Loads capabilities +
- * session + settings once, then renders tabs. Every panel shows an EXPLICIT
- * disabled state when its backing infra is absent (DB, AniList, email) rather than a
- * dead form. Tabs are deep-linkable via ?tab=.
- */
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -27,7 +20,7 @@ import { SecurityPanel } from "./panels/SecurityPanel";
 import { DisabledNotice } from "./primitives";
 import { cn } from "@/lib/utils/cn";
 
-export const SETTINGS_TABS = [
+const SETTINGS_TABS = [
   { id: "account", label: "Account & Profile" },
   { id: "playback", label: "Playback" },
   { id: "general", label: "General" },
@@ -39,14 +32,13 @@ export const SETTINGS_TABS = [
   { id: "security", label: "Security" },
 ] as const;
 
-export type SettingsTabId = (typeof SETTINGS_TABS)[number]["id"];
+type SettingsTabId = (typeof SETTINGS_TABS)[number]["id"];
 
 export interface SettingsContext {
   capabilities: PublicCapabilitiesResponse;
   session: SessionResponse | null;
   settings: PublicSettings | null;
   signedIn: boolean;
-  /** Patch settings and optimistically reflect the result. */
   saveSettings: (patch: Record<string, unknown>) => Promise<boolean>;
   reloadSettings: () => Promise<void>;
 }
@@ -85,21 +77,18 @@ export function SettingsBoard() {
     void load();
   }, [load]);
 
-  // Keep the tab in sync with the URL (nav deep-links to ?tab=account).
   useEffect(() => {
     const next = searchParams.get("tab") as SettingsTabId | null;
     if (next && SETTINGS_TABS.some((t) => t.id === next)) setTab(next);
   }, [searchParams]);
 
   const saveSettings = useCallback(async (patch: Record<string, unknown>) => {
-    // Optimistic update so toggles feel instant.
     setSettings((prev) => (prev ? mergeSettings(prev, patch) : prev));
     const res = await api.patch<PublicSettings>("/api/settings", patch);
     if (res.ok && res.data) {
       setSettings(res.data);
       return true;
     }
-    // Roll back on failure.
     const s = await api.get<PublicSettings>("/api/settings");
     if (s.ok) setSettings(s.data);
     return false;
@@ -126,7 +115,6 @@ export function SettingsBoard() {
     return <SettingsSkeleton />;
   }
 
-  // The DB (which gates auth + almost every panel) is the master capability.
   if (!ctx.capabilities.database) {
     return (
       <DisabledNotice>
@@ -182,7 +170,6 @@ function TabList({ tab, onSelect }: { tab: SettingsTabId; onSelect: (t: Settings
   );
 }
 
-/** Shallow-merge a flat patch into the grouped settings DTO for optimistic UI. */
 function mergeSettings(prev: PublicSettings, patch: Record<string, unknown>): PublicSettings {
   const next: PublicSettings = structuredClone(prev);
   const groups: Record<string, keyof PublicSettings> = {
@@ -195,7 +182,6 @@ function mergeSettings(prev: PublicSettings, patch: Record<string, unknown>): Pu
       Object.assign(next[key] as object, group);
     }
   }
-  // Flat patches (the common case from the toggles).
   for (const [k, v] of Object.entries(patch)) {
     if (k in next.playback) (next.playback as Record<string, unknown>)[k] = v;
     else if (k in next.general) (next.general as Record<string, unknown>)[k] = v;

@@ -13,7 +13,7 @@ test("isSafeStorageKey rejects prototype-chain and invalid keys", () => {
     assert.equal(isSafeStorageKey(bad), false, `must reject ${String(bad)}`);
   }
   assert.equal(isSafeStorageKey("one-piece-100"), true);
-  assert.equal(isSafeStorageKey("0"), true); // numeric-looking is still a safe own key
+  assert.equal(isSafeStorageKey("0"), true);
 });
 
 test("parseStorageRecord returns {} for non-object / unparsable payloads", () => {
@@ -21,14 +21,12 @@ test("parseStorageRecord returns {} for non-object / unparsable payloads", () =>
   assert.deepEqual(parseStorageRecord(undefined), {});
   assert.deepEqual(parseStorageRecord(""), {});
   assert.deepEqual(parseStorageRecord("not json"), {});
-  assert.deepEqual(parseStorageRecord("[1,2,3]"), {}); // array
-  assert.deepEqual(parseStorageRecord('"a string"'), {}); // primitive
+  assert.deepEqual(parseStorageRecord("[1,2,3]"), {});
+  assert.deepEqual(parseStorageRecord('"a string"'), {});
   assert.deepEqual(parseStorageRecord("null"), {});
 });
 
 test("parseStorageRecord drops prototype-polluting keys", () => {
-  // A hostile payload tries to poison the object prototype via a {"__proto__":
-  // …} property that survived JSON.parse as an own enumerable key.
   const raw = JSON.stringify(
     JSON.parse('{"__proto__":{"polluted":true},"constructor":1,"ok":"yes"}'),
   );
@@ -36,7 +34,6 @@ test("parseStorageRecord drops prototype-polluting keys", () => {
   assert.equal(Object.hasOwn(rec, "__proto__"), false);
   assert.equal(Object.hasOwn(rec, "constructor"), false);
   assert.equal(rec.ok, "yes");
-  // The global prototype must be untouched for every consumer.
   assert.equal(({} as Record<string, unknown>).polluted, undefined);
 });
 
@@ -66,8 +63,6 @@ test("safeStringOrNull only passes real strings through", () => {
 });
 
 test("UNSAFE_STORAGE_KEYS cannot be mutated by consumers", () => {
-  // A ReadonlySet is a compile-time guarantee; at runtime we simply assert the
-  // expected membership so a future edit that drops a key fails loudly.
   for (const k of ["__proto__", "constructor", "prototype"]) {
     assert.equal(UNSAFE_STORAGE_KEYS.has(k), true);
   }

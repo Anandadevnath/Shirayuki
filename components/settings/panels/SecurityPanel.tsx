@@ -11,7 +11,6 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
-  // Email verification / reset links land here with a token in the query.
   const [verifyToken, setVerifyToken] = useState<string | null>(null);
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [resetDone, setResetDone] = useState(false);
@@ -134,7 +133,6 @@ function ForgotPanel({ emailConfigured }: { emailConfigured: boolean }) {
   const [sent, setSent] = useState(false);
 
   if (!emailConfigured) {
-    // NEVER present a form that silently does nothing.
     return (
       <Panel title="Forgot your password?">
         <DisabledNotice>

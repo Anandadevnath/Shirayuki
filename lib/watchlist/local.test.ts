@@ -1,9 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
-// Minimal browser stubs so the leaf module's `typeof window` / `localStorage`
-// reads work under `node --test`. The store is a single-key map, matching the
-// real API surface the module uses.
 class MemoryStorage {
   private map = new Map<string, string>();
   getItem(k: string) { return this.map.has(k) ? this.map.get(k)! : null; }

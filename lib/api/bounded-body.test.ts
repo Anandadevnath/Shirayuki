@@ -7,7 +7,6 @@ import {
   MAX_SUBTITLE_BYTES,
 } from "./bounded-body.ts";
 
-/** Build a one-shot ReadableStream from byte chunks. */
 function streamOf(chunks: Uint8Array[]): ReadableStream<Uint8Array> {
   return new ReadableStream<Uint8Array>({
     start(c) {
@@ -51,7 +50,6 @@ test("readTextWithinLimit returns an empty string for a null body", async () => 
 
 test("readTextWithinLimit aborts once the byte cap is exceeded", async () => {
   const enc = new TextEncoder();
-  // 3 chunks of 10 bytes, cap 15 → must fail on the second chunk.
   const r = await readTextWithinLimit(
     streamOf([enc.encode("aaaaaaaaaa"), enc.encode("bbbbbbbbbb"), enc.encode("cccccccccc")]),
     15,
@@ -61,7 +59,6 @@ test("readTextWithinLimit aborts once the byte cap is exceeded", async () => {
 });
 
 test("readTextWithinLimit aborts a multi-MB body well under the default cap", async () => {
-  // Simulate 8 MiB streamed in 1 MiB chunks against the 4 MiB playlist cap.
   const oneMiB = new Uint8Array(1024 * 1024).fill(65);
   const chunks = Array.from({ length: 8 }, () => oneMiB);
   const r = await readTextWithinLimit(streamOf(chunks), MAX_PLAYLIST_BYTES);

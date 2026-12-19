@@ -12,7 +12,6 @@ export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
 
-  // Per-IP registration limit — blunts bulk account creation.
   const rl = await checkRateLimit(clientKey(req, "auth:register"), AUTH_RATE_LIMITS.register);
   if (!rl.allowed) {
     return fail(429, "Too many registration attempts. Try again later.", {
@@ -35,8 +34,6 @@ export async function POST(req: NextRequest) {
   try {
     const service = createAuthService({ repo: createAuthRepo(getDb()) });
     const { userId } = await service.register(parsed.data);
-    // NOTE: does not auto-sign-in; the client then calls signIn(). This keeps
-    // the auth flow in one place (Auth.js) and the register route idempotent.
     return ok({ userId }, { status: 201 });
   } catch (err) {
     return errorResponse(err);

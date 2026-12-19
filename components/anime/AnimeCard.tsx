@@ -7,12 +7,6 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { EpBadges, TypePill } from "./Badges";
 
-/**
- * Poster-card. The "cinematic reveal" look: a still poster with a calm bottom
- * scrim and an always-legible title; on hover the art zooms a touch, the scrim
- * deepens, and a meta + "Watch" row glides open beneath the title using
- * opacity + transform (GPU-composited, no layout invalidation of glass panels).
- */
 export const AnimeCard = memo(function AnimeCard({
   anime,
   variant = "poster",
@@ -26,26 +20,10 @@ export const AnimeCard = memo(function AnimeCard({
   anime: AnimeCardModel;
   variant?: "poster" | "row";
   className?: string;
-  /** Opt-in refinement for the poster title only. Merged AFTER the base
-   *  `text-title line-clamp-2` classes, so a caller can tighten line-height /
-   *  wrapping for its own surface without touching the shared default that
-   *  every other grid, rail and panel relies on. Undefined = unchanged markup. */
   titleClassName?: string;
   style?: React.CSSProperties;
-  /** Optional overlay for the bottom-left corner of the poster frame — used by
-   *  RankedGrid to seat the oversized chart number. Purely additive: passing
-   *  nothing yields the same markup every other surface already renders. */
   badge?: React.ReactNode;
-  /** Optional overlay for the TOP-LEFT corner of the poster frame — mirrors
-   *  `badge` (bottom-left). Used by RankedGrid to seat the rank chip in the slot
-   *  the top-left <EpBadges> normally occupy. Purely additive: passing nothing
-   *  yields the same markup every other surface already renders. */
   topLeftBadge?: React.ReactNode;
-  /** Opt-in refinement for the hover-reveal meta row (Watch / type / score).
-   *  Merged AFTER the row's base classes so a caller can keep it single-line on
-   *  narrow surfaces (e.g. Top Upcoming's denser grid) without touching the
-   *  shared default every other grid, rail and panel relies on. Undefined =
-   *  unchanged markup. */
   revealRowClassName?: string;
 }) {
   if (variant === "row") {
@@ -90,7 +68,6 @@ export const AnimeCard = memo(function AnimeCard({
     <div className="grid h-full place-items-center text-faint">No image</div>
   );
 
-  /** Top-right marker: current episode, else score. */
   const topRight = epNum != null ? (
     <span className="absolute right-2 top-2 rounded-md bg-frost-soft px-1.5 py-0.5 text-[11px] font-bold text-frost">
       EP {epNum}
@@ -105,21 +82,6 @@ export const AnimeCard = memo(function AnimeCard({
 
   return (
     <Link href={`/anime/${anime.id}`} style={style} className={cn("group block snap-start", className)}>
-      {/* Lift wrapper carries the only transform on the card body. The two
-          shadow layers live here (outside the frame's overflow clip) and
-          cross-fade via opacity — far cheaper than re-rasterising a blurred
-          box-shadow every frame. transform-gpu is enough to keep the lift
-          on the compositor; a permanent `will-change` on every card adds
-          up to hundreds of layers on the home page.
-
-          Interaction channels:
-          - hover: lift + settle (-6px) — the premium float
-          - group-active (press): eases back toward rest — tactile "press"
-            without releasing the hover state
-          - group-focus-visible: mirrors the hover lift so keyboard users
-            get the same affordance; the global :focus-visible ring or the
-            in-frame frost ring makes the focus location obvious
-          All transform-only → neighboring cards never move. */}
       <div className="relative transform-gpu transition-transform duration-150 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
         <div
           aria-hidden
@@ -130,44 +92,20 @@ export const AnimeCard = memo(function AnimeCard({
           className="pointer-events-none absolute inset-0 rounded-[0.5rem] opacity-0 shadow-[var(--shadow-frost)] transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
         />
 
-        {/* Frame: static `ring-1 ring-line` so the resting state is identical
-            to before, plus a sibling overlay that paints a restrained frosted
-            hover ring at opacity-0 → 100%. Avoids the box-shadow transition
-            (which forces a full repaint of the card body on every hover
-            frame) while preserving the visual.
-
-            The frame is the pointer-tilt surface (`TiltCard`): on a fine
-            pointer the whole card leans a few degrees toward the cursor with
-            a soft specular sheen, and springs back on leave. Touch devices and
-            reduced-motion users get the exact same static frame — the tilt is
-            gated inside TiltCard and adds nothing to the markup when off. */}
         <TiltCard className="relative aspect-[3/4] overflow-hidden rounded-[0.5rem] bg-surface-2 ring-1 ring-line/80">
-          {/* Frosted hover ring — opacity cross-fade, GPU-composited. A single
-              1px hairline in frost rather than a bright 2px halo, so the edge
-              reads as a crisp border, not a glow. Also lands on keyboard focus
-              so the focus target is unmistakable even while the browser's
-              default outline is clipped by the card frame. */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
           />
-          {/* Poster — static. The old 1.05 push-in made the compositor
-              re-rasterise the full poster every frame inside the tilting 3D
-              frame (profiled: ~40% of hover frame time); the tilt + lift
-              already carry the hover. */}
           <div className="absolute inset-0">
             {poster}
           </div>
 
-          {/* Top hairline highlight — the light-catch that reads as "glass/premium" */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
           />
 
-          {/* Bottom scrim — base layer + a deeper layer that fades in on hover
-              (opacity cross-fade, no per-frame gradient repaint) to keep the
-              revealed actions readable against any art. */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/55 to-transparent"
@@ -177,23 +115,15 @@ export const AnimeCard = memo(function AnimeCard({
             className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/75 to-transparent opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
           />
 
-          {/* Top-left overlay — an incoming `topLeftBadge` (e.g. RankedGrid's
-              rank chip) takes the slot, otherwise the normal EpBadges render.
-              Upcoming cards carry empty EpBadges, so the chip never collides. */}
           <div className="absolute left-2.5 top-2.5">
             {topLeftBadge ?? <EpBadges sub={anime.episodes.sub} dub={anime.episodes.dub} />}
           </div>
           {topRight}
 
-          {/* Ranked chart number (opt-in). Sits in the bottom-left, seated in
-              the same corner scrim as the title; the title is nudged right by
-              the numeral's width so the two never collide. Omitted entirely on
-              every unranked surface. */}
           {badge != null && (
             <div className="absolute bottom-3 left-3.5 z-[1]">{badge}</div>
           )}
 
-          {/* Bottom content */}
           <div
             className={cn(
               "absolute inset-x-0 bottom-0 p-3.5",
@@ -209,19 +139,6 @@ export const AnimeCard = memo(function AnimeCard({
               {anime.title}
             </h3>
 
-            {/* Reveal row: composited fade + slide on hover/focus. The wrapper takes its
-                natural height at all times (so the row's footprint is always
-                reserved inside the bottom content overlay → always inside the
-                card frame, never below it). The inner strip is opacity-0 at
-                rest and translates down a touch; on hover it fades and slides
-                up. Both opacity and transform are GPU-composited — no layout
-                invalidation of the parent's backdrop-filter, so hover stays
-                smooth inside glass panels like QuickLists.
-
-                Touch devices have no hover: the row rests visible
-                (`pointer: coarse`) so type/score are readable and Watch is
-                reachable without a hover ritual; the reduced-motion variant
-                flattens the movement. */}
             <div
               className={cn(
                 "flex translate-y-1 transform-gpu items-center gap-2 pt-2.5 opacity-0 transition-[transform,opacity] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100",

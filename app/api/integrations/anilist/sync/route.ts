@@ -8,7 +8,6 @@ import { errorResponse, fail, ok, requireDb, getDb } from "@/backend/services/ht
 
 export const runtime = "nodejs";
 
-/** POST /api/integrations/anilist/sync — manual "Sync now". */
 export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
@@ -29,7 +28,6 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    /* empty body is fine — a full sync */
   }
   const parsed = anilistSyncRequestSchema.safeParse(body);
   if (!parsed.success) return fail(422, "Invalid sync request.");

@@ -4,12 +4,6 @@ import assert from "node:assert/strict";
 import { resolveForBookmark } from "./anilist.bookmark.ts";
 import type { AniListSearchFn } from "./anilist.mapping.service.ts";
 
-/**
- * Minimal Prisma double. `resolveForBookmark` only touches
- * `animeMapping.findFirst` (via findVerifiedMapping) and, through
- * `resolveMapping`, `animeMapping.findMany` (conflict check + candidate
- * upsert). We model just enough to drive each branch.
- */
 function fakeDb(opts: {
   verified?: { providerId: string; anilistId: number } | null;
   conflictIds?: number[];
@@ -34,7 +28,6 @@ function fakeDb(opts: {
         return row;
       },
     },
-    // verifyMapping runs inside $transaction; emulate by passing this same db.
     async $transaction<T>(fn: (tx: unknown) => Promise<T>): Promise<T> {
       return fn(this);
     },
@@ -95,7 +88,6 @@ test("an ambiguous match stays unmapped and stores candidates", async () => {
     db,
     { animeId: "jjk-1", title: "Jujutsu Kaisen", type: "TV" },
     {
-      // Two near-identical candidates → no unambiguous winner → not auto-verified.
       search: searchReturning([
         { anilistId: 113415, title: "Jujutsu Kaisen", year: 2020, episodes: 24 },
         { anilistId: 145064, title: "Jujutsu Kaisen 2nd Season", year: 2023, episodes: 23 },

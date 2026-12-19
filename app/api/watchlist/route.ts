@@ -56,9 +56,6 @@ export async function POST(req: NextRequest) {
   try {
     const service = createWatchlistService(createWatchlistRepo(getDb()));
     const item = await service.upsertManual(user.id, parsed.data);
-    // Off-response-path: bookmarking an anime with a linked tracker resolves a
-    // mapping and pushes it, so "bookmark → Sync now" just works for BOTH
-    // AniList and MyAnimeList. Each is a no-op unless that provider is linked.
     const bookmark = { animeId: item.animeId, title: item.title, type: item.type };
     void syncBookmarkToAniList(getDb(), user.id, bookmark).catch(() => {});
     void syncBookmarkToMal(getDb(), user.id, bookmark).catch(() => {});

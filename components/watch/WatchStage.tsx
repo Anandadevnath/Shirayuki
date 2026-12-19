@@ -1,20 +1,5 @@
 "use client";
 
-/**
- * Watch-page layout stage. Owns the two VIEW-ONLY modes the toolbar toggles:
- *
- *   · Expand — widens the player column (the grid's fixed sidebar column is
- *     temporarily dropped) while preserving the player's 16:9 aspect ratio.
- *   · Focus  — dims everything on the page EXCEPT the player + its meta panel
- *     with a backdrop, and scroll-locks the body; Escape or a backdrop click
- *     exits. Reduced-motion users get no fade.
- *
- * It renders the toolbar, the player (a server-rendered slot), the episode-meta
- * panel, the episode sidebar, and the report dialog. All playback state stays in
- * the Player; this component never touches the video element, so a toolbar
- * click can never start/stop playback.
- */
-
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -22,7 +7,7 @@ import { useReducedMotionSSR } from "@/lib/utils/useReducedMotion";
 import { PlayerToolbar } from "@/components/watch/PlayerToolbar";
 import { ReportDialog } from "@/components/watch/ReportDialog";
 
-export interface WatchStageProps {
+interface WatchStageProps {
   anime: {
     id: string;
     title: string;
@@ -39,15 +24,8 @@ export interface WatchStageProps {
     server: string | null;
     audio: "sub" | "dub";
   };
-  /** Server-rendered player element (the PlayerLoader). */
   player: ReactNode;
-  /** Server-rendered episode-meta INNER content (title strip + SUB/DUB +
-   *  server switcher). WatchStage wraps it in the meta panel and puts the
-   *  toolbar at the top of that container — a Client Component cannot receive
-   *  a render function across the RSC boundary, so the page passes plain
-   *  content and the styling of the wrapper lives here. */
   metaContent: ReactNode;
-  /** Server-rendered episode sidebar (recessed in focus mode). */
   sidebar: ReactNode;
 }
 
@@ -61,7 +39,6 @@ export function WatchStage({
 
   const exitFocus = useCallback(() => setFocus(false), []);
 
-  // Escape exits focus mode; lock body scroll so the dimmed page is static.
   useEffect(() => {
     if (!focus) return;
     const onKey = (e: KeyboardEvent) => {
@@ -94,10 +71,6 @@ export function WatchStage({
 
   return (
     <div className={cn("relative", focus && "z-50")}>
-      {/* Focus-mode backdrop: a fixed, dimming layer with click-to-exit. It sits
-          UNDER the stage grid (which is raised to z-50 above it) and OVER the
-          rest of the page, so the player stays interactive and everything else
-          is both dimmed and covered. */}
       {focus && (
         <div
           className={cn(
@@ -123,9 +96,6 @@ export function WatchStage({
 
           {player}
 
-          {/* Meta panel: the toolbar sits at the top of ONE compact container
-              that also holds the title + SUB/DUB + server switcher. Stays
-              visible in focus mode so sources can still be switched. */}
           <div className="laser-frame laser-live glass watch-glass relative flex min-w-0 flex-col overflow-hidden rounded-md">
             <div className="border-b border-white/10 px-5 py-3.5 sm:px-6">{toolbar}</div>
             {metaContent}

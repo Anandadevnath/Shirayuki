@@ -1,12 +1,3 @@
-/**
- * POST /api/import/apply — apply a previously previewed import.
- *
- * The client re-sends the SAME payload plus the previewToken. We re-authenticate
- * from the session (never trust a body user id), re-validate the payload hash
- * matches what was previewed (reject if changed), verify the token is unused +
- * unexpired, then apply inside ONE transaction.
- */
-
 import { NextRequest } from "next/server";
 import { requireUser } from "@/backend/services/session";
 import { importPayloadSchema, hasPrototypePollution, payloadHash } from "@/backend/modules/settings/import.rules";
@@ -46,13 +37,11 @@ export async function POST(req: NextRequest) {
 
   if (!row) return fail(409, "Unknown preview token. Run a new preview.");
   if (row.userId !== user.id) {
-    // Foreign user presenting someone else's token.
     return fail(403, "This preview token does not belong to your account.");
   }
   if (row.usedAt !== null) return fail(409, "This preview was already applied.");
   if (row.expiresAt.getTime() <= Date.now()) return fail(409, "This preview expired. Run a new preview.");
 
-  // The client must not have changed the payload since preview.
   if (payloadHash(parsed.data) !== row.payloadHash) {
     return fail(409, "The import changed since it was previewed. Run a new preview.", { code: "PAYLOAD_CHANGED" });
   }
@@ -81,7 +70,7 @@ export async function POST(req: NextRequest) {
       }
 
       for (const h of parsed.data.history ?? []) {
-        if (!h.episodeId) continue; // history needs an episode id to be addressable
+        if (!h.episodeId) continue;
         await tx.watchHistoryEntry.upsert({
           where: { userId_animeId: { userId: user.id, animeId: h.animeId } },
           create: {

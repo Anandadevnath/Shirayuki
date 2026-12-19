@@ -12,48 +12,18 @@ import {
   Tv,
 } from "lucide-react";
 
-/**
- * ── Collections — the Status dropdown's single source of truth ─────────────
- *
- * The unified `/category/most-popular` page presents one browse COLLECTION at a
- * time; the Status control switches which. Every option here is backed by a
- * real upstream surface — nothing is fabricated, and Popular / Trending / Top
- * Airing are distinctly mapped (they are NOT interchangeable):
- *
- *   · `browse`  → the upstream `/browse/{id}` listing endpoint (paginated).
- *   · `home`    → a bucket only present in the home payload (Trending, Latest
- *                 Episodes); served to the client through `/api/collection`.
- *
- * Ids and buckets were verified against the live API — see the module tests.
- * `az-list` (the full library) is intentionally NOT a status: Browse A–Z owns
- * that surface, and keeping the two control surfaces independent is a brief
- * requirement.
- */
-
 export type CollectionSource = "browse" | "home";
 
 export interface CollectionDef {
-  /** Stable id (React key / dropdown value). */
   id: string;
-  /** Menu label. */
   label: string;
-  /** Where the listing comes from. */
   source: CollectionSource;
-  /** For `browse`: the upstream category id. For `home`: the bucket key. */
   key: string;
-  /** Page-header title. */
   title: string;
-  /** Page-header lede. */
   lede: string;
   icon: LucideIcon;
 }
 
-/**
- * Ordered exactly as the Status menu renders. "All Anime" is the resting
- * option and maps to the FULL catalogue (`az-list`) with a neutral header — it
- * is NOT the Popular collection, so the default Category view never reads as
- * "Most Popular".
- */
 export const COLLECTIONS: CollectionDef[] = [
   {
     id: "all",
@@ -156,12 +126,9 @@ export const COLLECTIONS: CollectionDef[] = [
   },
 ];
 
-/** The page's canonical / resting collection id. */
 export const DEFAULT_COLLECTION_ID = "all";
 
 const BY_ID = new Map(COLLECTIONS.map((c) => [c.id, c]));
-/** First collection whose browse id matches — used to seed the control when the
- *  page is opened directly at `/category/<id>`. */
 const BY_BROWSE_KEY = new Map<string, CollectionDef>();
 for (const c of COLLECTIONS) {
   if (c.source === "browse" && !BY_BROWSE_KEY.has(c.key)) BY_BROWSE_KEY.set(c.key, c);
@@ -175,19 +142,14 @@ export function defaultCollection(): CollectionDef {
   return BY_ID.get(DEFAULT_COLLECTION_ID) as CollectionDef;
 }
 
-/** Resolve the collection a `/category/<slug>` route represents, if any. */
 export function collectionForBrowseKey(slug: string): CollectionDef | undefined {
   return BY_BROWSE_KEY.get(slug);
 }
 
-/** Home-backed buckets the client fetches through `/api/collection`. */
 export const HOME_COLLECTION_KEYS = new Set(
   COLLECTIONS.filter((c) => c.source === "home").map((c) => c.key),
 );
 
-/** The home-payload field holding a home-backed collection's cards. Keeping the
- *  switch here (single source) means the page and `/api/collection` can never
- *  disagree about which bucket a key maps to. */
 export function homeBucket(
   home: { trending: unknown[]; topAiring: unknown[]; latestEpisodes: unknown[] },
   key: string,
@@ -204,20 +166,8 @@ export function homeBucket(
   }
 }
 
-/** The canonical general-browsing route — the navbar "Category" destination and
- *  the neutral "All Anime" default. */
-export const CANONICAL_CATEGORY_PATH = "/category";
+const CANONICAL_CATEGORY_PATH = "/category";
 
-/**
- * The shareable URL a collection corresponds to.
- *
- *   · "All Anime" (default) → the neutral `/category` route.
- *   · Popular / Airing / …  → their own `/category/<browse-key>` route
- *                             (refreshable, server-rendered).
- *   · home-backed           → `/category?collection=<id>`.
- *
- * Returns a path (no origin).
- */
 export function collectionPath(id: string): string {
   const def = BY_ID.get(id);
   if (!def || def.id === DEFAULT_COLLECTION_ID) return CANONICAL_CATEGORY_PATH;

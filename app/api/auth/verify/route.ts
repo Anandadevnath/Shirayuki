@@ -1,8 +1,3 @@
-/**
- * Email verification — send + confirm. Gated behind optional email delivery
- * exactly like password reset (§3).
- */
-
 import { NextRequest } from "next/server";
 import { createAuthService } from "@/backend/modules/auth/auth.service";
 import { createAuthRepo } from "@/backend/repositories/auth.repo";
@@ -16,7 +11,6 @@ function baseUrl(req: NextRequest): string {
   return (process.env.APP_URL ?? process.env.NEXTAUTH_URL ?? new URL(req.url).origin).replace(/\/$/, "");
 }
 
-/** POST — (re)send a verification email to the signed-in user. */
 export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
@@ -41,7 +35,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/** PUT — confirm a verification token. */
 export async function PUT(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
