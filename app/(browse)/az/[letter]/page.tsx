@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Compass } from "lucide-react";
+import { ArrowDownAZ, BookOpen, Library } from "lucide-react";
 import { getAZ, safe } from "@/lib/api";
 import { DiscoveryBoard } from "@/components/discovery/DiscoveryBoard";
 import { AlphabetNav } from "@/components/common/AlphabetNav";
+import { azLabel } from "@/lib/utils/format";
 import { Pagination } from "@/components/common/Pagination";
 import { EmptyState, ErrorState } from "@/components/common/States";
 
@@ -28,7 +29,7 @@ export default async function BrowsePage({ params, searchParams }: Props) {
       <header className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-page">
-            <Compass className="mr-2 inline size-6 -translate-y-0.5 text-frost" aria-hidden />
+            <Library className="mr-2 inline size-6 -translate-y-0.5 text-frost" aria-hidden />
             The anime library
           </h1>
           <p className="max-w-2xl text-desc text-muted">
@@ -39,9 +40,15 @@ export default async function BrowsePage({ params, searchParams }: Props) {
         <div className="flex flex-col gap-2.5">
           <AlphabetNav />
           {res.ok && (
-            <p className="text-caption text-faint">
-              Page {res.data.currentPage.toLocaleString()} of{" "}
-              {res.data.totalPages.toLocaleString()} · sorted by popularity
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-faint">
+              <span className="inline-flex items-center gap-1.5">
+                <ArrowDownAZ className="size-3.5 text-frost" aria-hidden />
+                {current === "all" ? "All titles" : `Starting with ${azLabel(current)}`} · A–Z
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <BookOpen className="size-3.5 text-frost" aria-hidden />
+                Page {res.data.currentPage.toLocaleString()} of {res.data.totalPages.toLocaleString()}
+              </span>
             </p>
           )}
         </div>
@@ -58,7 +65,7 @@ export default async function BrowsePage({ params, searchParams }: Props) {
               items={res.data.results}
               showHeader={false}
               showCollection={false}
-              showToolbar={false}
+              showToolbar
               pagination={
                 <Pagination
                   basePath={`/az/${encodeURIComponent(current)}`}

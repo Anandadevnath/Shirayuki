@@ -201,7 +201,8 @@ export function getCategory(id: string, page = 1) {
 }
 
 export function getAZ(letter: string, page = 1) {
-  return getList(`${V2}/browse/az-list?page=${page}`, `az:${letter}`);
+  const path = letter === "all" ? "az-list" : `az-list/${letter.toLowerCase() === "other" ? "other" : letter.toUpperCase()}`;
+  return getList(`${V2}/browse/${encodeURIComponent(path)}?page=${page}`, `az:${letter}`);
 }
 
 export async function getSchedule(): Promise<ScheduleModel> {

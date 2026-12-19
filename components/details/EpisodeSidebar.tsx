@@ -66,11 +66,11 @@ export function EpisodeSidebar({
 
   return (
     <aside className="laser-frame laser-live glass watch-glass flex min-h-0 min-w-0 flex-col overflow-hidden rounded-md">
-      <div className="flex shrink-0 items-center gap-2 border-b border-white/10 bg-surface/40 px-4 py-3 backdrop-blur-sm">
+      <div className="flex shrink-0 items-center gap-2 border-b border-white/[0.07] bg-white/[0.03] px-4 py-3">
         <h2 className="text-title flex-1 text-snow">Episodes</h2>
 
         <div className="flex items-center gap-1.5">
-          <label className="flex items-center gap-1.5 rounded-[var(--radius-btn)] border border-field bg-base/40 px-2.5 transition-colors focus-within:border-frost/60 hover:border-frost/40">
+          <label className="flex items-center gap-1.5 rounded-[var(--radius-btn)] border border-white/10 bg-white/[0.04] px-2.5 transition-colors focus-within:border-frost/60 hover:border-frost/40">
             <span aria-hidden className="text-xs font-semibold text-faint">#</span>
             <input
               value={query}
@@ -124,7 +124,7 @@ export function EpisodeSidebar({
 
       {!searching && ranges.length > 0 && (
         <div className="shrink-0 px-2.5 pb-2.5 pt-2.5">
-          <div className="flex items-center gap-1 rounded-[var(--radius-btn)] border border-white/10 bg-base/40">
+          <div className="flex items-center gap-1 rounded-[var(--radius-btn)] border border-white/[0.07] bg-white/[0.04]">
             <button
               type="button"
               onClick={() => setRange((r) => Math.max(0, r - 1))}
@@ -160,7 +160,7 @@ export function EpisodeSidebar({
                   />
                   <ul
                     role="listbox"
-                    className="no-scrollbar absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-[var(--radius-btn)] border border-white/10 bg-base/90 p-1 shadow-[var(--shadow-frost)] backdrop-blur-md"
+                    className="no-scrollbar absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-[var(--radius-btn)] border border-white/10 bg-base/70 p-1 shadow-[var(--shadow-frost)] backdrop-blur-xl"
                   >
                     {ranges.map((r, i) => (
                       <li key={r.label}>
@@ -216,8 +216,8 @@ export function EpisodeSidebar({
                 className={cn(
                   "hover-snap text-meta grid h-9 w-full place-items-center rounded-[var(--radius-btn)] border font-accent transition-colors",
                   e.episodeId === currentEpisodeId
-                    ? "border-frost/50 bg-frost-soft font-semibold text-frost"
-                    : "border-transparent text-muted hover:border-white/10 hover:bg-surface-2/70 hover:text-snow",
+                    ? "border-frost/30 bg-gradient-to-r from-frost/20 to-frost/[0.04] font-semibold text-frost shadow-[inset_2px_0_0_var(--color-frost)]"
+                    : "border-transparent text-muted hover:bg-white/[0.06] hover:text-snow",
                 )}
               >
                 {e.number}
@@ -229,13 +229,13 @@ export function EpisodeSidebar({
                 href={`/watch/${animeId}/${encodeURIComponent(e.episodeId)}`}
                 aria-current={e.episodeId === currentEpisodeId ? "true" : undefined}
                 className={cn(
-                  "hover-snap text-meta flex items-center gap-2.5 rounded-[var(--radius-btn)] border px-3 py-2 transition-colors",
+                  "hover-snap text-meta flex items-center gap-3 rounded-[var(--radius-btn)] border px-3 py-2 transition-colors",
                   e.episodeId === currentEpisodeId
-                    ? "border-frost/50 bg-frost-soft font-semibold text-frost"
-                    : "border-transparent text-muted hover:border-white/10 hover:bg-surface-2/70 hover:text-snow",
+                    ? "border-frost/30 bg-gradient-to-r from-frost/20 to-frost/[0.04] font-semibold text-frost shadow-[inset_2px_0_0_var(--color-frost)]"
+                    : "border-transparent text-muted hover:bg-white/[0.06] hover:text-snow",
                 )}
               >
-                <span className="font-accent tabular-nums">{e.number}</span>
+                <span className="w-7 shrink-0 text-center font-accent tabular-nums">{e.number}</span>
                 <span className="line-clamp-1 flex-1">
                   {e.title ?? `Episode ${e.number}`}
                 </span>
@@ -248,7 +248,7 @@ export function EpisodeSidebar({
             ))}
 
         {visible.length === 0 && (
-          <p className="text-desc col-span-full rounded-md border border-white/10 bg-base/40 px-4 py-8 text-center text-muted">
+          <p className="text-desc col-span-full rounded-md border border-white/[0.07] bg-white/[0.04] px-4 py-8 text-center text-muted">
             No episodes match “{query}”.
           </p>
         )}
