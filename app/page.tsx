@@ -93,7 +93,7 @@ async function HomeBoard({
             newReleases={home.newReleases}
           />
 
-          {home.spotlight[1] && <FeaturedPick item={home.spotlight[1]} />}
+          {home.spotlight.length > 1 && <FeaturedPick items={home.spotlight.slice(1)} />}
 
           {scheduleRes.ok && <ReleaseSchedule data={scheduleRes.data} />}
 

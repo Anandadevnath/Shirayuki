@@ -1,15 +1,35 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Play, Plus } from "lucide-react";
 import type { SpotlightModel } from "@/lib/providers/types";
 import { EpBadges } from "@/components/anime/Badges";
 import { SmartImage } from "@/components/ui/SmartImage";
 
-export function FeaturedPick({ item }: { item: SpotlightModel }) {
-  if (!item.poster) return null;
+export function FeaturedPick({ items }: { items: SpotlightModel[] }) {
+  const picks = items
+    .filter((i): i is SpotlightModel & { poster: string } => !!i.poster)
+    .slice(0, 6);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || picks.length < 2) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % picks.length), 7000);
+    return () => clearInterval(t);
+  }, [paused, picks.length]);
+
+  const item = picks[index % Math.max(picks.length, 1)];
+  if (!item) return null;
 
   return (
     <section
       aria-label="Featured pick"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       className="relative isolate overflow-hidden rounded-xl border border-frost/15"
     >
       <div
@@ -26,7 +46,7 @@ export function FeaturedPick({ item }: { item: SpotlightModel }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-base/70 via-transparent to-base/20" />
       </div>
-      <div className="flex flex-col items-center gap-6 p-6 sm:min-h-[22rem] sm:flex-row sm:items-center sm:p-10 lg:px-14">
+      <div key={item.id} className="flex flex-col items-center gap-6 p-6 sm:min-h-[22rem] sm:flex-row sm:items-center sm:p-10 lg:px-14">
         <Link
           href={`/anime/${item.id}`}
           className="relative aspect-[2/3] w-40 shrink-0 sm:hidden overflow-hidden rounded-lg shadow-[var(--shadow-soft)] ring-1 ring-frost/25 transition-transform duration-500 hover:scale-[1.03] "
@@ -71,6 +91,22 @@ export function FeaturedPick({ item }: { item: SpotlightModel }) {
           </div>
         </div>
       </div>
+      {picks.length > 1 && (
+        <div className="absolute bottom-4 right-6 flex gap-2 sm:right-10">
+          {picks.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-label={`Show ${p.title}`}
+              aria-current={i === index ? "true" : undefined}
+              onClick={() => setIndex(i)}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === index ? "w-6 bg-frost" : "w-2 bg-snow/30 hover:bg-snow/60"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
