@@ -36,7 +36,7 @@
   --radius-btn: 0.625rem;
 
   --space-page-y: 2.5rem;
-  --space-section: 3rem;
+  --space-section: clamp(3rem, 2rem + 3vw, 4.5rem);
   --space-header: 1.5rem;
   --shadow-frost: 0 10px 32px -14px oklch(0.3 0.05 250 / 0.55);
   --shadow-soft: 0 4px 24px -10px oklch(0 0 0 / 0.5);

@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionTitle } from "@/components/common/SectionHeader";
 import { useMemo, useState } from "react";
 import type { Top10Buckets } from "@/lib/providers/types";
 import { RankRow } from "./RankList";
@@ -31,7 +32,7 @@ export function Top10Tabs({ buckets }: { buckets: Top10Buckets }) {
   return (
     <section className="laser-frame laser-live glass flex flex-col rounded-lg p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-section whitespace-nowrap">Top 10</h2>
+        <SectionTitle>Top 10</SectionTitle>
         <div
           ref={bindTrack}
           role="tablist"

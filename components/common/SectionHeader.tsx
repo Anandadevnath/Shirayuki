@@ -30,6 +30,28 @@ export function PageHeader({
   );
 }
 
+export function SectionTitle({
+  id,
+  icon,
+  children,
+  className,
+}: {
+  id?: string;
+  icon?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span aria-hidden className="h-6 w-1 shrink-0 rounded-full bg-gradient-to-b from-frost to-frost-deep" />
+      <h2 id={id} className={cn("text-section flex min-w-0 items-center gap-2", className)}>
+        {icon && <span aria-hidden className="inline-flex text-frost">{icon}</span>}
+        {children}
+      </h2>
+    </div>
+  );
+}
+
 export function SectionHeader({
   title,
   href,
@@ -45,9 +67,7 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn("mb-4 flex items-end justify-between gap-4", className)}>
-      <div className="min-w-0">
-        <h2 className="text-section">{title}</h2>
-      </div>
+      <SectionTitle>{title}</SectionTitle>
       {(href || children) && (
         <div className="flex shrink-0 items-center gap-2">
           {href && (
@@ -77,15 +97,9 @@ export function CinematicHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-4 flex flex-col items-center gap-2.5 text-center", className)}>
-      <div className="flex w-full items-center justify-center gap-4 sm:gap-6">
-        <span className="h-px flex-1 bg-gradient-to-r from-transparent via-frost/40 to-frost/70" />
-        <h2 className={cn("text-section shrink-0", titleClassName)}>
-          {title}
-        </h2>
-        <span className="h-px flex-1 bg-gradient-to-l from-transparent via-frost/40 to-frost/70" />
-      </div>
-      {children && <div className="mt-1 flex items-center justify-center gap-2">{children}</div>}
+    <div className={cn("mb-4 flex items-end justify-between gap-4", className)}>
+      <SectionTitle className={titleClassName}>{title}</SectionTitle>
+      {children && <div className="flex shrink-0 items-center gap-2">{children}</div>}
     </div>
   );
 }

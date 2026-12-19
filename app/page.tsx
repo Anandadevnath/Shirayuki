@@ -6,6 +6,8 @@ import { Spotlight } from "@/components/home/Spotlight";
 import { ContinueWatching } from "@/components/home/ContinueWatching";
 import { Trending } from "@/components/home/Trending";
 import { LatestEpisodes } from "@/components/home/LatestEpisodes";
+import { GenreExplorer } from "@/components/home/GenreExplorer";
+import { FeaturedPick } from "@/components/home/FeaturedPick";
 import { QuickLists } from "@/components/home/QuickLists";
 import { DiscoverColumns } from "@/components/home/DiscoverColumns";
 import { Top10Tabs } from "@/components/home/Top10Tabs";
@@ -79,13 +81,19 @@ async function HomeBoard({
 
           <LatestEpisodes items={home.latestEpisodes} />
 
+          <GenreExplorer
+            genres={home.genres}
+            posters={[...home.trending, ...home.topAiring, ...home.mostPopular]}
+          />
+
           <DiscoverColumns
             topAiring={home.topAiring}
             mostPopular={home.mostPopular}
             mostFavorite={home.mostFavorite}
             newReleases={home.newReleases}
-            completed={home.completed}
           />
+
+          {home.spotlight[1] && <FeaturedPick item={home.spotlight[1]} />}
 
           {scheduleRes.ok && <ReleaseSchedule data={scheduleRes.data} />}
 
