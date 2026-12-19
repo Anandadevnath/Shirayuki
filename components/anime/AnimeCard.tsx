@@ -32,7 +32,7 @@ export const AnimeCard = memo(function AnimeCard({
         href={`/anime/${anime.id}`}
         style={style}
         className={cn(
-          "group flex items-center gap-3 rounded-md p-2 transition-colors hover:bg-surface-2",
+          "group flex items-center gap-3 rounded-md p-2 hover:bg-surface-2",
           className,
         )}
       >
@@ -82,20 +82,20 @@ export const AnimeCard = memo(function AnimeCard({
 
   return (
     <Link href={`/anime/${anime.id}`} style={style} className={cn("group block snap-start", className)}>
-      <div className="relative transform-gpu transition-transform duration-150 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
+      <div className="relative transform-gpu group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-[0.5rem] shadow-[var(--shadow-soft)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[0.5rem] opacity-0 shadow-[var(--shadow-frost)] transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="pointer-events-none absolute inset-0 rounded-[0.5rem] opacity-0 shadow-[var(--shadow-frost)] group-hover:opacity-100 group-focus-visible:opacity-100"
         />
 
         <TiltCard className="relative aspect-[3/4] overflow-hidden rounded-[0.5rem] bg-surface-2 ring-1 ring-line/80">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
           />
           <div className="absolute inset-0">
             {poster}
@@ -112,7 +112,7 @@ export const AnimeCard = memo(function AnimeCard({
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/75 to-transparent opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/75 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
           />
 
           <div className="absolute left-2.5 top-2.5">
@@ -132,7 +132,7 @@ export const AnimeCard = memo(function AnimeCard({
           >
             <h3
               className={cn(
-                "text-title line-clamp-2 text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] transition-colors group-hover:text-frost group-focus-visible:text-frost",
+                "text-title line-clamp-2 text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] group-hover:text-frost group-focus-visible:text-frost",
                 titleClassName,
               )}
             >
@@ -141,7 +141,7 @@ export const AnimeCard = memo(function AnimeCard({
 
             <div
               className={cn(
-                "flex translate-y-1 transform-gpu items-center gap-2 pt-2.5 opacity-0 transition-[transform,opacity] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100",
+                "flex translate-y-1 transform-gpu items-center gap-2 pt-2.5 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100",
                 revealRowClassName,
               )}
             >

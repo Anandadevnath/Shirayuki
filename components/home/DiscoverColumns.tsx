@@ -8,7 +8,7 @@ function DiscoverRow({ anime }: { anime: AnimeCardModel }) {
   return (
     <Link
       href={`/anime/${anime.id}`}
-      className="group flex items-start gap-3 border-b border-line/40 py-3 transition-colors last:border-0 hover:bg-surface-2/40"
+      className="group flex items-start gap-3 border-b border-line/40 py-3 last:border-0 hover:bg-surface-2/40"
     >
       <span className="relative h-[68px] w-[48px] shrink-0 overflow-hidden rounded bg-surface-2 ring-1 ring-line/60">
         {anime.poster && (
@@ -17,12 +17,12 @@ function DiscoverRow({ anime }: { anime: AnimeCardModel }) {
             alt=""
             fill
             sizes="48px"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover group-hover:scale-105"
           />
         )}
       </span>
       <span className="min-w-0 flex-1 pt-0.5">
-        <span className="text-title line-clamp-2 font-semibold text-snow transition-colors group-hover:text-frost">
+        <span className="text-title line-clamp-2 font-semibold text-snow group-hover:text-frost">
           {anime.title}
         </span>
         <span className="mt-2 flex items-center gap-2">

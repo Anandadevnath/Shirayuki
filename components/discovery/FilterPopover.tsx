@@ -95,12 +95,12 @@ export function FilterPopover({
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-btn)] border px-3.5 text-sm transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+          "flex h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border px-3.5 text-sm transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
           disabled
             ? "cursor-not-allowed border-line/60 bg-base/30 text-faint/70"
             : active
               ? "border-frost/50 bg-frost-soft text-frost"
-              : "border-line bg-base/40 text-snow hover:border-frost/40",
+              : "border-line bg-surface text-snow hover:border-frost/40",
         )}
       >
         <span className="truncate">
@@ -122,14 +122,14 @@ export function FilterPopover({
           role="listbox"
           aria-multiselectable={multiple || undefined}
           aria-label={label}
-          className="glass absolute left-0 top-[calc(100%+0.5rem)] z-50 max-h-[22rem] min-w-full overflow-y-auto rounded-[var(--radius-md)] border border-line p-2 shadow-[var(--shadow-frost)] scroll-frost"
+          className="absolute left-0 top-[calc(100%+0.5rem)] z-50 max-h-[22rem] min-w-full overflow-y-auto rounded-[var(--radius-sm)] border border-line bg-surface-2/90 p-1.5 backdrop-blur-[6px] shadow-[var(--shadow-soft)] scroll-frost"
         >
           <div className={cn("grid gap-0.5", gridClass)}>
             {multiple && allLabel && (
               <label
                 className={cn(
-                  "col-span-full flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-btn)] px-2.5 py-2 text-sm transition-colors",
-                  value.length === 0 ? "bg-coral/15 text-snow" : "text-muted hover:bg-surface-2 hover:text-snow",
+                  "col-span-full flex cursor-pointer items-center gap-2.5 rounded-[0.375rem] px-2.5 py-2 text-sm",
+                  value.length === 0 ? "bg-frost-soft text-snow" : "text-muted hover:bg-frost/10 hover:text-snow",
                 )}
               >
                 <input
@@ -150,7 +150,7 @@ export function FilterPopover({
                     key={o.value}
                     title={o.hint}
                     aria-disabled="true"
-                    className="flex cursor-not-allowed items-center gap-2.5 rounded-[var(--radius-btn)] px-2.5 py-2 text-sm text-faint/60"
+                    className="flex cursor-not-allowed items-center gap-2.5 rounded-[0.375rem] px-2.5 py-2 text-sm text-faint/60"
                   >
                     <Box checked={false} round={!multiple} muted />
                     <span className="truncate">{o.label}</span>
@@ -161,10 +161,10 @@ export function FilterPopover({
                 <label
                   key={o.value}
                   className={cn(
-                    "flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-btn)] px-2.5 py-2 text-sm transition-colors",
+                    "flex cursor-pointer items-center gap-2.5 rounded-[0.375rem] px-2.5 py-2 text-sm",
                     isOn
-                      ? "bg-coral/15 text-snow"
-                      : "text-muted hover:bg-surface-2 hover:text-snow",
+                      ? "bg-frost-soft text-snow"
+                      : "text-muted hover:bg-frost/10 hover:text-snow",
                   )}
                 >
                   <input
@@ -199,13 +199,13 @@ function Box({
     <span
       aria-hidden
       className={cn(
-        "grid size-[1.05rem] shrink-0 place-items-center border transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-frost",
+        "grid size-[1.05rem] shrink-0 place-items-center border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-frost",
         round ? "rounded-full" : "rounded-[0.3rem]",
         muted
-          ? "border-line/50 bg-base/40 text-transparent"
+          ? "border-line/50 bg-surface text-transparent"
           : checked
-            ? "border-coral bg-coral text-base"
-            : "border-line bg-base/60 text-transparent",
+            ? "border-frost bg-frost text-base"
+            : "border-line bg-surface text-transparent",
       )}
     >
       {checked && <Check className="size-3" strokeWidth={3} />}

@@ -97,7 +97,7 @@ async function HomeBoard({
 
           {scheduleRes.ok && <ReleaseSchedule data={scheduleRes.data} />}
 
-          <div className="grid grid-cols-1 items-start gap-x-6 gap-y-[var(--space-section)] lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,340px)]">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-[var(--space-section)] lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,340px)]">
             <QuickLists completed={completed} />
 
             <Top10Tabs buckets={home.top10} />
