@@ -44,7 +44,7 @@ export function Footer() {
           <div className="flex translate-x-5 items-center sm:translate-x-8">
             <span className="relative h-20 w-[4.5rem] shrink-0 sm:h-24 sm:w-20">
               <Image
-                src="/logos/shirayuki2.png"
+                src="/logos/shirayuki2-sm.webp"
                 alt=""
                 fill
                 sizes="80px"
@@ -53,7 +53,7 @@ export function Footer() {
             </span>
             <span className="relative -ml-6 h-16 w-52 sm:-ml-4 sm:h-20 sm:w-64">
               <Image
-                src="/logos/text.png"
+                src="/logos/text-sm.png"
                 alt="Shirayuki"
                 fill
                 sizes="256px"

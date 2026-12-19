@@ -124,7 +124,7 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
                 aria-label="Shirayuki — Home"
               >
                 <span className="relative h-8 w-8 shrink-0">
-                  <Image src="/logos/shirayuki2.png" alt="" fill sizes="32px" className="object-contain" />
+                  <Image src="/logos/shirayuki2-sm.webp" alt="" fill sizes="32px" className="object-contain" />
                 </span>
                 <span className="text-title font-semibold text-snow">Shirayuki</span>
               </Link>

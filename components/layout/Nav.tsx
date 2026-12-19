@@ -59,8 +59,8 @@ export function Nav() {
   useEffect(() => {
     if (pathname.startsWith("/watch/")) return;
     const ric = (cb: () => void, timeout: number) => {
-      if (typeof (window as unknown as { requestIdleCallback?: (c: () => void, opts?: { timeout: number }) => number }).requestIdleCallback === "function") {
-        (window as unknown as { requestIdleCallback: (c: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(cb, { timeout });
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(cb, { timeout });
       } else {
         setTimeout(cb, timeout);
       }
@@ -101,7 +101,7 @@ export function Nav() {
           >
             <span className="relative h-16 w-14 shrink-0">
               <Image
-                src="/logos/shirayuki2.png"
+                src="/logos/shirayuki2-sm.webp"
                 alt=""
                 fill
                 sizes="56px"
@@ -111,7 +111,7 @@ export function Nav() {
             </span>
             <span className="relative -ml-3 hidden h-16 w-44 sm:inline-block">
               <Image
-                src="/logos/text.png"
+                src="/logos/text-sm.png"
                 alt="Shirayuki"
                 fill
                 sizes="240px"

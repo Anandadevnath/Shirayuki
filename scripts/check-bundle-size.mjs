@@ -7,7 +7,7 @@ import { gzipSync } from "node:zlib";
 const NEXT_DIR = ".next";
 const MANIFEST = join(NEXT_DIR, "app-build-manifest.json");
 
-const BUDGET_KB = { default: 470, max: 520 };
+const BUDGET_KB = { default: 220, max: 260 };
 
 const gzipCache = new Map();
 

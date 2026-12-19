@@ -1,13 +1,5 @@
-[production]
-last 2 chrome versions
-last 2 firefox versions
-last 2 safari versions
-last 2 edge versions
-not dead
-not IE 11
-not op_mini all
-
-[development]
-last 1 chrome version
-last 1 firefox version
-last 1 safari version
+chrome >= 111
+edge >= 111
+firefox >= 128
+safari >= 16.4
+ios_saf >= 16.4

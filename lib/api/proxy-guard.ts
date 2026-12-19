@@ -238,18 +238,17 @@ export async function fetchGuarded(
       const usePin = net.isIP(host) === 0;
       if (usePin) {
         const validated = await resolveAll(host);
-        if (validated && validated.every((a) => isPublicIp(a.address))) {
-          try {
-            res = await pinnedFetch(current, headers, validated, controller.signal);
-          } catch {
-            res = await fetch(current.toString(), {
-              headers,
-              redirect: "manual",
-              signal: controller.signal,
-            });
-          }
-        } else {
+        if (!validated || !validated.every((a) => isPublicIp(a.address))) {
           return { ok: false, status: 502, reason: "host did not resolve to a public address" };
+        }
+        try {
+          res = await pinnedFetch(current, headers, validated, controller.signal);
+        } catch {
+          res = await fetch(current.toString(), {
+            headers,
+            redirect: "manual",
+            signal: controller.signal,
+          });
         }
       } else {
         res = await fetch(current.toString(), {
@@ -269,10 +268,7 @@ export async function fetchGuarded(
     }
 
     const location = res.headers.get("location");
-    try {
-      res.body?.cancel();
-    } catch {
-    }
+    void res.body?.cancel().catch(() => {});
     if (!location) return { ok: true, res, url: current };
     if (hop === MAX_REDIRECTS) {
       return { ok: false, status: 502, reason: "too many redirects" };

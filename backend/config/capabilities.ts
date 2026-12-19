@@ -29,13 +29,9 @@ interface BackendEnv {
 export function decodeEncryptionKey(raw: string | undefined): Buffer | null {
   if (!raw) return null;
   const trimmed = raw.trim();
-  try {
-    if (/^[0-9a-fA-F]{64}$/.test(trimmed)) return Buffer.from(trimmed, "hex");
-    const b64 = Buffer.from(trimmed, "base64");
-    if (b64.length === 32) return b64;
-  } catch {
-  }
-  return null;
+  if (/^[0-9a-fA-F]{64}$/.test(trimmed)) return Buffer.from(trimmed, "hex");
+  const b64 = Buffer.from(trimmed, "base64");
+  return b64.length === 32 ? b64 : null;
 }
 
 export function getCapabilities(env: BackendEnv = process.env): BackendCapabilities {
