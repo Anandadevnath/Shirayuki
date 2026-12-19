@@ -32,6 +32,8 @@ import {
 } from "@/lib/discovery/collections";
 import { DiscoveryToolbar, type SortOption } from "./DiscoveryToolbar";
 
+const SCAN_PAGES = 8;
+
 export function DiscoveryBoard({
   items,
   collectionId = DEFAULT_COLLECTION_ID,
@@ -40,6 +42,8 @@ export function DiscoveryBoard({
   showHeader = true,
   showCollection = true,
   showToolbar = true,
+  searchAll = false,
+  scanBase,
   pagination,
   className,
 }: {
@@ -50,12 +54,15 @@ export function DiscoveryBoard({
   showHeader?: boolean;
   showCollection?: boolean;
   showToolbar?: boolean;
+  searchAll?: boolean;
+  scanBase?: string;
   pagination?: ReactNode;
   className?: string;
 }) {
   const [baseItems, setBaseItems] = useState(items);
   const [collectionItems, setCollectionItems] = useState<AnimeCardModel[] | null>(null);
   const [genreItems, setGenreItems] = useState<AnimeCardModel[] | null>(null);
+  const [combined, setCombined] = useState<AnimeCardModel[] | null>(null);
   const [genrePage, setGenrePage] = useState(1);
   const [genreTotalPages, setGenreTotalPages] = useState(1);
 
@@ -79,6 +86,7 @@ export function DiscoveryBoard({
     setBaseItems(items);
     setCollectionItems(null);
     setGenreItems(null);
+    setCombined(null);
     setGenrePage(1);
     setGenreTotalPages(1);
     setAppliedCollection(collectionId);
@@ -94,15 +102,84 @@ export function DiscoveryBoard({
   const [sort, setSort] = useState<DiscoverySort>("default");
   const [view, setView] = useState<"grid" | "list">("grid");
 
+  const [remote, setRemote] = useState<{ q: string; items: AnimeCardModel[] } | null>(null);
+  const trimmed = query.trim();
+  const remoteActive = searchAll && trimmed.length >= 2;
+
+  useEffect(() => {
+    if (!remoteActive) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/browse?q=${encodeURIComponent(trimmed)}`, {
+          signal: ctrl.signal,
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as Paginated<AnimeCardModel>;
+        setRemote({ q: trimmed, items: data.results });
+      } catch {}
+    }, 300);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [remoteActive, trimmed]);
+
+  const remoteItems = remoteActive && remote?.q === trimmed ? remote.items : null;
   const collectionSource = collectionItems ?? baseItems;
-  const source = genreItems ?? collectionSource;
+
+  const appliedDef = collectionById(appliedCollection);
+  const scanKey = remoteActive || combined
+    ? undefined
+    : genreItems
+      ? `genre:${appliedGenres.join(",")}`
+      : (scanBase ??
+        (appliedDef?.source === "browse"
+          ? `category=${encodeURIComponent(appliedDef.key)}`
+          : undefined));
+  const scanActive = !!scanKey && typeFilter.length > 0;
+  const [scan, setScan] = useState<{ key: string; items: AnimeCardModel[] } | null>(null);
+
+  useEffect(() => {
+    if (!scanActive || !scanKey) return;
+    const ctrl = new AbortController();
+    (async () => {
+      try {
+        const count = scanKey.startsWith("genre:")
+          ? Math.min(SCAN_PAGES, genreTotalPages)
+          : SCAN_PAGES;
+        const pages = await Promise.all(
+          Array.from({ length: count }, async (_, i) => {
+            if (scanKey.startsWith("genre:")) {
+              return (await loadGenrePage(appliedGenres, i + 1)).results;
+            }
+            const res = await fetch(`/api/browse?${scanKey}&page=${i + 1}`, {
+              signal: ctrl.signal,
+            });
+            if (!res.ok) return [];
+            return ((await res.json()) as Paginated<AnimeCardModel>).results;
+          }),
+        );
+        if (!ctrl.signal.aborted) setScan({ key: scanKey, items: unionById(pages) });
+      } catch {}
+    })();
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanActive, scanKey]);
+
+  const scanItems = scanActive && scan?.key === scanKey ? scan.items : null;
+  const source = remoteItems ?? scanItems ?? combined ?? genreItems ?? collectionSource;
 
   const types = useMemo(() => distinctTypes(source), [source]);
   const rankAvailable = useMemo(() => hasRank(source), [source]);
 
   const filtered = useMemo(
-    () => applyDiscoveryFilters(source, { query, type: typeFilter }),
-    [source, query, typeFilter],
+    () =>
+      applyDiscoveryFilters(source, {
+        query: remoteItems ? "" : query,
+        type: typeFilter,
+      }),
+    [source, query, typeFilter, remoteItems],
   );
   const sorted = useMemo(() => sortItems(filtered, sort), [filtered, sort]);
 
@@ -120,7 +197,6 @@ export function DiscoveryBoard({
     }
   }, []);
 
-  const appliedDef = collectionById(appliedCollection);
   const header = appliedDef ?? COLLECTIONS[0];
 
   useEffect(() => {
@@ -153,77 +229,63 @@ export function DiscoveryBoard({
     const token = ++applyTokenRef.current;
     setLoading(true);
     try {
-      const genresWon = genresPending;
-      const collectionWon = !genresPending && collectionPending;
+      const def = collectionById(draftCollection);
+      const useCollection = !!def && def.id !== DEFAULT_COLLECTION_ID;
+      const fetchCollection = async (page: number) => {
+        const url = useCollection
+          ? def.source === "home"
+            ? `/api/collection?key=${encodeURIComponent(def.key)}`
+            : `/api/browse?category=${encodeURIComponent(def.key)}&page=${page}`
+          : "";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(String(res.status));
+        return ((await res.json()) as Paginated<AnimeCardModel>).results;
+      };
 
-      let nextCollection: AnimeCardModel[] | null = genreItems
-        ? null
-        : collectionItems;
-      let nextCollectionId = genresWon ? DEFAULT_COLLECTION_ID : appliedCollection;
-      let nextGenres: AnimeCardModel[] | null = genreItems;
-      let nextAppliedGenres = appliedGenres;
-      let nextGenreTotalPages = genreTotalPages;
+      const nextCollection = useCollection ? await fetchCollection(1) : null;
+      let nextGenres: AnimeCardModel[] | null = null;
+      let nextGenreTotalPages = 1;
+      let nextCombined: AnimeCardModel[] | null = null;
 
-      if (genresWon) {
-        if (draftGenres.length) {
-          const page = await loadGenrePage(draftGenres, 1);
-          nextGenres = page.results;
-          nextGenreTotalPages = page.totalPages;
-        } else {
-          nextGenres = null;
-          nextGenreTotalPages = 1;
-        }
-        nextAppliedGenres = draftGenres;
-      } else if (collectionWon) {
-        const def = collectionById(draftCollection);
-        if (!def || def.id === DEFAULT_COLLECTION_ID) {
-          nextCollection = null;
-        } else if (def.source === "home") {
-          const res = await fetch(
-            `/api/collection?key=${encodeURIComponent(def.key)}`,
+      if (draftGenres.length) {
+        const first = await loadGenrePage(draftGenres, 1);
+        nextGenres = first.results;
+        nextGenreTotalPages = first.totalPages;
+        if (useCollection) {
+          const genrePages = Math.min(SCAN_PAGES, first.totalPages);
+          const colPages = def.source === "browse" ? SCAN_PAGES : 1;
+          const [genreRest, colRest] = await Promise.all([
+            Promise.all(
+              Array.from({ length: genrePages - 1 }, async (_, i) =>
+                (await loadGenrePage(draftGenres, i + 2)).results,
+              ),
+            ),
+            Promise.all(
+              Array.from({ length: colPages - 1 }, (_, i) => fetchCollection(i + 2)),
+            ),
+          ]);
+          const ids = new Set(unionById([nextCollection ?? [], ...colRest]).map((x) => x.id));
+          nextCombined = unionById([first.results, ...genreRest]).filter((x) =>
+            ids.has(x.id),
           );
-          if (!res.ok) throw new Error(String(res.status));
-          nextCollection = ((await res.json()) as Paginated<AnimeCardModel>).results;
-        } else {
-          const res = await fetch(
-            `/api/browse?category=${encodeURIComponent(def.key)}`,
-          );
-          if (!res.ok) throw new Error(String(res.status));
-          nextCollection = ((await res.json()) as Paginated<AnimeCardModel>).results;
         }
-        nextCollectionId = def?.id ?? DEFAULT_COLLECTION_ID;
-        nextGenres = null;
-        nextAppliedGenres = [];
-        nextGenreTotalPages = 1;
       }
 
       if (token !== applyTokenRef.current) return;
+      const nextId = useCollection ? def.id : DEFAULT_COLLECTION_ID;
       setCollectionItems(nextCollection);
       setGenreItems(nextGenres);
+      setCombined(nextCombined);
       setGenrePage(1);
       setGenreTotalPages(nextGenreTotalPages);
-      setAppliedCollection(nextCollectionId);
-      setAppliedGenres(nextAppliedGenres);
-      setDraftGenres(nextAppliedGenres);
-      if (genresWon) setDraftCollection(DEFAULT_COLLECTION_ID);
-      syncUrl(nextCollectionId);
+      setAppliedCollection(nextId);
+      setAppliedGenres(draftGenres);
+      syncUrl(nextId);
     } catch {
     } finally {
       if (token === applyTokenRef.current) setLoading(false);
     }
-  }, [
-    collectionPending,
-    draftCollection,
-    appliedCollection,
-    collectionItems,
-    genresPending,
-    appliedGenres,
-    draftGenres,
-    genreItems,
-    genreTotalPages,
-    loadGenrePage,
-    syncUrl,
-  ]);
+  }, [draftCollection, draftGenres, loadGenrePage, syncUrl]);
 
   const goToGenrePage = useCallback(
     async (page: number) => {
@@ -275,6 +337,7 @@ export function DiscoveryBoard({
     setAppliedGenres([]);
     setDraftGenres([]);
     setDraftCollection(DEFAULT_COLLECTION_ID);
+    setCombined(null);
     if (hasGenreFilter) {
       setGenreItems(null);
       setGenrePage(1);
@@ -325,6 +388,7 @@ export function DiscoveryBoard({
             onViewChange={setView}
             resultCount={sorted.length}
             totalOnPage={source.length}
+            searching={!!remoteItems || !!scanItems || !!combined}
             totalCount={hasGenreFilter || hasCollectionFilter ? undefined : totalCount}
             active={active}
             onClear={clear}
@@ -384,7 +448,7 @@ export function DiscoveryBoard({
         </div>
       )}
 
-      {hasGenreFilter && genreTotalPages > 1 && !loading && (
+      {hasGenreFilter && !combined && !scanItems && genreTotalPages > 1 && !loading && (
         <GenrePager
           currentPage={genrePage}
           totalPages={genreTotalPages}
@@ -392,7 +456,7 @@ export function DiscoveryBoard({
         />
       )}
 
-      {!hasGenreFilter && pagination && <div className="mt-10">{pagination}</div>}
+      {!hasGenreFilter && !remoteItems && !scanItems && pagination && <div className="mt-10">{pagination}</div>}
     </div>
   );
 }

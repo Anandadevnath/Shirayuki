@@ -36,6 +36,7 @@ interface DiscoveryToolbarProps {
   onViewChange?: (v: "grid" | "list") => void;
   resultCount: number;
   totalOnPage: number;
+  searching?: boolean;
   totalCount?: number;
   active: boolean;
   onClear: () => void;
@@ -67,6 +68,7 @@ export function DiscoveryToolbar({
   onViewChange,
   resultCount,
   totalOnPage,
+  searching,
   totalCount,
   active,
   onClear,
@@ -79,8 +81,11 @@ export function DiscoveryToolbar({
     value: t,
     label: t,
   }));
-  const caption =
-    totalCount != null && resultCount === totalOnPage
+  const caption = searching
+    ? resultCount === totalOnPage
+      ? `${resultCount} results`
+      : `${resultCount} of ${totalOnPage} results`
+    : totalCount != null && resultCount === totalOnPage
       ? `Showing ${totalOnPage.toLocaleString()} of ${totalCount.toLocaleString()} anime`
       : resultCaption(resultCount, totalOnPage);
 

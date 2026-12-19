@@ -66,6 +66,8 @@ export default async function BrowsePage({ params, searchParams }: Props) {
               showHeader={false}
               showCollection={false}
               showToolbar
+              searchAll
+              scanBase={`az=${encodeURIComponent(current)}`}
               pagination={
                 <Pagination
                   basePath={`/az/${encodeURIComponent(current)}`}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCategory, getGenre, safe } from "@/lib/api";
+import { getAZ, getCategory, getGenre, search, safe } from "@/lib/api";
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -7,11 +7,13 @@ export async function GET(request: Request) {
   const genre = params.get("genre")?.trim() ?? "";
   const page = Math.max(1, Number(params.get("page")) || 1);
 
-  const selector = category || genre;
+  const q = params.get("q")?.trim() ?? "";
+  const az = params.get("az")?.trim() ?? "";
+  const selector = category || genre || q || az;
   if (!selector) return NextResponse.json({ results: [] }, { status: 400 });
 
   const res = await safe(() =>
-    category ? getCategory(category, page) : getGenre(genre, page),
+    q ? search(q, page) : az ? getAZ(az, page) : category ? getCategory(category, page) : getGenre(genre, page),
   );
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: 502 });
 
