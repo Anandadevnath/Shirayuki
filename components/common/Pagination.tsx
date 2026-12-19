@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 export function Pagination({
@@ -22,29 +22,34 @@ export function Pagination({
     return qs ? `${basePath}?${qs}` : basePath;
   };
 
-  const windowSize = 5;
-  const start = Math.max(1, Math.min(currentPage - 2, totalPages - windowSize + 1));
-  const pages = Array.from(
-    { length: Math.min(windowSize, totalPages) },
-    (_, i) => start + i,
-  ).filter((p) => p >= 1 && p <= totalPages);
+  const items: (number | "gap-l" | "gap-r")[] = [];
+  if (totalPages <= 7) {
+    for (let p = 1; p <= totalPages; p++) items.push(p);
+  } else if (currentPage <= 4) {
+    items.push(1, 2, 3, 4, 5, "gap-r", totalPages);
+  } else if (currentPage >= totalPages - 3) {
+    items.push(1, "gap-l");
+    for (let p = totalPages - 4; p <= totalPages; p++) items.push(p);
+  } else {
+    items.push(1, "gap-l", currentPage - 1, currentPage, currentPage + 1, "gap-r", totalPages);
+  }
 
   const btn =
     "grid h-9 min-w-9 place-items-center rounded-sm border border-line px-2 text-sm transition-[color,border-color,transform,background-color] duration-200 ease-out active:scale-95 hover:-translate-y-px";
 
   return (
     <nav className="mt-10 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pagination">
-      {currentPage > 2 && (
-        <Link href={href(1)} className={cn(btn, "text-muted hover:text-snow")} aria-label="First page">
-          <ChevronsLeft className="size-4" />
-        </Link>
-      )}
       {currentPage > 1 && (
         <Link href={href(currentPage - 1)} className={btn} aria-label="Previous page">
           <ChevronLeft className="size-4" />
         </Link>
       )}
-      {pages.map((p) => (
+      {items.map((p) =>
+        typeof p === "string" ? (
+          <span key={p} aria-hidden className="grid h-9 min-w-6 place-items-center text-sm text-faint">
+            …
+          </span>
+        ) : (
         <Link
           key={p}
           href={href(p)}
@@ -58,19 +63,11 @@ export function Pagination({
         >
           {p}
         </Link>
-      ))}
+        ),
+      )}
       {currentPage < totalPages && (
         <Link href={href(currentPage + 1)} className={btn} aria-label="Next page">
           <ChevronRight className="size-4" />
-        </Link>
-      )}
-      {currentPage < totalPages - 1 && (
-        <Link
-          href={href(totalPages)}
-          className={cn(btn, "text-muted hover:text-snow")}
-          aria-label="Last page"
-        >
-          <ChevronsRight className="size-4" />
         </Link>
       )}
     </nav>

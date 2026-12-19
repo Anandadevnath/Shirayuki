@@ -286,48 +286,65 @@ export function WatchSkeleton() {
   return (
     <div className="space-y-8">
       <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="laser-frame laser-live glass watch-glass relative flex min-w-0 flex-col overflow-hidden rounded-md">
-          <Skeleton className="aspect-video w-full rounded-t-md" />
-
-          <div className="border-t border-white/10 bg-surface/40 px-5 py-4 backdrop-blur-sm sm:px-6">
-            <Skeleton className="h-6 w-2/3 rounded-md" />
-            <Skeleton className="mt-2 h-3.5 w-1/3 rounded" />
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="laser-frame laser-live glass watch-glass relative overflow-hidden rounded-md">
+            <Skeleton className="aspect-video w-full rounded-md" />
           </div>
 
-          <div className="space-y-3 border-t border-white/10 bg-surface/30 px-5 py-4 backdrop-blur-sm sm:px-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <Skeleton className="h-3 w-28 rounded" />
-              <div className="flex gap-1">
-                <Skeleton className="h-6 w-14 rounded-sm" />
-                <Skeleton className="h-6 w-14 rounded-sm" />
-              </div>
+          <div className="laser-frame laser-live glass watch-glass relative flex min-w-0 flex-col overflow-hidden rounded-md">
+            <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5 sm:px-6">
+              <Skeleton className="h-8 w-24 rounded-[var(--radius-btn)]" />
+              <Skeleton className="h-8 w-24 rounded-[var(--radius-btn)]" />
+              <Skeleton className="ml-auto h-8 w-8 rounded-[var(--radius-btn)]" />
+              <Skeleton className="h-8 w-8 rounded-[var(--radius-btn)]" />
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Skeleton className="h-3 w-16 rounded" />
-              <div className="flex flex-wrap gap-1">
-                <Skeleton className="h-6 w-20 rounded-sm" />
-                <Skeleton className="h-6 w-16 rounded-sm" />
-                <Skeleton className="h-6 w-20 rounded-sm" />
+
+            <div className="border-b border-white/10 bg-white/[0.03] px-5 py-4 sm:px-6">
+              <Skeleton className="h-6 w-2/3 rounded-md" />
+              <Skeleton className="mt-2 h-3.5 w-1/3 rounded" />
+            </div>
+
+            <div className="space-y-3 px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <Skeleton className="h-3.5 w-28 rounded" />
+                <div className="flex gap-1.5">
+                  <Skeleton className="h-7 w-16 rounded-sm" />
+                  <Skeleton className="h-7 w-16 rounded-sm" />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Skeleton className="h-3.5 w-16 rounded" />
+                <div className="flex flex-wrap gap-1.5">
+                  <Skeleton className="h-7 w-20 rounded-sm" />
+                  <Skeleton className="h-7 w-16 rounded-sm" />
+                  <Skeleton className="h-7 w-20 rounded-sm" />
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <aside className="laser-frame laser-live glass watch-glass flex min-h-0 min-w-0 flex-col overflow-hidden rounded-md">
-          <div className="flex items-center justify-between border-b border-white/10 bg-surface/40 px-5 py-4 backdrop-blur-sm">
-            <Skeleton className="h-4 w-28 rounded" />
-            <Skeleton className="h-3 w-8 rounded" />
+          <div className="flex items-center gap-2 border-b border-white/[0.07] bg-white/[0.03] px-4 py-3">
+            <Skeleton className="h-5 w-20 flex-1 rounded" />
+            <Skeleton className="h-8 w-20 rounded-[var(--radius-btn)]" />
+            <Skeleton className="size-7 rounded-[var(--radius-btn)]" />
+            <Skeleton className="size-7 rounded-[var(--radius-btn)]" />
+            <Skeleton className="size-7 rounded-[var(--radius-btn)]" />
           </div>
-          <div className="max-h-[640px] flex-1 space-y-1.5 overflow-hidden p-2.5">
-            {Array.from({ length: 12 }).map((_, i) => (
+          <div className="px-2.5 pt-2.5">
+            <Skeleton className="h-8 w-full rounded-[var(--radius-btn)]" />
+          </div>
+          <div className="max-h-[640px] flex-1 space-y-0.5 overflow-hidden p-2.5">
+            {Array.from({ length: 14 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 rounded-md px-2.5 py-2"
+                className="flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2"
               >
-                <Skeleton className="size-7 shrink-0 rounded-sm" />
+                <Skeleton className="h-3.5 w-7 shrink-0 rounded" />
                 <div
                   className="h-3.5 rounded bg-surface-2 shimmer-loop"
-                  style={{ width: `${65 - (i % 4) * 10}%` }}
+                  style={{ width: `${70 - (i % 4) * 10}%` }}
                 />
               </div>
             ))}
