@@ -7,6 +7,9 @@ import { SectionHeader } from "@/components/common/SectionHeader";
 export const RAIL_FADE =
   "linear-gradient(to right, transparent 0, #000 6px, #000 calc(100% - 2.25rem), transparent 100%)";
 
+export const RAIL_FADE_BOTH =
+  "linear-gradient(to right, transparent 0, #000 2.25rem, #000 calc(100% - 2.25rem), transparent 100%)";
+
 export function RailShell({
   title,
   href,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Tags } from "lucide-react";
 import type { AnimeCardModel, GenreModel } from "@/lib/providers/types";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -37,7 +37,7 @@ export function GenreExplorer({
 
   return (
     <section aria-label="Browse by genre">
-      <SectionHeader title="Browse by genre" href="/category" seeAllLabel="All categories" />
+      <SectionHeader title="Browse by genre" icon={<Tags className="size-5" />} href="/category" seeAllLabel="All categories" />
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {tiles.map((t, i) => {
           const poster = art.length ? art[(i * 3) % art.length].poster : null;

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Play, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AnimeCardModel } from "@/lib/providers/types";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { RankedGrid } from "@/components/anime/RankedGrid";
+import { RAIL_FADE_BOTH } from "@/components/common/RailShell";
 import { SectionTitle } from "@/components/common/SectionHeader";
 import { cn } from "@/lib/utils/cn";
 
@@ -117,9 +118,45 @@ export function Trending({
   const [gridExpanded, setGridExpanded] = useState(false);
   const [gridVisibleCount, setGridVisibleCount] = useState<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const holdUntilRef = useRef(0);
+
+  useEffect(() => {
+    const el = railRef.current;
+    const track = trackRef.current;
+    if (!el || !track || layout !== "marquee") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let pos = el.scrollLeft;
+    let dir = 1;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const dt = Math.min(now - last, 64);
+      last = now;
+      const max = el.scrollWidth - el.clientWidth;
+      if (Math.abs(el.scrollLeft - Math.floor(pos)) > 2) pos = el.scrollLeft;
+      if (!pausedRef.current && now > holdUntilRef.current && max > 0) {
+        pos += dir * dt * 0.03;
+        if (pos >= max) {
+          pos = max;
+          dir = -1;
+        } else if (pos <= 0) {
+          pos = 0;
+          dir = 1;
+        }
+        const whole = Math.floor(pos);
+        el.scrollLeft = whole;
+        track.style.transform = `translate3d(${whole - pos}px,0,0)`;
+      }
+      raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [layout]);
+
   const onArrow = (dir: 1 | -1) => {
     const el = railRef.current;
     if (!el) return;
+    holdUntilRef.current = performance.now() + 2500;
     el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
   };
 
@@ -191,10 +228,20 @@ export function Trending({
           )}
         </>
       ) : (
-        <div ref={railRef} className="no-scrollbar flex gap-3.5 overflow-x-auto px-0.5 pb-1 pt-3">
-          {items.map((s, idx) => (
-            <TrendCard key={`${s.id}-${idx}`} s={s} rank={rankOf(s, idx)} baseline={ariaLabelPrefix} />
-          ))}
+        <div
+          ref={railRef}
+          onPointerEnter={() => (pausedRef.current = true)}
+          onPointerLeave={() => (pausedRef.current = false)}
+          onFocus={() => (pausedRef.current = true)}
+          onBlur={() => (pausedRef.current = false)}
+          className="no-scrollbar flex transform-gpu overflow-x-auto px-0.5 pb-1 pt-3"
+          style={{ maskImage: RAIL_FADE_BOTH, WebkitMaskImage: RAIL_FADE_BOTH }}
+        >
+          <div ref={trackRef} className="flex gap-3.5 will-change-transform">
+            {items.map((s, idx) => (
+              <TrendCard key={`${s.id}-${idx}`} s={s} rank={rankOf(s, idx)} baseline={ariaLabelPrefix} />
+            ))}
+          </div>
         </div>
       )}
     </section>

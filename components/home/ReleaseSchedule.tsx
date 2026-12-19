@@ -1,3 +1,4 @@
+import { CalendarDays } from "lucide-react";
 import type { ScheduleModel, ScheduleWeekday } from "@/lib/providers/types";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { ScheduleCalendar } from "@/components/schedule/ScheduleCalendar";
@@ -17,6 +18,7 @@ export function ReleaseSchedule({ data }: { data: ScheduleModel }) {
     <section>
       <SectionHeader
         title="Release Calendar"
+        icon={<CalendarDays className="size-5" />}
         href="/schedule"
         seeAllLabel="Full schedule"
       />

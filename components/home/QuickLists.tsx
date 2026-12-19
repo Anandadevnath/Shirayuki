@@ -1,3 +1,4 @@
+import { CircleCheckBig } from "lucide-react";
 import Link from "next/link";
 import type { AnimeCardModel } from "@/lib/providers/types";
 import { AnimeCard } from "@/components/anime/AnimeCard";
@@ -8,7 +9,7 @@ export function QuickLists({ completed }: { completed: AnimeCardModel[] }) {
 
   return (
     <section className="laser-frame laser-live glass flex min-w-0 flex-col rounded-lg p-4 sm:p-5">
-      <CinematicHeader title="Latest Completed">
+      <CinematicHeader title="Latest Completed" icon={<CircleCheckBig className="size-5" />}>
         <Link
           href="/category/latest-completed"
           className="tap-24 text-sm text-muted transition-colors hover:text-frost"

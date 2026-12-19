@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Play, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clapperboard, Play, Star } from "lucide-react";
 import type { AnimeCardModel } from "@/lib/providers/types";
 import { CinematicHeader } from "@/components/common/SectionHeader";
 import { EpBadges } from "@/components/anime/Badges";
@@ -264,7 +264,7 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
 
   return (
     <section className="relative">
-      <CinematicHeader title="Latest Episodes" />
+      <CinematicHeader title="Latest Episodes" icon={<Clapperboard className="size-5" />} />
 
       <div
         ref={stageRef}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
+import { ArrowRight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
@@ -54,12 +54,14 @@ export function SectionTitle({
 
 export function SectionHeader({
   title,
+  icon,
   href,
   seeAllLabel = "See all",
   children,
   className,
 }: {
   title: string;
+  icon?: ReactNode;
   href?: string;
   seeAllLabel?: string;
   children?: ReactNode;
@@ -67,15 +69,16 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn("mb-4 flex items-end justify-between gap-4", className)}>
-      <SectionTitle>{title}</SectionTitle>
+      <SectionTitle icon={icon}>{title}</SectionTitle>
       {(href || children) && (
         <div className="flex shrink-0 items-center gap-2">
           {href && (
             <Link
               href={href}
-              className="tap-24 text-sm text-muted transition-colors hover:text-frost"
+              className="tap-24 group inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-frost"
             >
               {seeAllLabel}
+              <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
             </Link>
           )}
           {children}
@@ -87,18 +90,20 @@ export function SectionHeader({
 
 export function CinematicHeader({
   title,
+  icon,
   children,
   titleClassName,
   className,
 }: {
   title: string;
+  icon?: ReactNode;
   children?: ReactNode;
   titleClassName?: string;
   className?: string;
 }) {
   return (
     <div className={cn("mb-4 flex items-end justify-between gap-4", className)}>
-      <SectionTitle className={titleClassName}>{title}</SectionTitle>
+      <SectionTitle icon={icon} className={titleClassName}>{title}</SectionTitle>
       {children && <div className="flex shrink-0 items-center gap-2">{children}</div>}
     </div>
   );

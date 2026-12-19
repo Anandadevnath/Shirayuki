@@ -2,10 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, History, Play, X } from "lucide-react";
 import { listProgress, removeProgress, type WatchEntry } from "@/lib/progress/local";
 import { formatTime } from "@/lib/utils/format";
 import { revealDelay } from "@/lib/utils/reveal";
+import { RAIL_FADE_BOTH } from "@/components/common/RailShell";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { SmartImage } from "@/components/ui/SmartImage";
 
@@ -40,7 +41,7 @@ export function ContinueWatching() {
 
   return (
     <section>
-      <SectionHeader title="Continue Watching">
+      <SectionHeader title="Continue Watching" icon={<History className="size-5" />}>
         <div className="flex shrink-0 gap-2">
           <button
             onClick={() => scrollRail(-1)}
@@ -58,7 +59,11 @@ export function ContinueWatching() {
           </button>
         </div>
       </SectionHeader>
-      <div ref={railRef} className="no-scrollbar flex gap-3 overflow-x-auto px-0.5 py-1">
+      <div
+        ref={railRef}
+        className="no-scrollbar flex gap-3 overflow-x-auto px-0.5 py-1"
+        style={{ maskImage: RAIL_FADE_BOTH, WebkitMaskImage: RAIL_FADE_BOTH }}
+      >
         {visible.map((e, i) => {
           const pct = Math.min(100, Math.round((e.seconds / e.duration) * 100));
           return (

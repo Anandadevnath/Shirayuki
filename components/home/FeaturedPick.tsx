@@ -30,7 +30,7 @@ export function FeaturedPick({ items }: { items: SpotlightModel[] }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative isolate overflow-hidden rounded-xl border border-frost/15"
+      className="relative isolate overflow-hidden rounded-[var(--radius-md)] border border-frost/15"
     >
       <div
         aria-hidden

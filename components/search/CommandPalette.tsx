@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -161,16 +161,18 @@ export function CommandPalette({ open, onOpenChange }: Props) {
     return [...localResults, ...extra].slice(0, 10);
   }, [localResults, netResults]);
 
-  function go(id: string) {
-    onOpenChange(false);
-    router.push(`/anime/${id}`);
-  }
+  const go = useCallback(
+    (id: string) => {
+      onOpenChange(false);
+      router.push(`/anime/${id}`);
+    },
+    [onOpenChange, router],
+  );
 
   function submitSearch() {
     const term = q.trim();
-    if (!term) return;
     onOpenChange(false);
-    router.push(`/search?q=${encodeURIComponent(term)}`);
+    router.push(term ? `/search?q=${encodeURIComponent(term)}` : "/az/all");
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -217,7 +219,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
             animate="show"
             exit="hidden"
             transition={SPRING.panel}
-            className="palette-panel laser-frame glass relative w-full max-w-2xl overflow-hidden rounded-[3px] shadow-[var(--shadow-frost)]"
+            className="palette-panel laser-frame glass relative bg-base/75 [-webkit-backdrop-filter:none] [backdrop-filter:none] w-full max-w-2xl overflow-hidden rounded-[3px] shadow-[var(--shadow-frost)]"
           >
         <div className="relative flex items-center gap-3 px-5">
           <Search
@@ -286,82 +288,17 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           )}
 
           <ul className="flex flex-col">
-            {merged.map((r, i) => {
-              const epText = formatEpisodes(r.episodes);
-              const hasMeta =
-                typeof r.score === "number" || epText || r.type;
-              return (
-                <li
-                  key={r.id}
-                  className="border-b border-line/30 last:border-b-0"
-                >
-                  <button
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => go(r.id)}
-                    className={cn(
-                      "group relative flex w-full items-center gap-4 overflow-hidden px-5 py-2.5 text-left",
-                      i === active
-                        ? "bg-frost-soft/60"
-                        : "hover:bg-frost-soft/30",
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute inset-y-2 left-0 w-[2px] origin-top bg-gradient-to-b from-frost via-frost-deep to-transparent",
-                        i === active
-                          ? "scale-y-100 opacity-100"
-                          : "scale-y-0 opacity-0",
-                      )}
-                    />
-                    <span className="relative h-14 w-10 shrink-0 overflow-hidden bg-surface-2 ring-1 ring-line/60">
-                      {r.poster && (
-                        <Image
-                          src={r.poster}
-                          alt=""
-                          fill
-                          sizes="40px"
-                          className="object-cover"
-                        />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "text-title block truncate",
-                          i === active ? "text-frost" : "text-snow",
-                        )}
-                      >
-                        {highlight(r.title, trimmed)}
-                      </span>
-                      {r.jname && (
-                        <span className="text-caption mt-1 block truncate text-faint">
-                          {highlight(r.jname, trimmed)}
-                        </span>
-                      )}
-                    </span>
-                    {hasMeta && (
-                      <span className="text-caption flex shrink-0 items-center gap-2.5 tabular-nums text-faint">
-                        {typeof r.score === "number" && (
-                          <span className="flex items-center gap-1 font-semibold text-snow/90">
-                            <Star className="size-3.5 fill-warning text-warning" />
-                            {r.score.toFixed(1)}
-                          </span>
-                        )}
-                        {epText && (
-                          <span className="font-accent text-faint">{epText}</span>
-                        )}
-                        {r.type && (
-                          <span className="font-accent text-[11px] text-faint/80">
-                            {r.type}
-                          </span>
-                        )}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
+            {merged.map((r, i) => (
+              <ResultRow
+                key={r.id}
+                r={r}
+                index={i}
+                isActive={i === active}
+                term={trimmed}
+                onHover={setActive}
+                onGo={go}
+              />
+            ))}
           </ul>
         </div>
 
@@ -380,6 +317,79 @@ export function CommandPalette({ open, onOpenChange }: Props) {
     </AnimatePresence>
   );
 }
+
+const ResultRow = memo(function ResultRow({
+  r,
+  index,
+  isActive,
+  term,
+  onHover,
+  onGo,
+}: {
+  r: { id: string; title: string; jname?: string | null; poster?: string | null; score?: number | null; type?: string | null; episodes: { sub: number | null; dub: number | null } };
+  index: number;
+  isActive: boolean;
+  term: string;
+  onHover: (i: number) => void;
+  onGo: (id: string) => void;
+}) {
+  const epText = formatEpisodes(r.episodes);
+  const hasMeta = typeof r.score === "number" || epText || r.type;
+  return (
+    <li className="border-b border-line/30 last:border-b-0">
+      <button
+        onMouseEnter={() => onHover(index)}
+        onClick={() => onGo(r.id)}
+        className={cn(
+          "group relative flex w-full items-center gap-4 overflow-hidden px-5 py-2.5 text-left",
+          isActive ? "bg-frost-soft/60" : "hover:bg-frost-soft/30",
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-y-2 left-0 w-[2px] origin-top bg-gradient-to-b from-frost via-frost-deep to-transparent",
+            isActive ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0",
+          )}
+        />
+        <span className="relative h-14 w-10 shrink-0 overflow-hidden bg-surface-2 ring-1 ring-line/60">
+          {r.poster && (
+            <Image src={r.poster} alt="" fill sizes="40px" className="object-cover" />
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn(
+              "text-title block truncate",
+              isActive ? "text-frost" : "text-snow",
+            )}
+          >
+            {highlight(r.title, term)}
+          </span>
+          {r.jname && (
+            <span className="text-caption mt-1 block truncate text-faint">
+              {highlight(r.jname, term)}
+            </span>
+          )}
+        </span>
+        {hasMeta && (
+          <span className="text-caption flex shrink-0 items-center gap-2.5 tabular-nums text-faint">
+            {typeof r.score === "number" && (
+              <span className="flex items-center gap-1 font-semibold text-snow/90">
+                <Star className="size-3.5 fill-warning text-warning" />
+                {r.score.toFixed(1)}
+              </span>
+            )}
+            {epText && <span className="font-accent text-faint">{epText}</span>}
+            {r.type && (
+              <span className="font-accent text-[11px] text-faint/80">{r.type}</span>
+            )}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+});
 
 function FrostDots() {
   return (
