@@ -614,7 +614,8 @@
       "sourceType": "github"
     },
     "using-superpowers": {
-      "computedHash": "",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "cf497421f1f453fe906ddaf2191ac3bd5c8c9400a8e25c4f82bfabde1127523c",
       "skillPath": "skills/using-superpowers/SKILL.md",
       "source": "obra/superpowers",
       "sourceType": "github"
