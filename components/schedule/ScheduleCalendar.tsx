@@ -10,6 +10,19 @@ import { RAIL_FADE } from "@/components/common/RailShell";
 import { cn } from "@/lib/utils/cn";
 import { useReducedMotionSSR } from "@/lib/utils/useReducedMotion";
 
+const TODAY = () =>
+  new Date().toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function dayDate(name: string): string {
+  const now = new Date();
+  const ahead = (WEEKDAYS.indexOf(name) - now.getUTCDay() + 7) % 7;
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + ahead),
+  ).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+}
+
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;
@@ -53,9 +66,9 @@ export function ScheduleItemRow({
     <li>
       <Link
         href={`/anime/${it.id}`}
-        className="group flex items-center gap-3 rounded-md p-2 transition-colors hover:bg-surface-2"
+        className="group flex items-center gap-3 rounded-[var(--radius-sm)] p-2 transition-colors hover:bg-surface-2"
       >
-        <span className="relative block h-16 w-12 shrink-0 overflow-hidden rounded-md bg-surface-2">
+        <span className="relative block h-16 w-12 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-2">
           {it.poster && <SmartImage src={it.poster} alt="" fill sizes="48px" className="object-cover" />}
         </span>
         <span className="min-w-0 flex-1">
@@ -83,7 +96,7 @@ function ScheduleItemCard({ it }: { it: ScheduleItem }) {
       className="group block w-[44vw] shrink-0 snap-start sm:w-[24vw] md:w-[200px]"
     >
       <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-[0.875rem] bg-surface-2 ring-1 ring-line/80">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-sm)] bg-surface-2 ring-1 ring-line/80">
           <div className="absolute inset-0 transform-gpu transition-transform duration-300 ease-out group-hover:scale-[1.05] group-focus-visible:scale-[1.05]">
             {it.poster ? (
               <SmartImage
@@ -99,7 +112,7 @@ function ScheduleItemCard({ it }: { it: ScheduleItem }) {
           </div>
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[0.875rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
           />
           <div
             aria-hidden
@@ -113,11 +126,6 @@ function ScheduleItemCard({ it }: { it: ScheduleItem }) {
         </h3>
         <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <ScheduleMeta it={it} />
-          {it.isUpcoming && (
-            <span className="rounded-[var(--radius-btn)] bg-frost-soft px-2 py-0.5 text-[11px] font-bold text-frost">
-              Coming
-            </span>
-          )}
         </span>
       </div>
     </Link>
@@ -135,6 +143,8 @@ export function ScheduleCalendar({
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(() => {
+    const today = days.findIndex((d) => d.day === TODAY() && d.items.length > 0);
+    if (today !== -1) return today;
     const first = days.findIndex((d) => d.items.length > 0);
     return first === -1 ? 0 : first;
   });
@@ -179,7 +189,10 @@ export function ScheduleCalendar({
     return () => window.clearTimeout(timer);
   }, [autoRotate, reduce, days.length]);
 
-  const day = days[active];
+  const day = {
+    ...days[active],
+    items: [...days[active].items].sort((a, b) => (a.airTime ?? "99:99").localeCompare(b.airTime ?? "99:99")),
+  };
   const isEmpty = day.items.length === 0;
 
   return (
@@ -192,45 +205,49 @@ export function ScheduleCalendar({
       onTouchStart={() => { pausedRef.current = true; }}
       onTouchEnd={() => { pausedRef.current = false; }}
     >
-      <div className="mb-3 flex items-center gap-2">
-        <nav
-          role="tablist"
-          aria-label="Select weekday"
-          className="no-scrollbar -mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-1"
-        >
-          {days.map((d, i) => {
-            const isActive = i === active;
-            return (
-              <button
-                key={d.day}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls="schedule-panel"
-                onClick={() => select(i)}
-                className={cn(
-                  "flex shrink-0 flex-col items-start rounded-[var(--radius-btn)] border px-3 py-1.5 text-left transition-colors",
-                  isActive
-                    ? "border-frost/50 bg-frost-soft text-frost"
-                    : "border-line/60 bg-surface/40 text-muted hover:border-frost/30 hover:text-snow",
-                )}
-              >
-                <span className={cn("text-[13px] font-bold leading-none", isActive ? "text-frost" : "text-snow")}>
-                  {d.day}
-                </span>
-                <span className="mt-1 font-accent text-[11px] leading-none opacity-75">
-                  {d.items.length} release{d.items.length === 1 ? "" : "s"}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+      <nav
+        role="tablist"
+        aria-label="Select weekday"
+        className="no-scrollbar mb-5 flex gap-1 overflow-x-auto"
+      >
+        {days.map((d, i) => {
+          const isActive = i === active;
+          return (
+            <button
+              key={d.day}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls="schedule-panel"
+              onClick={() => select(i)}
+              className={cn(
+                "relative flex min-w-[4.5rem] flex-1 flex-col items-center gap-0.5 whitespace-nowrap rounded-[var(--radius-sm)] px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-frost/60",
+                isActive ? "bg-frost-soft text-frost" : "text-muted hover:bg-surface-2 hover:text-snow",
+              )}
+            >
+              <span className="text-[13px] font-semibold leading-tight">{d.day.slice(0, 3)}</span>
+              <span className="font-accent text-[11px] leading-tight opacity-70">{dayDate(d.day)}</span>
+              {d.day === TODAY() && (
+                <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-frost" aria-label="Today" />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="text-base font-semibold text-snow">
+          {day.day}
+          <span className="ml-2 font-accent text-xs font-normal text-faint">
+            {day.items.length} {day.items.length === 1 ? "release" : "releases"}
+          </span>
+        </h3>
         <div className="hidden shrink-0 gap-1 sm:flex">
           <button
             type="button"
             onClick={() => nudge(-1)}
             aria-label="Scroll left"
-            className="grid size-8 place-items-center rounded-full glass text-muted transition-colors hover:border-frost/40 hover:text-snow"
+            className="grid size-8 place-items-center rounded-[var(--radius-sm)] border border-line/70 text-muted transition-colors hover:border-frost/40 hover:text-snow"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -238,7 +255,7 @@ export function ScheduleCalendar({
             type="button"
             onClick={() => nudge(1)}
             aria-label="Scroll right"
-            className="grid size-8 place-items-center rounded-full glass text-muted transition-colors hover:border-frost/40 hover:text-snow"
+            className="grid size-8 place-items-center rounded-[var(--radius-sm)] border border-line/70 text-muted transition-colors hover:border-frost/40 hover:text-snow"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -255,7 +272,7 @@ export function ScheduleCalendar({
         className="no-scrollbar snap-x-rail -mx-1 flex gap-4 overflow-x-auto scroll-pl-1 px-1 pb-4 pt-1 outline-none"
       >
         {isEmpty ? (
-          <p className="flex w-full items-center justify-center rounded-xl border border-line/70 bg-surface/40 px-4 py-10 text-center font-accent text-[11px] text-faint">
+          <p className="flex w-full items-center justify-center rounded-[var(--radius-sm)] border border-line/70 bg-surface/40 px-4 py-10 text-center font-accent text-[11px] text-faint">
             No premieres scheduled for {day.day}
           </p>
         ) : (

@@ -15,33 +15,40 @@ export function ScheduleBoard({
   orderedWeek: ScheduleWeekday[];
 }) {
   const week = orderedWeek.map((b) => ({ day: b.day, items: b.items }));
-  const upcoming = schedule.upcoming;
+  const minYear = new Date().getUTCFullYear() - 1;
+  const upcoming = useMemo(
+    () =>
+      schedule.upcoming
+        .filter((it) => !it.premiereDate || Number(it.premiereDate.slice(0, 4)) >= minYear)
+        .sort((a, b) => (a.premiereDate ?? "9999").localeCompare(b.premiereDate ?? "9999")),
+    [schedule.upcoming, minYear],
+  );
   const airing = schedule.airing;
 
   const airingCards = useMemo(() => airing.map(scheduleItemToCard), [airing]);
 
   const hasWeek = schedule.week.some((b) => b.items.length > 0);
-  const hasUpcoming = schedule.upcoming.length > 0;
+  const hasUpcoming = upcoming.length > 0;
   const hasAiring = schedule.airing.length > 0;
 
   return (
     <div className="flex flex-col gap-[var(--space-section)]">
       {hasWeek && (
         <section>
-          <SectionHeader title="Premieres by weekday" />
+          <SectionHeader title="This week" />
           <ScheduleCalendar days={week} />
         </section>
       )}
 
       {hasUpcoming && (
         <section>
-          <SectionHeader title="Upcoming premieres" />
-          <div className="rounded-xl border border-line/70 bg-surface/40 p-4">
-            <ul className="-mx-2 flex flex-col gap-0.5">
-              {upcoming.map((it) => (
-                <ScheduleItemRow key={it.id} it={it} showComing />
-              ))}
-            </ul>
+          <SectionHeader title="Coming soon" />
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {upcoming.map((it) => (
+              <ul key={it.id} className="rounded-[var(--radius-sm)] border border-line/70 bg-surface/40">
+                <ScheduleItemRow it={it} />
+              </ul>
+            ))}
           </div>
         </section>
       )}

@@ -54,9 +54,7 @@ export default async function SchedulePage() {
         title="Anime Release Schedule"
         lede={
           <>
-            Keep track of upcoming episodes and discover what&apos;s airing throughout
-            the week. Shown as premiere days only, since no broadcast times are
-            published upstream.
+            Premiere days for the week, what&apos;s coming next and what&apos;s airing now.
             {s.updatedAt && (
               <span className="mt-1 block font-accent text-xs text-faint">
                 Updated {new Date(s.updatedAt).toLocaleString()}
