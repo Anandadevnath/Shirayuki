@@ -1,25 +1,14 @@
 "use client";
 
-import { Search, Funnel, SlidersHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import { CANONICAL_TYPES, resultCaption, SORT_MENU } from "@/lib/discovery/toolbar-utils";
+import { CANONICAL_TYPES, resultCaption } from "@/lib/discovery/toolbar-utils";
 import { FilterPopover, type FilterOption } from "./FilterPopover";
 import { FilterLink } from "./FilterLink";
 import { ViewToggle } from "./ViewToggle";
 
 export type SortOption = { value: string; label: string };
-
-function buildSortOptions(supported: SortOption[]): FilterOption[] {
-  const supportedValues = new Set(supported.map((o) => o.value));
-  return SORT_MENU.map((o) => ({
-    value: o.value,
-    label: o.label,
-    disabled: !supportedValues.has(o.value),
-    hint: supportedValues.has(o.value)
-      ? undefined
-      : "This sort needs catalogue-wide data that isn't available on this page.",
-  }));
-}
 
 interface DiscoveryToolbarProps {
   query: string;
@@ -83,13 +72,17 @@ export function DiscoveryToolbar({
   onClear,
   className,
 }: DiscoveryToolbarProps) {
+  const router = useRouter();
   const showView = view != null && onViewChange != null;
   const showType = true;
   const typeOptions: FilterOption[] = CANONICAL_TYPES.map((t) => ({
     value: t,
     label: t,
   }));
-  const count = totalCount ?? totalOnPage;
+  const caption =
+    totalCount != null && resultCount === totalOnPage
+      ? `Showing ${totalOnPage.toLocaleString()} of ${totalCount.toLocaleString()} anime`
+      : resultCaption(resultCount, totalOnPage);
 
   const pending = genresPending || collectionPending;
   const busy = genreLoading || collectionLoading;
@@ -100,15 +93,15 @@ export function DiscoveryToolbar({
 
   return (
     <section aria-label="Filter and sort results" className={cn(className)}>
-      <div className="mb-3 flex items-center justify-end gap-3">
-        <p className="font-accent text-[11px] text-faint" aria-live="polite">
-          {count.toLocaleString()} anime
-        </p>
-        {showView && <ViewToggle view={view} onChange={onViewChange} />}
-      </div>
-
       <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 lg:flex-nowrap">
-        <div className="relative min-w-0 flex-1 basis-40">
+        <form
+          role="search"
+          className="relative min-w-0 flex-[2] basis-48"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (query.trim()) router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+          }}
+        >
           <label htmlFor="discovery-search" className="sr-only">
             Filter by title
           </label>
@@ -121,11 +114,11 @@ export function DiscoveryToolbar({
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search…"
+            placeholder="Filter this page · Enter to search all"
             autoComplete="off"
-            className="h-11 w-full rounded-[var(--radius-btn)] border border-field bg-base/40 pl-9 pr-3 text-sm text-snow outline-none transition-colors duration-200 placeholder:text-faint hover:border-frost/40 focus-visible:border-frost/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
+            className="h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface pl-9 pr-3 text-sm text-snow outline-none transition-colors duration-200 placeholder:text-faint hover:border-frost/40 focus-visible:border-frost/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
           />
-        </div>
+        </form>
 
         {showType && (
           <FilterPopover
@@ -163,42 +156,41 @@ export function DiscoveryToolbar({
 
         <FilterPopover
           label="Default"
-          options={buildSortOptions(sortOptions)}
+          options={sortOptions}
           value={[sort]}
           restingValue={["default"]}
           onChange={(v) => onSortChange(v[0] ?? sort)}
           className="min-w-0 flex-1 basis-36"
         />
 
-        <span
-          aria-hidden
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-btn)] border border-line bg-base/40 text-muted"
-        >
-          <SlidersHorizontal className="size-4" />
-        </span>
-
-        <button
-          type="button"
-          onClick={pending ? onApply : onClear}
-          disabled={!pending && !active}
-          aria-busy={busy || undefined}
-          className={cn(
-            "flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-btn)] border px-4 text-sm font-semibold transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
-            pending
-              ? "border-frost bg-frost on-frost press"
-              : active
-                ? "border-field text-snow hover:border-frost/60 hover:text-frost press"
-                : "cursor-not-allowed border-line text-faint",
-          )}
-        >
-          <Funnel className={cn("size-4", busy && "animate-pulse")} />
-          {pending ? "Filter" : active ? "Clear" : "Filter"}
-        </button>
+        {(pending || active) && (
+          <button
+            type="button"
+            onClick={pending ? onApply : onClear}
+            aria-busy={busy || undefined}
+            className={cn(
+              "flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border px-4 text-sm font-semibold transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+              pending
+                ? "border-frost bg-frost on-frost press"
+                : "border-line bg-surface text-muted hover:border-frost/50 hover:text-snow press",
+            )}
+          >
+            {pending ? (
+              <Check className={cn("size-4", busy && "animate-pulse")} />
+            ) : (
+              <X className="size-4" />
+            )}
+            {pending ? "Apply" : "Clear"}
+          </button>
+        )}
       </div>
 
-      <p className="mt-2.5 font-accent text-[11px] text-faint" aria-live="polite">
-        {resultCaption(resultCount, totalOnPage)}
-      </p>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="font-accent text-xs text-faint" aria-live="polite">
+          {caption}
+        </p>
+        {showView && <ViewToggle view={view} onChange={onViewChange} />}
+      </div>
     </section>
   );
 }

@@ -66,7 +66,7 @@ export function ScheduleItemRow({
     <li>
       <Link
         href={`/anime/${it.id}`}
-        className="group flex items-center gap-3 rounded-[var(--radius-sm)] p-2 transition-colors hover:bg-surface-2"
+        className="group flex items-center gap-3 rounded-[var(--radius-sm)] p-2 hover:bg-surface-2"
       >
         <span className="relative block h-16 w-12 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-surface-2">
           {it.poster && <SmartImage src={it.poster} alt="" fill sizes="48px" className="object-cover" />}
@@ -95,9 +95,9 @@ function ScheduleItemCard({ it }: { it: ScheduleItem }) {
       href={`/anime/${it.id}`}
       className="group block w-[44vw] shrink-0 snap-start sm:w-[24vw] md:w-[200px]"
     >
-      <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
+      <div className="relative transform-gpu group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
         <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-sm)] bg-surface-2 ring-1 ring-line/80">
-          <div className="absolute inset-0 transform-gpu transition-transform duration-300 ease-out group-hover:scale-[1.05] group-focus-visible:scale-[1.05]">
+          <div className="absolute inset-0 transform-gpu group-hover:scale-[1.05] group-focus-visible:scale-[1.05]">
             {it.poster ? (
               <SmartImage
                 src={it.poster}
@@ -112,16 +112,16 @@ function ScheduleItemCard({ it }: { it: ScheduleItem }) {
           </div>
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-0 rounded-[var(--radius-sm)] ring-1 ring-frost/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base/80 to-transparent opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base/80 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
           />
         </div>
       </div>
       <div className="w-full pt-2.5">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-snow transition-colors group-hover:text-frost">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-snow group-hover:text-frost">
           {it.title}
         </h3>
         <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -221,7 +221,7 @@ export function ScheduleCalendar({
               aria-controls="schedule-panel"
               onClick={() => select(i)}
               className={cn(
-                "relative flex min-w-[4.5rem] flex-1 flex-col items-center gap-0.5 whitespace-nowrap rounded-[var(--radius-sm)] px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-frost/60",
+                "relative flex min-w-[4.5rem] flex-1 flex-col items-center gap-0.5 whitespace-nowrap rounded-[var(--radius-sm)] px-3 py-2.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-frost/60",
                 isActive ? "bg-frost-soft text-frost" : "text-muted hover:bg-surface-2 hover:text-snow",
               )}
             >
@@ -247,7 +247,7 @@ export function ScheduleCalendar({
             type="button"
             onClick={() => nudge(-1)}
             aria-label="Scroll left"
-            className="grid size-8 place-items-center rounded-[var(--radius-sm)] border border-line/70 text-muted transition-colors hover:border-frost/40 hover:text-snow"
+            className="grid size-8 place-items-center rounded-[var(--radius-sm)] border border-line/70 text-muted hover:border-frost/40 hover:text-snow"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -255,7 +255,7 @@ export function ScheduleCalendar({
             type="button"
             onClick={() => nudge(1)}
             aria-label="Scroll right"
-            className="grid size-8 place-items-center rounded-[var(--radius-sm)] border border-line/70 text-muted transition-colors hover:border-frost/40 hover:text-snow"
+            className="grid size-8 place-items-center rounded-[var(--radius-sm)] border border-line/70 text-muted hover:border-frost/40 hover:text-snow"
           >
             <ChevronRight className="size-4" />
           </button>

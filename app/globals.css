@@ -654,7 +654,6 @@ header[data-scrolled="1"] {
 }
 .tilt-glow {
   opacity: 0;
-  transition: opacity 150ms ease-out;
 }
 .tilt-card:hover > .tilt-glow,
 .tilt-card:focus-within > .tilt-glow {

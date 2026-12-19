@@ -11,7 +11,7 @@ export function ViewToggle({
   onChange: (v: "grid" | "list") => void;
 }) {
   const base =
-    "grid h-11 w-11 place-items-center rounded-[var(--radius-btn)] border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost";
+    "grid h-9 w-9 place-items-center rounded-[var(--radius-sm)] border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost";
 
   return (
     <div
@@ -28,7 +28,7 @@ export function ViewToggle({
           base,
           view === "grid"
             ? "border-frost/50 bg-frost-soft text-frost"
-            : "border-line bg-base/40 text-muted hover:border-frost/40 hover:text-frost",
+            : "border-line bg-surface text-muted hover:border-frost/40 hover:text-frost",
         )}
       >
         <LayoutGrid className="size-4" />
@@ -42,7 +42,7 @@ export function ViewToggle({
           base,
           view === "list"
             ? "border-frost/50 bg-frost-soft text-frost"
-            : "border-line bg-base/40 text-muted hover:border-frost/40 hover:text-frost",
+            : "border-line bg-surface text-muted hover:border-frost/40 hover:text-frost",
         )}
       >
         <List className="size-4" />

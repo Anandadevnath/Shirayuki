@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { SCALE, SPRING } from "@/lib/motion/tokens";
+import { useCallback, useRef, type CSSProperties, type ReactNode } from "react";
+import { motion, useMotionValue, useTransform } from "motion/react";
+import { SCALE } from "@/lib/motion/tokens";
 import { useFinePointer } from "@/lib/utils/useMediaQuery";
 import { useReducedMotionSSR } from "@/lib/utils/useReducedMotion";
 import { cn } from "@/lib/utils/cn";
@@ -31,19 +31,16 @@ export function TiltCard({
   const fine = useFinePointer();
   const reduce = useReducedMotionSSR();
   const enabled = fine && !reduce && !disabled;
-  const [engaged, setEngaged] = useState(false);
-  const live = enabled && engaged;
+  const live = enabled;
 
   const ref = useRef<HTMLDivElement>(null);
   const tx = useMotionValue(0);
   const ty = useMotionValue(0);
-  const stx = useSpring(tx, SPRING.tilt);
-  const sty = useSpring(ty, SPRING.tilt);
 
-  const rotateY = useTransform(stx, [-0.5, 0.5], [-maxTilt, maxTilt]);
-  const rotateX = useTransform(sty, [-0.5, 0.5], [maxTilt, -maxTilt]);
-  const glowX = useTransform(stx, [-0.5, 0.5], ["-16%", "16%"]);
-  const glowY = useTransform(sty, [-0.5, 0.5], ["-16%", "16%"]);
+  const rotateY = useTransform(tx, [-0.5, 0.5], [-maxTilt, maxTilt]);
+  const rotateX = useTransform(ty, [-0.5, 0.5], [maxTilt, -maxTilt]);
+  const glowX = useTransform(tx, [-0.5, 0.5], ["-16%", "16%"]);
+  const glowY = useTransform(ty, [-0.5, 0.5], ["-16%", "16%"]);
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -71,11 +68,10 @@ export function TiltCard({
           ? { ...style, rotateX, rotateY, transformPerspective: perspective }
           : style
       }
-      onPointerEnter={enabled && !engaged ? () => setEngaged(true) : undefined}
       onPointerMove={enabled ? onPointerMove : undefined}
       onPointerLeave={enabled ? reset : undefined}
       onPointerCancel={enabled ? reset : undefined}
-      whileHover={enabled ? { scale: hoverScale, y: liftY, transition: SPRING.lift } : undefined}
+      whileHover={enabled ? { scale: hoverScale, y: liftY, transition: { duration: 0.08, ease: "easeOut" } } : undefined}
     >
       {children}
       {live && glow && (

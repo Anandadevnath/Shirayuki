@@ -27,11 +27,11 @@ function TrendCard({
       aria-label={`${baseline} #${rank}: ${s.title}`}
       aria-hidden={ariaHidden}
       tabIndex={ariaHidden ? -1 : undefined}
-      className="group relative aspect-[3/2] w-44 shrink-0 transform-gpu transition-transform duration-300 hover:-translate-y-1 sm:w-52 md:w-56"
+      className="group relative aspect-[3/2] w-44 shrink-0 transform-gpu hover:-translate-y-1 sm:w-52 md:w-56"
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 shadow-[var(--shadow-frost)] transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 shadow-[var(--shadow-frost)] group-hover:opacity-100"
       />
 
       <div
@@ -43,7 +43,7 @@ function TrendCard({
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-0 z-10 rounded-2xl ring-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100",
+            "pointer-events-none absolute inset-0 z-10 rounded-2xl ring-1 opacity-0 group-hover:opacity-100",
             top3 ? "ring-frost/60" : "ring-frost/50",
           )}
         />
@@ -60,10 +60,10 @@ function TrendCard({
 
         <div className="absolute inset-0 bg-gradient-to-t from-base/90 via-base/20 to-transparent" />
 
-        <div className="absolute inset-0 bg-frost-soft opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <div className="absolute inset-0 bg-frost-soft opacity-0 group-hover:opacity-100" />
 
-        <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="grid size-11 scale-75 place-items-center rounded-full bg-base/70 text-frost ring-1 ring-frost/50 backdrop-blur-sm transition-transform duration-300 group-hover:scale-100">
+        <span className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100">
+          <span className="grid size-11 scale-75 place-items-center rounded-full bg-base/70 text-frost ring-1 ring-frost/50 backdrop-blur-sm group-hover:scale-100">
             <Play className="size-5 fill-current" />
           </span>
         </span>
@@ -82,7 +82,7 @@ function TrendCard({
           >
             {rank}
           </span>
-          <span className="text-caption line-clamp-2 pb-0.5 text-left font-semibold leading-tight text-snow [text-shadow:0_1px_6px_rgba(0,0,0,0.9)] transition-colors group-hover:text-frost">
+          <span className="text-caption line-clamp-2 pb-0.5 text-left font-semibold leading-tight text-snow [text-shadow:0_1px_6px_rgba(0,0,0,0.9)] group-hover:text-frost">
             {s.title}
           </span>
         </div>
@@ -140,7 +140,7 @@ export function Trending({
             <button
               onClick={() => onArrow(-1)}
               aria-label={`Scroll ${title} left`}
-              className="grid size-9 place-items-center rounded-full glass text-muted transition-[color,border-color,transform] duration-200 hover:border-frost/40 hover:text-snow active:scale-90"
+              className="grid size-9 place-items-center rounded-full glass text-muted hover:border-frost/40 hover:text-snow active:scale-90"
             >
               <ChevronLeft className="size-4" />
             </button>

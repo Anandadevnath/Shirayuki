@@ -45,7 +45,7 @@ export function ContinueWatching() {
           <button
             onClick={() => scrollRail(-1)}
             aria-label="Scroll Continue Watching left"
-            className="grid size-9 place-items-center rounded-full glass text-muted transition-[color,border-color,transform] duration-200 hover:border-frost/40 hover:text-snow active:scale-90"
+            className="grid size-9 place-items-center rounded-full glass text-muted hover:border-frost/40 hover:text-snow active:scale-90"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -73,7 +73,7 @@ export function ContinueWatching() {
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-frost/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-frost/40 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                 />
                 <div className="relative aspect-video bg-surface-2">
                   {e.poster && (
@@ -86,7 +86,7 @@ export function ContinueWatching() {
                     />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-base/95 to-transparent" />
-                  <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
                     <span className="grid size-11 place-items-center rounded-full glass text-frost">
                       <Play className="size-5 translate-x-0.5 fill-current" />
                     </span>
@@ -105,7 +105,7 @@ export function ContinueWatching() {
               <button
                 onClick={() => drop(e.animeId)}
                 aria-label={`Remove ${e.title} from continue watching`}
-                className="absolute right-2 top-2 grid size-7 place-items-center rounded-full glass text-snow opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                className="absolute right-2 top-2 grid size-7 place-items-center rounded-full glass text-snow opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               >
                 <X className="size-4" />
               </button>

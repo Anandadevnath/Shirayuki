@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   ChevronLeft,
@@ -271,6 +272,7 @@ export function DiscoveryBoard({
   const clear = () => {
     setQuery("");
     setTypeFilter([]);
+    setAppliedGenres([]);
     setDraftGenres([]);
     setDraftCollection(DEFAULT_COLLECTION_ID);
     if (hasGenreFilter) {
@@ -323,7 +325,7 @@ export function DiscoveryBoard({
             onViewChange={setView}
             resultCount={sorted.length}
             totalOnPage={source.length}
-            totalCount={totalCount}
+            totalCount={hasGenreFilter || hasCollectionFilter ? undefined : totalCount}
             active={active}
             onClear={clear}
           />
@@ -363,11 +365,19 @@ export function DiscoveryBoard({
       </div>
 
       {active && sorted.length === 0 && (
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex justify-center gap-2">
+          {query.trim() && (
+            <Link
+              href={`/search?q=${encodeURIComponent(query.trim())}`}
+              className="press text-btn flex h-10 items-center gap-2 rounded-[var(--radius-sm)] border border-frost/50 bg-frost-soft px-4 text-frost"
+            >
+              Search all anime for “{query.trim()}”
+            </Link>
+          )}
           <button
             type="button"
             onClick={clear}
-            className="press text-btn flex h-10 items-center gap-2 rounded-[var(--radius-btn)] border border-line px-4 text-muted hover:border-frost/40 hover:text-frost"
+            className="press text-btn flex h-10 items-center gap-2 rounded-[var(--radius-sm)] border border-line px-4 text-muted hover:border-frost/40 hover:text-frost"
           >
             Clear filters
           </button>

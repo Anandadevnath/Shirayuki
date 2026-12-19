@@ -49,12 +49,12 @@ export function FilterLink({
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-btn)] border px-3.5 text-sm transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+          "flex h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border px-3.5 text-sm transition-colors duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
           open
-            ? "border-frost/50 bg-base/40 text-snow"
+            ? "border-frost/50 bg-surface text-snow"
             : active
               ? "border-frost/50 bg-frost-soft text-frost"
-              : "border-line bg-base/40 text-snow hover:border-frost/40",
+              : "border-line bg-surface text-snow hover:border-frost/40",
         )}
       >
         <span className="truncate">{currentLabel}</span>
@@ -74,16 +74,16 @@ export function FilterLink({
           role="listbox"
           aria-multiselectable
           aria-label={label}
-          className="glass absolute left-0 top-[calc(100%+0.5rem)] z-50 max-h-[22rem] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-[var(--radius-md)] border border-line p-2 shadow-[var(--shadow-frost)] scroll-frost"
+          className="absolute left-0 top-[calc(100%+0.5rem)] z-50 max-h-[22rem] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-[var(--radius-sm)] border border-line bg-surface-2/90 p-1.5 backdrop-blur-[6px] shadow-[var(--shadow-soft)] scroll-frost"
         >
           <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 md:grid-cols-4">
             {allLabel && (
               <label
                 className={cn(
-                  "col-span-full flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-btn)] px-2.5 py-2 text-sm transition-colors",
+                  "col-span-full flex cursor-pointer items-center gap-2.5 rounded-[0.375rem] px-2.5 py-2 text-sm",
                   value.length === 0
-                    ? "bg-coral/15 text-snow"
-                    : "text-muted hover:bg-surface-2 hover:text-snow",
+                    ? "bg-frost-soft text-snow"
+                    : "text-muted hover:bg-frost/10 hover:text-snow",
                 )}
               >
                 <input
@@ -102,10 +102,10 @@ export function FilterLink({
                 <label
                   key={o.slug}
                   className={cn(
-                    "flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-btn)] px-2.5 py-2 text-sm transition-colors",
+                    "flex cursor-pointer items-center gap-2.5 rounded-[0.375rem] px-2.5 py-2 text-sm",
                     isOn
-                      ? "bg-coral/15 text-snow"
-                      : "text-muted hover:bg-surface-2 hover:text-snow",
+                      ? "bg-frost-soft text-snow"
+                      : "text-muted hover:bg-frost/10 hover:text-snow",
                   )}
                 >
                   <input
@@ -131,10 +131,10 @@ function Box({ checked }: { checked: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "grid size-[1.05rem] shrink-0 place-items-center rounded-[0.3rem] border transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-frost",
+        "grid size-[1.05rem] shrink-0 place-items-center rounded-[0.3rem] border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-frost",
         checked
-          ? "border-coral bg-coral text-base"
-          : "border-line bg-base/60 text-transparent",
+          ? "border-frost bg-frost text-base"
+          : "border-line bg-surface text-transparent",
       )}
     >
       {checked && <Check className="size-3" strokeWidth={3} />}
