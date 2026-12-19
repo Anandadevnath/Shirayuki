@@ -308,6 +308,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
         }
         sidebar={
         <EpisodeSidebar
+          key="sidebar"
           animeId={id}
           episodes={episodes}
           currentEpisodeId={episodeId}
