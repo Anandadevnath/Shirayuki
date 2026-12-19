@@ -6,6 +6,7 @@ import { Play, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AnimeCardModel } from "@/lib/providers/types";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { RankedGrid } from "@/components/anime/RankedGrid";
+import { SectionTitle } from "@/components/common/SectionHeader";
 import { cn } from "@/lib/utils/cn";
 
 function TrendCard({
@@ -130,16 +131,9 @@ export function Trending({
   return (
     <section className={cn("relative", offsetClassName)}>
       <div className="mb-5 flex items-end gap-4">
-        <div className="relative flex items-center gap-3">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -left-4 top-1/2 h-10 w-1 -translate-y-1/2 rounded-full bg-gradient-to-b from-frost to-frost-deep"
-          />
-          <h2 id={id} className="text-section flex min-w-0 items-center gap-2">
-            {icon && <span aria-hidden className="inline-flex text-frost">{icon}</span>}
-            {title}
-          </h2>
-        </div>
+        <SectionTitle id={id} icon={icon}>
+          {title}
+        </SectionTitle>
 
         {showArrows && layout === "marquee" && (
           <div className="ml-auto flex shrink-0 gap-2">

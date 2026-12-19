@@ -78,26 +78,23 @@ export function DiscoverColumns({
   mostPopular,
   mostFavorite,
   newReleases,
-  completed,
 }: {
   topAiring: AnimeCardModel[];
   mostPopular: AnimeCardModel[];
   mostFavorite: AnimeCardModel[];
   newReleases: AnimeCardModel[];
-  completed: AnimeCardModel[];
 }) {
   const columns = [
     { title: "Top Airing", items: topAiring, href: "/category/top-airing" },
     { title: "Most Popular", items: mostPopular, href: "/category/most-popular" },
     { title: "Most Favorite", items: mostFavorite, href: "/category/most-favorite" },
     { title: "Recently Added", items: newReleases, href: "/category/new-anime" },
-    { title: "Completed", items: completed, href: "/category/latest-completed" },
   ].filter((c) => c.items.length > 0);
 
   if (!columns.length) return null;
 
   return (
-    <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {columns.map((c) => (
         <DiscoverColumn key={c.title} title={c.title} items={c.items} href={c.href} />
       ))}
