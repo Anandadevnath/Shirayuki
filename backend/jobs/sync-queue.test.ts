@@ -10,9 +10,6 @@ import {
   type JobProcessor,
 } from "./sync-queue.ts";
 
-/* ── Fake store: an in-memory JobStore whose mutations are synchronous, so we
- *    can prove the atomic-claim arbiter behaves when two drainers race. ─────── */
-
 class FakeStore implements JobStore {
   jobs = new Map<string, ClaimableJob>();
   completeCalls: string[] = [];
@@ -37,7 +34,6 @@ class FakeStore implements JobStore {
       .slice(0, limit);
   }
 
-  /** The arbiter: the check-and-set is one synchronous step, so exactly one wins. */
   async claimOne(job: ClaimableJob, owner: string, now: number, leaseMs: number): Promise<boolean> {
     const current = this.jobs.get(job.id);
     if (!current || !isClaimable(current, now)) return false;
@@ -162,7 +158,6 @@ test("failure schedules a retry, then a later drain retries it", async () => {
   const after = store.jobs.get("j1")!;
   assert.equal(after.status, "retry_scheduled");
   assert.equal(after.attempts, 1);
-  // rand()=0 → zero backoff, so it's immediately due again.
   const second = await drainJobs(store, ok, { owner: "w1", now: fixedNow(1000) });
   assert.equal(second.completed, 1);
 });
@@ -197,8 +192,8 @@ test("a worker that lost the race does not double-process", async () => {
 });
 
 test("backoff is exponential and jitter-bounded", () => {
-  assert.equal(backoffMs(1, 1000, 100000, () => 0.5), 500); // base
-  assert.equal(backoffMs(2, 1000, 100000, () => 0.5), 1000); // 2x
-  assert.equal(backoffMs(3, 1000, 100000, () => 0.5), 2000); // 4x
+  assert.equal(backoffMs(1, 1000, 100000, () => 0.5), 500);
+  assert.equal(backoffMs(2, 1000, 100000, () => 0.5), 1000);
+  assert.equal(backoffMs(3, 1000, 100000, () => 0.5), 2000);
   assert.ok(backoffMs(50, 1000, 100000, () => 1) <= 100000, "capped at max");
 });

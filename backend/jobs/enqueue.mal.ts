@@ -1,23 +1,13 @@
-/**
- * MyAnimeList sync-job enqueue helpers. Parallel to jobs/enqueue.ts but stamped
- * with `provider: "MYANIMELIST"` and keyed on the MAL mapping, so the two
- * providers queue and drain independently.
- */
-
 import type { PrismaClient } from "@/lib/db";
 import { findVerifiedMapping } from "../repositories/mal.mapping.repo";
 
-export interface CompletionSyncInput {
+interface CompletionSyncInput {
   userId: string;
   animeId: string;
   episodeNumber: number;
   completionEventId: string | null;
 }
 
-/**
- * Enqueue an UPDATE_PROGRESS job for a newly-completed episode. Returns the job
- * id (existing or new) or null when the title has no verified MAL mapping.
- */
 export async function enqueueMalCompletionSync(db: PrismaClient, input: CompletionSyncInput): Promise<string | null> {
   const mapping = await findVerifiedMapping(db, input.animeId);
   if (!mapping || mapping.malId === null) return null;
@@ -44,9 +34,6 @@ export async function enqueueMalCompletionSync(db: PrismaClient, input: Completi
   return job.id;
 }
 
-/**
- * Enqueue a full sync (manual "Sync now") for MAL. One pending FULL_SYNC per user.
- */
 export async function enqueueMalFullSync(db: PrismaClient, userId: string): Promise<string> {
   const key = `${userId}:MYANIMELIST:FULL_SYNC`;
   const existing = await db.syncJob.findUnique({ where: { idempotencyKey: key }, select: { id: true, status: true } });

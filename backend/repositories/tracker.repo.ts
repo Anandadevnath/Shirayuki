@@ -1,13 +1,6 @@
-/**
- * TrackerConnection data access. Stores ENCRYPTED tokens; never returns
- * plaintext tokens to callers other than the sync/OAuth services that need them.
- *
- * Providers: AniList and MyAnimeList.
- */
-
 import type { PrismaClient } from "@/lib/db";
 
-export type TrackerProvider = "ANILIST" | "MYANIMELIST";
+type TrackerProvider = "ANILIST" | "MYANIMELIST";
 
 export interface TrackerConnectionRecord {
   id: string;

@@ -26,10 +26,8 @@ interface Props {
 
 interface IndexedHit {
   entry: SearchIndexEntry;
-  /** Higher = better. Used to sort local results. */
   score: number;
 }
-
 
 function searchLocal(entries: SearchIndexEntry[], raw: string, limit = 8): IndexedHit[] {
   const q = raw.trim().toLowerCase();
@@ -44,7 +42,6 @@ function searchLocal(entries: SearchIndexEntry[], raw: string, limit = 8): Index
     let allMatched = true;
 
     for (const t of terms) {
-      // Prefer title matches; jname matches count half.
       let bestTerm = 0;
       if (title === t) bestTerm = 1000;
       else if (title.startsWith(t)) bestTerm = 500;
@@ -59,7 +56,6 @@ function searchLocal(entries: SearchIndexEntry[], raw: string, limit = 8): Index
     }
 
     if (allMatched && score > 0) {
-      // Mild score boost for higher-scored anime — popular first when tied.
       if (typeof e.score === "number") score += Math.min(e.score, 20);
       hits.push({ entry: e, score });
     }
@@ -73,8 +69,6 @@ function escapeRegex(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Flatten {sub, dub} into a single muted "sub · dub" string for the right
- *  meta column — strips the per-badge pills (Linear doesn't render them). */
 function formatEpisodes(ep: { sub: number | null; dub: number | null }): string | null {
   const parts: string[] = [];
   if (typeof ep.sub === "number") parts.push(String(ep.sub));
@@ -94,7 +88,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   const netCache = useRef(new Map<string, AnimeCardModel[]>());
   const networkSeq = useRef(0);
 
-  // Reset state on open, focus the input, ensure local index is loaded.
   useEffect(() => {
     if (open) {
       setQ("");
@@ -102,7 +95,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
       setNetResults([]);
       setActive(0);
       requestAnimationFrame(() => inputRef.current?.focus());
-      // If the prefetch hasn't finished yet, wait for it. Otherwise no-op.
       loadSearchIndex().then((entries) => {
         setIndexReady(true);
         setLocalResults(entries.slice(0, 6));
@@ -110,7 +102,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
     }
   }, [open]);
 
-  // Instant local search on every keystroke (synchronous, sub-ms over ~80).
   useEffect(() => {
     if (!open) return;
     const term = q.trim();
@@ -125,7 +116,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
     });
   }, [q, open]);
 
-  // Debounced network suggest — broader catalogue, cached per-query.
   useEffect(() => {
     if (!open) return;
     const term = q.trim();
@@ -134,7 +124,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
       setLoading(false);
       return;
     }
-    // Cache hit → instant.
     const cached = netCache.current.get(term);
     if (cached) {
       setNetResults(cached);
@@ -150,13 +139,12 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           signal: ctrl.signal,
         });
         const json = (await res.json()) as { results: AnimeCardModel[] };
-        if (seq !== networkSeq.current) return; // stale
+        if (seq !== networkSeq.current) return;
         const results = json.results ?? [];
         netCache.current.set(term, results);
         setNetResults(results);
         setActive(0);
       } catch {
-        /* aborted or offline — silently ignore */
       } finally {
         if (seq === networkSeq.current) setLoading(false);
       }
@@ -167,7 +155,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
     };
   }, [q, open]);
 
-  // Merge: local first, then any network-only results not already in local.
   const merged = useMemo(() => {
     const seen = new Set(localResults.map((r) => r.id));
     const extra = netResults.filter((r) => !seen.has(r.id));
@@ -205,13 +192,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   const trimmed = q.trim();
 
   return (
-    /* The overlay is now Motion-owned. AnimatePresence keeps the whole block
-       mounted for the length of the exit, so the backdrop can fade while the
-       panel settles out — an exit CSS could never provide, because CSS has no
-       unmount hook. It also makes the animation interruptible: re-opening
-       mid-exit springs from wherever the panel currently is instead of
-       restarting, which the old fixed-duration `[data-closing]` timer could
-       not do. */
     <AnimatePresence>
       {open && (
         <div
@@ -220,9 +200,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           aria-modal="true"
           aria-label="Search"
         >
-          {/* Backdrop — translucent scrim, deep blur so the panel feels like
-              it's floating above the page. Lower opacity lets the page bleed
-              through, reinforcing the glassy/transparent feel. */}
           <motion.button
             variants={overlayBackdrop}
             initial="hidden"
@@ -234,16 +211,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
             onClick={() => onOpenChange(false)}
           />
 
-          {/* Panel — laser-frame gives the static frost aura edge (the
-              `.laser-frame::before` rule paints a stationary diagonal gradient
-              even when no `.laser-live` modifier is present). The comet itself
-              is intentionally omitted: this overlay sits on top of a fullscreen
-              `backdrop-blur-2xl` already, and stacking a rotating conic+drop-
-              shadow filter would dominate the open-frame cost on every ⌘K. The
-              static aura is enough to keep the panel's identity consistent with
-              the rest of the glass surfaces. max-w-2xl gives the panel real
-              presence; vertically centred on screen. The custom `rounded-[3px]`
-              is deliberately sharp — a tech/HUD vibe, not a friendly bubble. */}
           <motion.div
             variants={overlayPanel}
             initial="hidden"
@@ -252,8 +219,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
             transition={SPRING.panel}
             className="palette-panel laser-frame glass relative w-full max-w-2xl overflow-hidden rounded-[3px] shadow-[var(--shadow-frost)]"
           >
-        {/* Input row — taller (h-14) and roomier (px-5) so the search
-            field reads as the primary control, not a thin strip. */}
         <div className="relative flex items-center gap-3 px-5">
           <Search
             className={cn(
@@ -285,8 +250,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           )}
         </div>
 
-        {/* Animated focus underline — a frost bar that slides in under the
-            input when the user types. Pure transform/opacity, GPU-only. */}
         <div className="relative h-px overflow-hidden">
           <div className="h-px bg-line/40" />
           <div
@@ -298,9 +261,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           />
         </div>
 
-        {/* Section label — micro header. "Suggestions" while typing, "Featured
-            this season" on empty state. Whisper-thin accent caps with wide
-            tracking, the Linear-style eyebrow. */}
         {(merged.length > 0 || empty) && (
           <div className="flex items-center justify-between px-5 pt-3 pb-2">
             <span className="text-label text-faint">
@@ -312,11 +272,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           </div>
         )}
 
-        {/* Results — pb-12 reserves space for the floating footer so the
-            last row is never clipped by it. Rows are 60–68px tall — poster
-            + title + jname all read clearly, no longer cramped. */}
         <div className="no-scrollbar max-h-[64vh] overflow-y-auto pb-12">
-          {/* No-results state — only when there's a query but nothing matched. */}
           {!empty && merged.length === 0 && !loading && indexReady && (
             <p className="px-5 py-8 text-center text-sm text-faint">
               No matches.{" "}
@@ -329,8 +285,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
             </p>
           )}
 
-          {/* Rows — whisper-thin dividers, no card padding. Each row is a
-              roomy strip: poster · title+jname · score+eps·type. */}
           <ul className="flex flex-col">
             {merged.map((r, i) => {
               const epText = formatEpisodes(r.episodes);
@@ -351,7 +305,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
                         : "hover:bg-frost-soft/30",
                     )}
                   >
-                    {/* Active left-edge frost beam — snaps in via transform-only. */}
                     <span
                       aria-hidden
                       className={cn(
@@ -412,10 +365,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           </ul>
         </div>
 
-        {/* Footer — absolute, floats over the bottom of the results. The
-            gradient + backdrop-blur keep rows legible as they scroll
-            underneath. No layout reservation, so the last row is never
-            clipped by it. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-gradient-to-t from-base/95 via-base/70 to-transparent px-5 py-2.5 text-[11px] text-faint">
           <button
             onClick={submitSearch}
@@ -432,7 +381,6 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   );
 }
 
-/** Three frost dots that pulse in sequence — a quiet "thinking" indicator. */
 function FrostDots() {
   return (
     <span aria-hidden className="flex shrink-0 items-center gap-1">
@@ -450,7 +398,6 @@ function FrostDots() {
   );
 }
 
-/** Wrap matched characters in <mark> for a subtle highlight inside result titles. */
 function highlight(text: string, query: string) {
   const q = query.trim();
   if (!q) return text;

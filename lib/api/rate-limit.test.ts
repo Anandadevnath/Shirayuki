@@ -50,9 +50,6 @@ test("manifest and subtitle scopes do not share a bucket", () => {
 });
 
 test("a segment-like burst (many requests) is allowed under the generous manifest limit", () => {
-  // Playback realism: 200 sequential manifest-ish calls within one window must
-  // NOT trip the default 120 limit only if under it; assert the limit is high
-  // enough that a normal-looking burst below the cap passes.
   __resetRateWindows();
   const below = DEFAULT_MANIFEST_LIMIT.limit - 1;
   for (let i = 0; i < below; i++) {

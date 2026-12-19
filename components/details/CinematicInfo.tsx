@@ -13,12 +13,8 @@ import { revealDelay } from "@/lib/utils/reveal";
 import { isInList as isInListLocal, toggleList, WATCHLIST_EVENT } from "@/lib/watchlist/local";
 import { COMPLETED_EVENT, isCompleted, setCompleted } from "@/lib/completed/local";
 import { ReadMore } from "./ReadMore";
+import { shareAnime } from "@/lib/utils/share";
 
-/**
- * The slice of the normalized detail model this panel renders. Derived from the
- * canonical provider type (a `Pick`) rather than re-declared field by field, so
- * the two can never drift apart.
- */
 type CinematicAnime = Pick<
   AnimeDetail,
   | "id"
@@ -47,8 +43,6 @@ interface CinematicInfoProps {
   category: "sub" | "dub";
   epNum: number;
 }
-
-/* ── helpers ────────────────────────────────────────────────────── */
 
 function formatDuration(d: number | null | undefined): string {
   if (d == null) return "—";
@@ -145,8 +139,6 @@ function StatCard({
   );
 }
 
-/* ── main component ─────────────────────────────────────────────── */
-
 export default function CinematicInfo({ anime, category, epNum }: CinematicInfoProps) {
   const synonyms = useMemo(
     () => [anime.jname, anime.ename].filter(Boolean) as string[],
@@ -167,13 +159,11 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
 
   return (
     <section className="laser-frame glass relative mt-6 overflow-hidden rounded-md bg-transparent">
-      {/* ── Subtle top hairline accent (no backdrop) ─────────────── */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-frost/30 to-transparent"
       />
 
-      {/* ── Header strip: what is playing + status ─────────────── */}
       <div className="reveal flex items-center justify-between border-b border-line/40 px-5 py-3 sm:px-6">
         <span className="text-sm font-semibold text-frost">
           Episode {epNum}, {category === "dub" ? "dubbed" : "subtitled"}
@@ -181,19 +171,10 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
         {status && <StatusBadge status={status} />}
       </div>
 
-      {/* ── Main grid: poster / content / stat rail ────────────── */}
       <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:grid-cols-[180px_1fr] md:gap-7 lg:grid-cols-[180px_1fr_220px]">
-        {/* ── LEFT: Premium poster ───────────────────────────── */}
         <div className="reveal flex justify-center md:justify-start" style={revealDelay(60)}>
           <div className="group/poster relative w-[180px]">
-            {/* Glass frame with poster inside */}
             <div className="poster-float relative">
-              {/* The poster is a tilt surface: it leans toward the cursor with a
-                  spring and settles home on leave, and the hover lift is part
-                  of the same Motion transform (the frame used to carry a CSS
-                  `-translate-y-1`, which would have re-interpolated every frame
-                  Motion wrote). Touch and reduced-motion get the previous
-                  static poster. */}
               <TiltCard
                 maxTilt={5}
                 hoverScale={1.01}
@@ -217,18 +198,14 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
                     No poster
                   </div>
                 )}
-                {/* Top sheen */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/8 to-transparent" />
-                {/* Bottom edge glow */}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-frost/10 to-transparent" />
               </TiltCard>
             </div>
           </div>
         </div>
 
-        {/* ── CENTER: Title + content ───────────────────────── */}
         <div className="flex min-w-0 flex-col gap-3.5">
-          {/* Eyebrow + title + alt + rating badge */}
           <div className="space-y-1.5">
             <div className="title-rise" style={revealDelay(120)}>
               <h3 className="text-display text-balance text-snow">
@@ -253,7 +230,6 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
             )}
           </div>
 
-          {/* Genres — premium glass pills */}
           {genres.length > 0 && (
             <div
               className="title-rise flex flex-wrap gap-1.5"
@@ -271,7 +247,6 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
             </div>
           )}
 
-          {/* Description with Read More */}
           {anime.description && (
             <div
               className="title-rise"
@@ -281,14 +256,9 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
             </div>
           )}
 
-          {/* Action buttons — H6 fix: now actually wired. Watchlist calls
-           toggleList(), Share copies the URL (with a toast), Completed
-           marks the title done in localStorage. State syncs via the
-           same `WATCHLIST_EVENT` the Spotlight MyListButton listens to. */}
           <ActionButtons anime={anime} />
         </div>
 
-        {/* ── RIGHT: Floating stat rail ────────────────────── */}
         <div
           className="title-rise flex flex-col gap-2 md:col-span-2 md:grid md:grid-cols-2 lg:col-span-1 lg:flex lg:flex-col"
           style={revealDelay(180)}
@@ -340,12 +310,10 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
             icon={Building2}
             label="Studio"
             value={studio === "—" ? "—" : studio}
-            // Compact for long studio names
           />
         </div>
       </div>
 
-      {/* Bottom edge frost line */}
       <div
         aria-hidden
         className="pointer-events-none h-px bg-gradient-to-r from-transparent via-frost/30 to-transparent"
@@ -354,16 +322,11 @@ export default function CinematicInfo({ anime, category, epNum }: CinematicInfoP
   );
 }
 
-/* ── Action buttons (H6 fix) ─────────────────────────────────────────────── */
-
 function ActionButtons({
   anime,
 }: {
   anime: Pick<CinematicAnime, "id" | "title" | "poster" | "type">;
 }) {
-  // H6 fix: wire up the Watchlist / Share / Completed buttons. The same
-  // toggleList utility the Spotlight MyListButton uses; sync via the
-  // existing WATCHLIST_EVENT so the two stay consistent.
   const [inList, setInList] = useState(false);
   const [done, setDone] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -417,26 +380,7 @@ function ActionButtons({
         </button>
         <button
           type="button"
-          onClick={async () => {
-            const url =
-              typeof window !== "undefined"
-                ? `${window.location.origin}/anime/${anime.id}`
-                : `/anime/${anime.id}`;
-            try {
-              if (typeof navigator !== "undefined" && navigator.share) {
-                await navigator.share({ title: anime.title, url });
-                return;
-              }
-            } catch {
-              /* user cancelled */
-            }
-            try {
-              await navigator.clipboard.writeText(url);
-              flashToast("Link copied");
-            } catch {
-              flashToast("Couldn't copy link");
-            }
-          }}
+          onClick={() => void shareAnime(anime, flashToast)}
           className="press text-btn group inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] border border-line/60 bg-surface/60 px-3.5 text-muted transition-colors duration-300 hover:border-frost/30 hover:bg-surface-2/60 hover:text-snow"
         >
           <Share2 className="size-3.5" />
@@ -462,9 +406,6 @@ function ActionButtons({
           {done ? "Completed" : "Mark complete"}
         </button>
       </div>
-      {/* Tiny toast — sits below the buttons, fades out. Pure UI, no API
-       call. Reuses the existing frost palette so the design stays
-       consistent. */}
       {toast && (
         <div
           role="status"

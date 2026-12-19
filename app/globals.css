@@ -1,160 +1,61 @@
-/* Hallmark · checked: 2026-12-19 · genre: atmospheric (inferred: dark anime streaming app)
- * floor: see sweep · fixed: 19, 26a, 34, 40, 48, 54, 63, 67, 72, 73 (franchise overlap), 78 · structural: printed (44c, 58, 77, 79)
- * built: the project · redesign: polish · v2.0.0 */
-/* Hallmark · waive 25 · the synopsis paragraph is line-clamped and capped at 65ch · clamped lines inflate the per-line count, the rendered synopsis measure is 65ch */
-/* Hallmark · waive 26b · loading skeleton files hold no form control · the search loading skeleton renders placeholders only, the toolbar controls carry disabled styling */
-/* Hallmark · waive 39b · app screen controls at 32 to 40px · the player, toolbar and episode controls follow app sizing, not marketing buttons */
-/* Hallmark · reworded "Browse, discover and watch anime — Sode no Shirayuki" to "Watch anime on Sode no Shirayuki" · 19 names the dash, 58 the length */
-/* Hallmark · reworded "Explore the Anime Universe" to "The anime library" · 54 folds the eyebrow into its heading */
 @import "tailwindcss";
 
-/* Explicit source roots. Tailwind v4's automatic content detection treats
-   `.gitignore` patterns as exclusions — which silently dropped utility classes
-   from files that are gitignored but still app code (e.g. the backend-wired
-   Nav/layout files), producing missing `z-40`/`gap-*` utilities and a navbar
-   that rendered under the hero. Declaring the roots here makes the scan
-   authoritative and independent of `.gitignore`. */
 @source "../app";
 @source "../components";
 @source "../lib";
 
-/* ─────────────────────────────────────────────────────────────
-   Sode no Shirayuki — design tokens (see docs/04-design-system.md)
-   Dark-first. Glacial slate surfaces. One frost accent. Snow text.
-   ───────────────────────────────────────────────────────────── */
 @theme {
-  /* Surfaces — premium near-black glass (#050505-ish base) */
   --color-base: oklch(0.07 0.012 250);
   --color-surface: oklch(0.12 0.013 250);
   --color-surface-2: oklch(0.16 0.014 250);
   --color-overlay: oklch(0.11 0.012 250 / 0.55);
   --color-line: oklch(0.26 0.015 250);
-  /* Raw light and dark for overlays mixed by alpha (glass edges, scrims,
-     text lift over artwork). Theme-independent: they sit over key art. */
   --color-ink: oklch(0.05 0.008 250);
   --color-sheen: oklch(0.99 0.006 250);
-  /* Text-field edge: >=3:1 against base (WCAG 1.4.11). `line` is ~1.3:1,
-     fine for dividers, too faint to show where a field is. */
   --color-field: oklch(0.5 0.015 250);
 
-  /* Foreground — snow.
-     WCAG note: `muted` and `faint` were previously BELOW AA (3.7:1 and
-     2.9:1) on every surface — the secondary text across the whole app was
-     illegible. Both are now solved against `--color-surface-2` (the lightest
-     dark step, the worst case), so every dark surface clears AA (4.5:1).
-     Hierarchy is carried by the type scale + weight, NOT by dimming text
-     below the AA floor. `lib/utils/contrast.test.ts` locks these floors in. */
-  --color-snow: oklch(0.97 0.004 240);   /* ~17:1 on base — AAA */
-  --color-muted: oklch(0.82 0.014 245);  /* ~6.3:1 on surface-2 — AA */
-  --color-faint: oklch(0.78 0.014 248);  /* ~4.8:1 on surface-2 — AA */
-
-  /* Brand — frost */
+  --color-snow: oklch(0.97 0.004 240);
+  --color-muted: oklch(0.82 0.014 245);
+  --color-faint: oklch(0.78 0.014 248);
   --color-frost: oklch(0.82 0.12 215);
-  /* Raised from 0.64 (was 2.6:1 — illegible even as large text) to clear AA. */
   --color-frost-deep: oklch(0.74 0.13 245);
   --color-frost-soft: oklch(0.82 0.12 215 / 0.14);
 
-  /* Whisper accent */
   --color-sakura: oklch(0.83 0.07 350);
 
-  /* Warm CTA accent — used by the discovery toolbar's primary action pill.
-     Warm orange with enough chroma to read as an action against the cool
-     frost palette. Dark ink sits on it via `.on-coral`. */
   --color-coral: oklch(0.68 0.19 40);
 
-  /* Semantic */
   --color-success: oklch(0.8 0.13 165);
   --color-warning: oklch(0.84 0.12 85);
   --color-danger: oklch(0.68 0.18 25);
 
-  /* Radii */
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
-  /* Action buttons + capsule chips: moderately rounded rectangles, not
-     pills. One token so every button shares the same corner across the
-     site (was previously a mix of full pills and rounded-sm). Circular
-     icon controls and progress bars stay `rounded-full`. */
   --radius-btn: 0.625rem;
 
-  /* Spacing — the global vertical rhythm. Page shells, section stacks and
-     page headers all reference these so every route shares one scale
-     instead of ad-hoc pt-4 / pt-10 / mt-10 / mb-6 / gap-12 values.
-
-       1  --space-page-y    page top/bottom inset (below the fixed nav)
-       2  --space-section   gap between stacked page sections (home rails,
-                            schedule blocks, detail panels)
-       3  --space-header    gap below a page/section header block
-       4  --space-gutter    horizontal page gutter (matches the shared
-                            container's px-4 / sm:px-6 / lg:px-8 steps)
-
-     Tailwind v4 derives the numeric scale (gap-4, p-6, …) from these
-     custom properties, so `gap-section` / `p-page-y` utilities are also
-     available. Reference the tokens directly for one-off rhythm. */
-  --space-page-y: 2.5rem;   /* 40px */
-  --space-section: 3rem;    /* 48px */
-  --space-header: 1.5rem;   /* 24px */
-  --space-gutter: 1rem;     /* 16px */
-
-  /* Shadows — cool, low-opacity, elevation via surface step + hairline.
-     `--shadow-frost` is a restrained cool drop shadow used for card lift /
-     hover; it hints at the accent without a coloured halo. `--shadow-neon`
-     used to paint a bright cyan bloom around every primary CTA and play
-     pill — it is now a deep, colourless contact shadow (name kept so call
-     sites don't churn). Glow is reserved for genuinely featured moments. */
+  --space-page-y: 2.5rem;
+  --space-section: 3rem;
+  --space-header: 1.5rem;
   --shadow-frost: 0 10px 32px -14px oklch(0.3 0.05 250 / 0.55);
   --shadow-soft: 0 4px 24px -10px oklch(0 0 0 / 0.5);
-  --shadow-neon: 0 6px 18px -8px oklch(0 0 0 / 0.6);
 
-  /* Fonts (wired via next/font CSS vars in layout.tsx)
-     sans    = Plus Jakarta Sans — UI + body
-     display = Manrope          — headings + titles (Zen Kaku = CJK fallback)
-     accent  = Space Grotesk    — spare technical accent (labels, kbd, counters)
-     The three roles are mutually exclusive: a component picks the role that
-     matches the *job* of the text, never a family name. */
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-manrope), var(--font-zen), ui-sans-serif, system-ui, sans-serif;
   --font-accent: var(--font-grotesk), var(--font-sans);
-  /* No genuine monospace anywhere in the UI (kbd keys, counters and clock
-     digits are all rendered by the accent face with `tabular-nums`), so
-     Tailwind's default `font-mono` is deliberately left un-overridden. Use
-     `font-accent` — not `font-mono` — for technical text. */
-
-  /* Type scale — one role per line of text so components stop hand-rolling
-     sizes. Each token is a full declaration (size / line-height /
-     letter-spacing / optional weight); apply via the `.text-<role>`
-     utilities below. Sizes step on a ~1.2 scale (12 → 14 → 16 → 19 → 24 →
-     30 → 38 → 48) and use `clamp()` where the role must scale down on
-     phones without a breakpoint. */
-  --type-hero: clamp(1.875rem, 1.2rem + 2.6vw, 3rem);      /* 30 → 48 */
-  --type-display: 2rem;                                    /* 32 */
-  --type-display-sm: 2.4rem;                               /* 38.4 (≥640px) */
-  --type-page: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);      /* 24 → 30 */
-  --type-section: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);  /* 20 → 24 */
-  --type-title: 1.0625rem;                                 /* 17 */
-  --type-body: 0.9375rem;                                  /* 15 */
-  --type-sm: 0.875rem;                                     /* 14 */
-  --type-meta: 0.8125rem;                                  /* 13 */
-  --type-caption: 0.75rem;                                 /* 12 */
-  --type-label: 0.6875rem;                                 /* 11 */
+  --type-hero: clamp(1.875rem, 1.2rem + 2.6vw, 3rem);
+  --type-display: 2rem;
+  --type-display-sm: 2.4rem;
+  --type-page: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  --type-section: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --type-title: 1.0625rem;
+  --type-body: 0.9375rem;
+  --type-sm: 0.875rem;
+  --type-meta: 0.8125rem;
+  --type-caption: 0.75rem;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Theme surface map — theme-independence for text colour.
-
-   Shirayuki ships dark-only today (`html { color-scheme: dark }`), but the
-   auto-contrast roles (`.on-frost`, `.text-auto`, …) resolve their ink from
-   the CURRENT token values at compute time. That means a second theme only
-   has to swap the colour tokens below — every role re-resolves on its own,
-   with zero component changes.
-
-   The light palette is defined here, ready to be activated by setting
-   `data-theme="light"` on <html> (or wiring next-themes). It is intentionally
-   not applied by default; `prefers-color-scheme` is left dark-first because
-   the product is designed dark. The values are chosen so the SAME contrast
-   floors hold (dark ink on light surfaces, light ink where needed).
-   ───────────────────────────────────────────────────────────── */
 [data-theme="light"] {
   --color-base: oklch(0.98 0.004 250);
   --color-surface: oklch(0.95 0.006 250);
@@ -163,9 +64,6 @@
   --color-line: oklch(0.85 0.01 250);
   --color-field: oklch(0.58 0.015 250);
 
-  /* Ink darkens; muted/faint keep the same ≥4.5:1 floors on the light steps
-     while stepping DOWN from snow so the hierarchy still reads (0.22 → 0.45 →
-     0.55 gives ~18 / ~10 / ~7:1 against the lightest surface). */
   --color-snow: oklch(0.22 0.02 250);
   --color-muted: oklch(0.45 0.02 250);
   --color-faint: oklch(0.55 0.02 250);
@@ -188,18 +86,10 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
-    /* Stable gutter reserves the scrollbar slot up-front so transient
-       overflow state changes (e.g. an image still decoding) don't cause an
-       8–16px horizontal jump. Visual chrome of the scrollbar itself is
-       hidden below; the gutter just keeps the layout footprint constant. */
     scrollbar-gutter: stable;
-    /* Firefox: hide the scrollbar, keep scrolling. */
     scrollbar-width: none;
-    /* Clip (not hide) so no stray wide child can scroll the page sideways;
-       `clip` keeps sticky positioning working, `hidden` would not. */
     overflow-x: clip;
   }
-  /* WebKit/Blink: hide the root scrollbar entirely. */
   html::-webkit-scrollbar { width: 0; height: 0; display: none; }
   body {
     overflow-x: clip;
@@ -211,10 +101,6 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  /* Headings ride the display face by default with balanced wrapping. The
-     weight is intentionally NOT set here — each `.text-*` role below owns
-     its own weight so a section title and a hero title can differ without
-     a cascade fight. */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
@@ -227,16 +113,12 @@
     color: var(--color-snow);
   }
 
-  /* Frost focus ring */
   :focus-visible {
     outline: 2px solid var(--color-frost);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
 
-  /* Cool scrollbar — applied to inner scroll regions only. The root page keeps
-     the platform overlay scrollbar so it never reserves a gutter that breaks
-     full-bleed 100vw heroes. */
   :where(.scroll-frost)::-webkit-scrollbar { width: 10px; height: 10px; }
   :where(.scroll-frost)::-webkit-scrollbar-track { background: transparent; }
   :where(.scroll-frost)::-webkit-scrollbar-thumb {
@@ -248,92 +130,18 @@
 }
 
 @layer utilities {
-  /* ── Type roles ──────────────────────────────────────────────────────
-     The single source of truth for text styles. Each class bundles the
-     family + size + line-height + tracking (+ weight where the role owns
-     one) so components never hand-pick a size and weight again. Colour is
-     left to the caller (text-snow / text-muted / text-faint). */
-
-  /* ── text-base collision fix (CRITICAL) ────────────────────────────────
-     `@theme` defines `--color-base`, so Tailwind generates a `.text-base
-     { color: var(--color-base) }` colour utility — which SHADOWS Tailwind's
-     built-in `text-base` font-size utility (the generated colour rule wins,
-     and no font-size `.text-base` is emitted at all).
-
-     The fallout was silent and opposite:
-       • `bg-frost … text-base` buttons got dark ink by luck (fine);
-       • `text-base font-bold` headings (RankList, GenreCloud) rendered
-         near-black on the dark canvas — INVISIBLE;
-       • `text-base` search inputs rendered dark text in a dark field —
-         invisible typing (1:1 contrast, verified).
-
-     Restore the font-size meaning. Declared after the framework import, so
-     it wins source order; `@utility` guarantees it outranks generated
-     utilities regardless of order. Only the FONT SIZE is restored — any
-     element that needs dark ink on a bright surface must say so explicitly
-     via `.on-frost` (below), never by leaning on this name. */
   .text-base {
-    font-size: var(--type-body); /* 0.9375rem / 15px */
+    font-size: var(--type-body);
     line-height: 1.6;
   }
 
-  /* ── Auto-contrast text roles ────────────────────────────────────────
-     Dynamic foregrounds that stay legible on ANY background by resolving
-     the ink at compute time instead of hard-coding it.
-
-     Structure: the base rule ships a STATIC fallback ink (dark on the bright
-     frost family), then `@supports (color: color-contrast(...))` upgrades it
-     to the compute-time version. Splitting them into a `@supports` block is
-     required — stacking two `color:` declarations in one rule lets the
-     minifier drop the fallback (verified: Lightning CSS kept only the
-     `color-contrast()` line, leaving older Safari with NO colour).
-
-     Why this exists: hand-paired `bg-frost text-snow` produced 2.1:1
-     (white on bright frost — illegible). These roles make the correct ink
-     automatic, so a call site can't pick the wrong one. A future light theme
-     only redefines the colour tokens; every role re-resolves unchanged. */
   .on-frost {
     --_bg: var(--color-frost);
-    color: var(--color-base); /* static fallback: dark ink on bright frost */
-  }
-  .on-frost-soft {
-    --_bg: var(--color-frost);
-    color: var(--color-frost); /* static fallback: frost on its own 14% tint */
-  }
-  .on-coral {
-    --_bg: var(--color-coral);
-    color: var(--color-base); /* static fallback: dark ink on warm coral */
-  }
-  .on-warning {
-    --_bg: var(--color-warning);
-    color: var(--color-base); /* static fallback: dark ink on warning */
-  }
-  /* Generic: opt any element into auto ink against its own resolved
-     background. Defaults to the canvas surface, hence light ink. */
-  .text-auto {
-    --_bg: var(--color-base);
-    color: var(--color-snow);
+    color: var(--color-base);
   }
 
   @supports (color: color-contrast(#000 vs #fff, #eee)) {
     .on-frost {
-      color: color-contrast(var(--_bg) vs var(--color-base), var(--color-snow));
-    }
-    .on-frost-soft {
-      /* Resolve the tinted surface inline here (not via a color-mix inside
-         color-contrast(), which the minifier cannot parse). */
-      color: color-contrast(
-        color-mix(in oklch, var(--color-frost) 14%, var(--color-base))
-          vs var(--color-frost), var(--color-base)
-      );
-    }
-    .on-warning {
-      color: color-contrast(var(--_bg) vs var(--color-base), var(--color-snow));
-    }
-    .on-coral {
-      color: color-contrast(var(--_bg) vs var(--color-base), var(--color-snow));
-    }
-    .text-auto {
       color: color-contrast(var(--_bg) vs var(--color-base), var(--color-snow));
     }
   }
@@ -345,12 +153,6 @@
     line-height: 1.06;
     letter-spacing: -0.03em;
   }
-  /* Second display tier — the watch page's cinematic title block. Same
-     family, weight, leading and tracking as the hero so the two most
-     prominent titles on the site read as one tier; only the size step
-     differs (and keeps the deliberate 32 → 38.4px step at 640px rather
-     than going fluid, which would re-wrap the dense title block on
-     phones). */
   .text-display {
     font-family: var(--font-display);
     font-size: var(--type-display);
@@ -413,10 +215,6 @@
     line-height: 1;
     letter-spacing: 0;
   }
-  /* Small technical label — the Space Grotesk accent, for kbd and counters,
-     never body copy. Sentence case and untracked: tracked capitals were the
-     loudest "generated" tell on the site. `tabular-nums` keeps the
-     clock/counter digits from shifting as they tick. */
   .text-label {
     font-family: var(--font-accent);
     font-size: 0.75rem;
@@ -424,9 +222,6 @@
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
   }
-  /* Small UI label in the sans face — for structural labels that are not
-     technical (panel labels like "Anime info", tab groups). A step under
-     body, sentence case, untracked. */
   .text-eyebrow {
     font-family: var(--font-sans);
     font-size: 0.75rem;
@@ -434,11 +229,6 @@
     line-height: 1.2;
   }
 
-  /* The accent face is reserved for technical text, so its figures are
-     always tabular: counters, clocks, episode numbers and schedule dates
-     then hold a stable width without every call site repeating
-     `tabular-nums`. Chains with Tailwind's generated `.font-accent`
-     family utility (this rule sets the numeric variant, not the family). */
   .font-accent {
     font-variant-numeric: tabular-nums;
   }
@@ -449,30 +239,12 @@
     -webkit-backdrop-filter: blur(20px) saturate(1.15);
     border: 1px solid color-mix(in oklch, var(--color-frost) 14%, transparent);
   }
-  /* PERF-03: backdrop-filter is the priciest paint here and the home board
-     stacks ~10 blur(20px) panels. At <=767px halve the radius (visually
-     near-identical for a frost tint, materially cheaper to composite);
-     desktop is unchanged. */
   @media (max-width: 767px) {
     .glass {
       backdrop-filter: blur(10px) saturate(1.12);
       -webkit-backdrop-filter: blur(10px) saturate(1.12);
     }
   }
-  /* ── Watch-page hero glass ─────────────────────────────────────────────
-     Scoped refinement for the two primary panels on /watch/[id]/[ep] (the
-     player frame and the episode sidebar). Applied ON TOP of `.glass`, it
-     leans the panel denser and adds a brighter lit rim + a deeper contact
-     shadow so the player and sidebar seat distinctly against the full-bleed
-     blurred artwork — without going opaque or flat.
-
-     All watch-page readability work lives HERE, not in `.glass`, so every
-     other route's glass panels are untouched (the base `.glass` values are
-     unchanged). This also owns its own `backdrop-filter` so the panel gets a
-     stronger blur than the shared default; `box-shadow` is set here (never on
-     `.glass`) so it cannot override the `shadow-[var(--shadow-frost)]`
-     utility on existing `.glass` elements. Denser fill only; the art still
-     reads through, and text contrast only improves. */
   .watch-glass {
     background: color-mix(in oklch, var(--color-base) 66%, transparent);
     backdrop-filter: blur(22px) saturate(1.2);
@@ -488,26 +260,14 @@
       -webkit-backdrop-filter: blur(14px) saturate(1.15);
     }
   }
-  /* Snappy hover for items inside .glass panels — keeps transition cheap
-     enough that backdrop-filter doesn't have to repaint on every frame. */
   .hover-snap {
     transition: background-color 80ms linear, color 80ms linear;
   }
   .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
-  /* Global page rhythm — every route's content root uses `.page-shell` so
-     the top inset below the fixed nav and the bottom run-out are identical
-     site-wide. Section stacks use `.section-stack` for the vertical gap
-     between sibling sections (home rails, schedule blocks, …). */
   .page-shell {
     padding-top: var(--space-page-y);
   }
-  /* Size container for the page column. `<main>` spans the full layout width
-     and is the query container, so `cqw` units inside it resolve to the
-     scrollbar-excluded viewport width — the value `100vw` should have been but
-     isn't (100vw includes the classic vertical scrollbar). Full-bleed children
-     use `w-[100cqw]` + `left-[calc(50%-50cqw)]` to reach the true viewport
-     edges without ever overshooting the right edge. */
   .page-container {
     container-type: inline-size;
   }
@@ -522,29 +282,7 @@
   .snap-start { scroll-snap-align: start; }
 }
 
-/* Nav glass system — fully unlayered so it always outranks Tailwind's
-   `bg-*` and `backdrop-*` utilities (which ship inside `@layer utilities`).
-   Layered selectors lose the cascade battle and the glass effect silently
-   drops in production builds.
-
-   `.nav-glass` is always present on the <header> for the unscrollled
-   baseline, but at scroll=0 the header is essentially INVISIBLE as a
-   container — no background, no border, no edge cue. The hero image
-   bleeds straight through so the navbar reads as text floating inside
-   the hero rather than a separate header layer.
-
-   `header[data-scrolled="1"]` then layers on a soft dark tint + blur once
-   the page has scrolled past the hero, so the header reasserts itself
-   as a self-contained container only when it's no longer overlapping
-   hero content. */
 .nav-glass {
-  /* At scroll=0 the navbar is intentionally invisible as a container —
-     no background, no border, no saturate, and no backdrop-filter. The
-     hero image bleeds straight through pixel-for-pixel, so the navbar
-     reads as navigation text floating *inside* the hero rather than as a
-     separate header layer stacked on top of one. The scroll handler
-     below is what adds any glass effect, and only once the hero has
-     scrolled out from under it. */
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background-color: transparent;
@@ -552,12 +290,6 @@
   border-bottom-color: transparent;
 }
 
-/* Soft text-shadow on nav links at scroll=0 — guarantees readability on
-   any hero region without painting a "glass rectangle" background. The
-   shadow is a single 1px halo in deep black with a 12px blur, which reads
-   as a subtle type lift rather than a glow. As soon as the navbar enters
-   its scrolled state (and gets its dark glass backdrop), the shadow fades
-   out so the link doesn't sit on a doubled-up dark surface. */
 .nav-link-glow {
   text-shadow: 0 1px 12px color-mix(in oklch, var(--color-ink) 85%, transparent);
   transition: text-shadow 300ms ease-out;
@@ -566,12 +298,6 @@ header[data-scrolled="1"] .nav-link-glow {
   text-shadow: none;
 }
 
-/* CTA buttons (search trigger, mobile menu) inherit the navbar's
-   invisible-when-over-hero treatment. At scroll=0 they have no surface
-   fill, no shadow — just a faint 1px hairline border to read as tappable.
-   Once the page scrolls and the navbar gets its glass backdrop, the
-   buttons pick up a soft surface tint and the same blur so they read as
-   part of the navbar's glass surface. */
 .nav-cta-glass {
   background-color: transparent;
   -webkit-backdrop-filter: none;
@@ -599,72 +325,13 @@ header[data-scrolled="1"] {
   border-bottom: 1px solid color-mix(in oklch, var(--color-frost) 8%, transparent);
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Motion system — unified durations and easings.
-
-   Reference quality: Netflix / Crunchyroll / Disney+. Every interactive
-   element picks from one of three timing tiers, so the platform reads as
-   a single design system rather than a jumble of bespoke easings.
-
-     --ease-out   snap-and-settle (cubic-bezier(0.16, 1, 0.3, 1))
-     --ease-in-out symmetric, for continuous / cyclic motion
-     --ease-linear pure linear, for marquee / progress fill
-
-   Use `motion-safe:` to opt-in to motion on devices that allow it; the
-   global reduced-motion rule at the bottom of the file flat-lines
-   animation/transition duration for users who opt out.
-   ───────────────────────────────────────────────────────────── */
 @layer utilities {
-  /* Durations — naming reflects the intent (instant / fast / base / calm /
-     slow) rather than the raw ms. New code should prefer these tokens over
-     arbitrary Tailwind `duration-[NNN]` values so the platform's rhythm
-     stays consistent. */
-  .d-instant { transition-duration: 80ms; }
-  .d-fast    { transition-duration: 150ms; }
-  .d-base    { transition-duration: 200ms; }
-  .d-settle  { transition-duration: 300ms; }
-  .d-calm    { transition-duration: 500ms; }
-  .d-slow    { transition-duration: 700ms; }
-
-  /* Easings */
-  .e-out     { transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  .e-inout   { transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  .e-linear  { transition-timing-function: linear; }
-
-  /* Composite presets — combine a tier + easing so component code reads as
-     a single class instead of two utilities. */
-  .motion-pop    { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-  .motion-rise   { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
-                              opacity    300ms cubic-bezier(0.16, 1, 0.3, 1); }
-  .motion-fade   { transition: opacity    200ms ease-out; }
-  .motion-slide  { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
-                              opacity    300ms ease-out; }
-
-  /* Focus-visible accent — a uniform 2px frost ring around every
-     interactive element. Tailwind v4's `:focus-visible` selector picks
-     this up automatically when `focus-visible:` utilities are used, but a
-     global baseline ring guarantees the platform never feels keyboard-
-     hostile even for components that forgot to add it. */
   :where(button, a, [role="button"], input, [tabindex]):focus-visible {
     outline: 2px solid var(--color-frost);
     outline-offset: 2px;
-    /* No `border-radius` reset here — each element keeps its own radius so a
-       rounded-full social icon gets a circular focus ring instead of a square
-       one. Setting radius globally collapsed focus rings on every circular
-       CTA (nav socials, AZ letters, play pills). */
   }
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Skeleton shimmer — a frost sheen sweeping over a faintly breathing
-   surface. The base pulses opacity while a soft highlight glides across,
-   so placeholders read as "alive / loading" rather than static blocks.
-   Two variants share the sweep below: `.shimmer` runs exactly one cycle
-   (SmartImage cross-fades it out via `.shimmer-stack`), while
-   `.shimmer-loop` repeats for placeholders that persist until data
-   arrives (route skeletons, watchlist tiles, player loader).
-   GPU-only (transform/opacity); honours reduced-motion below.
-   ───────────────────────────────────────────────────────────── */
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }
@@ -672,35 +339,18 @@ header[data-scrolled="1"] {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 0.9; }
 }
-/* Frost-dot pulse used by the CommandPalette loading indicator. Three dots
-   fade up and down in sequence; transform/opacity only, GPU-composited. */
 @keyframes shimmer-dot {
   0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
   40%           { transform: scale(1);   opacity: 1; }
 }
-/* Shared positioning/isolation for both shimmer variants. */
-.shimmer,
 .shimmer-loop {
   position: relative;
   overflow: hidden;
   isolation: isolate;
 }
-.shimmer {
-  /* `1 forwards` instead of `infinite` — once the image has decoded and
-     `.shimmer-stack` (the wrapper) cross-faded to opacity 0, this element
-     is invisible but the animation kept ticking against the compositor.
-     One cycle + freeze stops the keyframe re-rasterisation entirely. The
-     cross-fade duration is 0.55s, well within the first 1.8s shimmer
-     sweep, so the placeholder is still visibly alive while it shows. */
-  animation: skeleton-pulse 1.8s ease-in-out 1 forwards;
-}
-/* Looping variant for placeholders with no cross-fade partner — route-level
-   skeletons and persistent loaders stay visibly alive until real content
-   replaces them, instead of freezing to a static surface after one sweep. */
 .shimmer-loop {
   animation: skeleton-pulse 1.8s ease-in-out infinite;
 }
-.shimmer::after,
 .shimmer-loop::after {
   content: "";
   position: absolute;
@@ -715,33 +365,17 @@ header[data-scrolled="1"] {
     transparent
   );
 }
-.shimmer::after {
-  animation: shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) 1 forwards;
-}
 .shimmer-loop::after {
   animation: shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Explicit reduced-motion guard: kill the sheen and the pulse entirely so
-   placeholders rest at full, static opacity. (The global catch-all below also
-   matches these elements; this keeps the skeleton behaviour readable here and
-   stops the ::after sweep from settling mid-frame under the catch-all.) */
 @media (prefers-reduced-motion: reduce) {
-  .shimmer,
-  .shimmer::after,
   .shimmer-loop,
   .shimmer-loop::after {
     animation: none;
   }
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Render reveals — content arrives, never "pops". Each keyframe rises a
-   few px and settles with a touch of scale, on a GPU-composited transform.
-   `.reveal` plays once on mount (SSR-safe: paints from frame 0 immediately,
-   no JS/observer gating, so nothing is ever stuck invisible). Stagger via
-   `--reveal-delay` (set inline per index) for the cinematic cascade.
-   ───────────────────────────────────────────────────────────── */
 @keyframes reveal-rise {
   from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
   to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
@@ -753,30 +387,12 @@ header[data-scrolled="1"] {
 .reveal {
   animation: reveal-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--reveal-delay, 0ms);
-  /* No `will-change` here: with 60+ cards on the page, a permanent GPU
-     layer per element doubles paint memory and slows the first scroll.
-     The keyframe compositor promotes on its own during the 0.6s run. */
 }
 .reveal-fade {
   animation: reveal-fade 0.5s ease-out both;
   animation-delay: var(--reveal-delay, 0ms);
 }
-/* Cross-fade a skeleton → its real content with no layout jump: both occupy
-   the same grid cell; the leaving layer fades out, the arriving one fades in. */
-@keyframes media-in {
-  from { opacity: 0; transform: scale(1.04); }
-  to   { opacity: 1; transform: scale(1); }
-}
-.media-in {
-  animation: media-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-  /* No permanent will-change: a one-shot mount keyframe self-promotes to a
-     compositor layer for its 0.7s run, then the browser drops it. A standing
-     will-change here would pin a GPU layer forever, per element. */
-}
 
-/* Shimmer placeholder that sits over the decoded image and fades out as the
-   image lands. The animation runs once, ending at opacity 0, so the
-   placeholder never paints over the loaded image. */
 @keyframes shimmer-stack-out {
   0%   { opacity: 1; }
   60%  { opacity: 1; }
@@ -784,37 +400,14 @@ header[data-scrolled="1"] {
 }
 .shimmer-stack {
   animation: shimmer-stack-out 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-  /* No `will-change`: this is a one-shot opacity animation. The browser
-     promotes the layer briefly during the run and drops it when done,
-     which is what we want — leaving it would double paint-memory pressure
-     for every image on the page. */
 }
 @media (prefers-reduced-motion: reduce) {
   .shimmer-stack { animation: none; opacity: 0; }
 }
-/* SmartImage's placeholder covers a real <img>: the skeleton opacity pulse
-   (0.55–0.9) let the poster show through and throb, then `.shimmer-stack`
-   snapped it back to 1 before fading — the first-load card flicker. Keep it
-   fully opaque; the ::after sweep still shows it is loading. */
 .img-shimmer:not(.shimmer-stack) {
   animation: none;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Laser frame — a frost comet that revolves around a panel's edge.
-   A conic gradient (transparent tail → bright head) is masked to a
-   thin ring on the border box, then spun. Drop-shadow gives the glow.
-   Apply `.laser-frame` to any `position: relative`, rounded element;
-   the ring inherits the element's border-radius automatically.
-
-   Motion design: the comet sweeps ONCE, then rests for ~6 seconds before
-   the next pass. The static aura in `::before` keeps the edge glowing
-   during the rest, so the panel never looks dead. On hover, the cadence
-   shortens to a continuous 4s sweep — interaction rewards engagement
-   without leaving the rest state visually idle. Total animation cost is
-   bounded to ~1s of GPU compositing per 7s of wall time, vs. continuous
-   spinning (3.2s × infinite).
-   ───────────────────────────────────────────────────────────── */
 @property --laser-angle {
   syntax: "<angle>";
   inherits: false;
@@ -822,21 +415,14 @@ header[data-scrolled="1"] {
 }
 
 @keyframes laser-sweep {
-  /* The original frost comet: a continuous, constant-speed lap of the conic
-     sweep (0–360°). Linear timing + a single keyframe target keeps it gliding
-     at one steady pace with no hover speed-up and no restart jump. */
   to { --laser-angle: 360deg; }
 }
 
 .laser-frame {
   position: relative;
   isolation: isolate;
-  /* Hide the `.glass` 1px border on laser panels so the laser ring is the only
-     edge line — otherwise the glass border + the ring (inset -1px) read as two
-     parallel hairlines. */
   border-color: transparent;
 }
-/* Soft static aura so the edge always glows a little, even between sweeps. */
 .laser-frame::before {
   content: "";
   position: absolute;
@@ -856,24 +442,6 @@ header[data-scrolled="1"] {
           mask-composite: exclude;
   pointer-events: none;
 }
-/* A single travelling comet on a thin bright ring. The ring is 1.5px thick
-   with a hard bright head and a long fading tail for an unmistakable
-   laser-sweep identity. A single drop-shadow gives the glow (one filter on a
-   spinning conic is meaningfully cheaper than two stacked ones).
-
-   The comet is GATED behind `.laser-live`: only one element per viewport gets
-   the spinning comet, while every `.laser-frame` keeps the static frost aura
-   (`::before`) so the frost-edge identity is unchanged at rest. Stacking >1
-   spinning conic+filter in a viewport was a top paint cost on scroll.
-
-   Shape note: a conic gradient distributes its angles evenly around the
-   centre, so on a very wide, short panel (the episode-meta strip) the same
-   angular wedge maps to a long smear across the top/bottom edges and almost
-   no travel on the short sides — the comet looked like it "covered only some
-   of the border". Two fixes keep it legible on any aspect ratio:
-   · the bright head is a NARROW band (a real comet, not a broad wash), and
-   · the full ring carries a faint frost base tint, so no part of the border
-     ever reads as unlit while the comet is elsewhere. */
 .laser-frame.laser-live::after {
   content: "";
   position: absolute;
@@ -883,12 +451,9 @@ header[data-scrolled="1"] {
   padding: 1.5px;
   background: conic-gradient(
     from var(--laser-angle) at 50% 50%,
-    /* Faint always-on base so the whole ring reads as a lit frost edge. */
     color-mix(in oklch, var(--color-frost-deep) 18%, transparent) 0deg,
     color-mix(in oklch, var(--color-frost-deep) 14%, transparent) 300deg,
-    /* Comet tail — short, faint. */
     color-mix(in oklch, var(--color-frost) 50%, transparent) 330deg,
-    /* Bright head — narrow so it stays a comet on wide panels. */
     color-mix(in oklch, var(--color-frost) 88%, transparent) 351deg,
     color-mix(in oklch, var(--color-snow) 95%, transparent) 355deg,
     color-mix(in oklch, var(--color-frost) 70%, transparent) 360deg
@@ -912,56 +477,6 @@ header[data-scrolled="1"] {
   }
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Viewport reveals — same rise as `.reveal`, but armed with data
-   attributes and started by a single shared IntersectionObserver
-   (lib/utils/reveal-observer.ts) so below-fold sections animate
-   when the user actually reaches them, once per element, and are
-   never replayed by a few pixels of scrolling.
-
-   Safety rails, in order of importance:
-   1. `html[data-anim]` is set by a tiny inline <script> in layout.tsx.
-      Without JS execution the selector never matches → content prints
-      fully visible (no-JS users always see the page).
-   2. a <noscript> block in layout.tsx force-shows everything anyway.
-   3. The reduced-motion block below force-shows everything too.
-   4. Reveal components check matchMedia themselves and skip arming.
-
-   Hidden state is expressed via `animation-play-state: paused` on the
-   same `reveal-rise` keyframe instead of `opacity: 0`, so the moment
-   `[data-shown]` lands the play state flips to running and the element
-   animates from its first keyframe with its `--reveal-delay` stagger —
-   one code path, no transition state machine.
-   ───────────────────────────────────────────────────────────── */
-html[data-anim="1"] [data-reveal]:not([data-shown]) {
-  animation: reveal-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: var(--reveal-delay, 0ms);
-  animation-play-state: paused;
-}
-html[data-anim="1"] [data-reveal][data-shown] {
-  animation: reveal-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: var(--reveal-delay, 0ms);
-  /* running is implied — declared so the pair is auditable in one place */
-  animation-play-state: running;
-}
-html[data-anim="1"] [data-reveal="fade"][data-shown],
-html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
-  animation-name: reveal-fade;
-  animation-duration: 0.5s;
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-anim="1"] [data-reveal] {
-    /* Never leave a user without content because an observer was slow
-       or a JS boundary failed: reveal immediately, no motion. */
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-/* Gentle one-shot entrance for states (empty / error / small async islands).
-   Mount-time only (no observer): these mount *after* data resolution, so
-   the entrance reads as content arriving, not as decoration. */
 @keyframes enter-fade {
   from { opacity: 0; transform: translate3d(0, 8px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -970,11 +485,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   animation: enter-fade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-
-/* Tab panel swap — a quick 4px settle when a tab's content changes
-   (Top 10 periods, schedule weekdays). Short and small so swapping
-   reads as a state change, not a page transition. Replays via React
-   `key` on the panel wrapper. */
 @keyframes tab-swap {
   from { opacity: 0; transform: translate3d(0, 4px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -983,56 +493,24 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   animation: tab-swap 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Measured tab indicator — the underline glides between tabs with a
-   transform-only animation: translateX positions the bar, scaleX stretches
-   it to the active tab's width. Never transition `left`/`width` here —
-   layout properties force main-thread style+layout each frame and visibly
-   stall while the swapped-in panel hydrates/decodes images. scaleX on a
-   2px pill distorts its caps imperceptibly (the standard trade-off, same
-   technique as MUI's TabIndicator). The reduced-motion catch-all flattens
-   the glide. */
 .tab-indicator {
   transform-origin: left center;
-  /* Force compositor promotion: this is the one element on a swap-heavy
-     panel that must glide even while incoming rows decode. A single
-     standing will-change on a 2×44px bar is negligible; without it a
-     main-thread stall (image decode bursts from the swapped panel) can
-     freeze the transition mid-flight. */
   will-change: transform;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Cinematic details — premium anime info card.
-   GPU-only (transform/opacity). Honors reduced-motion above.
-   ───────────────────────────────────────────────────────────── */
-
-/* Poster slow-float idle motion (transform-only) */
 @keyframes poster-float {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50%      { transform: translate3d(0, -2px, 0) scale(1.002); }
 }
 .poster-float { animation: poster-float 10s ease-in-out infinite; }
 
-/* Banner slow zoom-in (one-shot, on mount) */
-@keyframes banner-reveal {
-  from { transform: scale3d(1.08, 1.08, 1); opacity: 0; }
-  to   { transform: scale3d(1, 1, 1);          opacity: 1; }
-}
-.banner-reveal { animation: banner-reveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-/* Title rise (slightly more pronounced than .reveal) */
 @keyframes title-rise {
   from { opacity: 0; transform: translate3d(0, 18px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .title-rise { animation: title-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--reveal-delay, 0ms); }
 
-/* Hover-lift preset for cards. transform + border-color only — never
-   box-shadow (a shadow transition repaints the whole card body per frame).
-   No `will-change`: a permanent GPU layer per stat-card / button on dense
-   pages adds up to dozens of pinned layers. The transform-on-hover is
-   small enough that the browser promotes and drops the layer on its own. */
 .hover-lift {
   transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
               border-color 350ms ease;
@@ -1041,10 +519,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   transform: translate3d(0, -2px, 0);
 }
 
-/* Genre pill interactive. transform + cheap color props only; any hover glow
-   is a static box-shadow that snaps (never transitioned). Hover uses a small
-   lift + border/background shift, not a scale — scaling text pills reads
-   jittery next to neighbours. */
 .genre-pill {
   transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
               background-color 250ms ease,
@@ -1054,59 +528,12 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   transform: translate3d(0, -1px, 0);
 }
 
-/* Stat-card micro-shine sweep (background-position, GPU friendly) */
-@keyframes shine-sweep {
-  0%   { background-position: -200% 50%; }
-  100% { background-position: 200% 50%; }
-}
-
-/* Read-more caret pulse */
-@keyframes caret-blink {
-  0%, 100% { opacity: 0.3; }
-  50%      { opacity: 1; }
-}
-.caret-blink { animation: caret-blink 1.4s ease-in-out infinite; }
-
-/* "Watch" pill spring — replaces the framer-motion motion.span in
-   LatestEpisodes. Same hover/active feel, pure CSS (transform/opacity only,
-   GPU-composited, respects reduced-motion via the global override). */
 .watch-pill-spring {
   transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  /* No `will-change`: the hover/active transform is small and short; the
-     browser promotes a transient layer during the transition and drops it
-     after. Pinning a layer per pill on a page with many coverflow cards
-     was measurable paint-memory bloat. */
 }
 .watch-pill-spring:hover { transform: scale(1.06); }
 .watch-pill-spring:active { transform: scale(0.96); }
 
-/* Frost underline accent (used in title eyebrow) */
-.frost-eyebrow {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-frost);
-}
-.frost-eyebrow::before {
-  content: "";
-  width: 18px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--color-frost), transparent);
-}
-
-/* ─────────────────────────────────────────────────────────────
-   Route transitions — app/template.tsx wraps every route in
-   `.route-in`. Opacity-only by design: a transform on the wrapper
-   would temporarily re-anchor `position: fixed` children (the anime
-   detail page's full-bleed blurred backdrop is fixed), and a filter
-   would do the same. A plain fade never changes containing blocks.
-   Remounts per navigation (template semantics), so back/forward are
-   unaffected; SSR/print paint instantly since this is a plain
-   mount-time animation with no JS dependency.
-   ───────────────────────────────────────────────────────────── */
 @keyframes route-in {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -1118,10 +545,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   .route-in { animation: none; }
 }
 
-/* Generic popover entrance (player settings menu, shortcuts dialog).
-   Replaces the tw-animate-style `animate-in fade-in slide-in-from-…`
-   classes that were silently no-op without the plugin. Fade + 8px rise,
-   transform/opacity only. */
 @keyframes menu-in {
   from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.98); }
   to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
@@ -1130,23 +553,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   animation: menu-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Command palette — the enter/exit choreography now lives in Motion
-   (components/search/CommandPalette.tsx): AnimatePresence with `overlayPanel` /
-   `overlayBackdrop` from lib/motion/tokens.ts. The panel rises a touch and
-   settles from 98.5% scale, and the exit is a real reverse animation with no
-   timer involved. It moved out of CSS because a running CSS animation
-   outranks an inline style, so a Motion transform on these elements could
-   never have applied while the keyframes existed.
-
-   Note the reduced-motion path is now handled by MotionConfig
-   (`reducedMotion="user"`), which keeps the opacity fade and drops the rise
-   — the same guarantee the `[data-closing]` variant pair used to provide. */
-
-/* Press feedback — the shared micro-interaction for solid CTAs and
-    toolbar buttons. Hover lift + active press on the same transform
-    channel; pairs with the existing `.watch-pill-spring`. No coloured
-    bloom — the lift alone reads as feedback. Apply the class; the
-    transitions live here so every button feels identical. */
 .press {
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
               background-color 180ms ease,
@@ -1155,23 +561,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
 .press:hover  { transform: translateY(-1px); }
 .press:active { transform: translateY(0) scale(0.97); }
 
-/* ─────────────────────────────────────────────────────────────
-   Spotlight hero choreography.
-
-   `.hero-in` — copy elements rise with a staggered delay chain driven
-   by `--hero-delay` (80ms steps). The copy block is re-keyed per slide,
-   so the sequence replays softly on every featured-title change.
-
-   `.hero-art` — the sharp key art settles from a 1.045 zoom to rest
-   over 7.5s (slower than the 7s autoplay, so art is always winding
-   down whenever a change happens — reads as a living shot, not a
-   canned zoom). The blurred backdrop layer runs the same drift at
-   1.07 for a whisper of depth separation (restrained parallax).
-
-   `.aurora` — two low-opacity gradient light fields behind the copy,
-   drifting on long transform-only loops. Behind every scrim and text
-   layer; under the global reduced-motion catch-all they hold still.
-   ───────────────────────────────────────────────────────────── */
 @keyframes hero-rise {
   from { opacity: 0; transform: translate3d(0, 18px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -1194,8 +583,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
 .hero-backdrop-art {
   animation: hero-backdrop-settle 9s linear both;
 }
-/* Crossfade timing for slide layers — slightly longer than the 700ms
-   default next/image swap so the outgoing art lingers a beat. */
 .hero-slide-fade {
   transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1212,17 +599,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
 .aurora-a { animation: aurora-drift-a 26s ease-in-out infinite; }
 .aurora-b { animation: aurora-drift-b 32s ease-in-out infinite; }
 
-/* ── Spotlight → page dissolve (alpha mask, not a covering scrim) ───────────
-   Applied to the hero's ATMOSPHERE wrapper (key art + blurred fill + aurora). The wrapper is h-[calc(100%+12rem)] — 12rem taller than the hero,
-   exactly the Trending section's `-mt-48` overlap — so the artwork physically
-   continues past the hero's bottom edge instead of being clipped there. The
-   mask is keyed to that extended box: fully opaque through the upper ~40%
-   (the whole presentation area of the hero), then a long multi-stop fade
-   (100% → 60% → 28% → 10% → 0) that straddles the hero boundary and lands on
-   zero inside the Trending overlap. Because the artwork on both sides of the
-   boundary is the same continuously-masked paint, the boundary row and the
-   row below it are identical — there is no edge left for a seam, and no
-   artwork hard-stops at the container line. */
 .art-dissolve {
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -1244,14 +620,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   );
 }
 
-/* Scrim dissolve — the hero's vignette scrims (left-to-right tint + bottom
-   atmosphere) fade to zero BEFORE the hero's bottom edge. At full strength a
-   scrim paints to the last pixel row of the hero and is absent on the next,
-   which reads as a hard horizontal line even when the artwork itself is
-   already transparent. Finishing the dissolve at ~98% of the hero height
-   guarantees the tint is gone before the boundary; the page background —
-   body `--color-base`, which is continuous across the boundary — is what
-   shows through and carries the transition. */
 .scrim-dissolve {
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -1271,48 +639,21 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   );
 }
 
-
 @media (prefers-reduced-motion: reduce) {
   .aurora-a, .aurora-b,
   .hero-art, .hero-backdrop-art {
     animation: none;
   }
   .hero-in {
-    /* Copy should appear without motion; `both` fill of a 0.001ms run
-       would land instantly via the global catch-all — this makes the
-       intent explicit and keeps the delays from staggering in. */
     animation: none;
   }
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Interactive card layer (Motion-for-React surfaces)
-
-   The transforms themselves are written from JS by
-   components/motion/TiltCard.tsx — two pointer-driven Motion values read
-   back through springs, so an interrupted tilt reroutes instead of
-   restarting and nothing re-renders on pointer move. Everything that can be
-   expressed in CSS is here instead.
-
-   `.tilt-card` is the tilting element itself (the caller's frame: rounded,
-   overflow-hidden, ring). Its CSS jobs are:
-     · `isolation: isolate` — contains the specular blend below so it can
-       only ever brighten its own card, never the page behind it;
-     · `transform-style: flat` is left alone; the perspective lives in the
-       Motion transform (`transformPerspective`), which is also what makes
-       the glow's translate read as depth rather than a flat slide.
-
-   `.tilt-glow` — the specular sheen. Hidden until hover/focus-within, then
-   crossfaded at a normal blend and a low alpha, so the title over it stays
-   legible. Only ever rendered for fine pointers, so touch devices
-   pay nothing. ──────────────────────────────────────────────────────────── */
 .tilt-card {
   isolation: isolate;
 }
 .tilt-glow {
   opacity: 0;
-  /* Normal blend: `plus-lighter` forced a separate blend pass every tilt
-     frame (profiled as the second-largest hover cost). */
   transition: opacity 150ms ease-out;
 }
 .tilt-card:hover > .tilt-glow,
@@ -1320,9 +661,6 @@ html[data-anim="1"] [data-reveal="fade"]:not([data-shown]) {
   opacity: 1;
 }
 
-/* Minimum 24×24 hit area (WCAG 2.5.8) for small text links and chips, with
-   no layout change: an invisible centred box at least 24px each way. Uses
-   ::before, so don't combine it with a ::before decoration. */
 .tap-24 {
   position: relative;
 }

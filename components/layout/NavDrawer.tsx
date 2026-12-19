@@ -12,42 +12,16 @@ import { cn } from "@/lib/utils/cn";
 type Props = {
   open: boolean;
   onClose: () => void;
-  /** Current route (from the parent's `usePathname`) — SSR-safe active state. */
   pathname: string;
-  /**
-   * True when the horizontal navbar rail is on screen (wide viewport). The
-   * drawer then hides its duplicate "Navigate" group so a rail destination is
-   * never shown twice at once (see `visibleDrawerGroups`).
-   */
   railVisible: boolean;
-  /** The element that opened the drawer — focus returns here on close. */
   triggerRef: React.RefObject<HTMLButtonElement | null>;
 };
 
-/**
- * Slide-in navigation drawer — the companion surface to the navbar rail. It is
- * available at EVERY breakpoint (the hamburger is permanently visible), so it
- * is a modal on desktop too.
- *
- * Destination set comes from the single typed config (`lib/nav/config.ts`);
- * when the navbar rail is visible the drawer drops the duplicated rail links
- * and shows only complementary categories / utilities / info.
- *
- * Accessibility:
- *   · `role="dialog"` + `aria-modal`, labelled and id-targeted by the trigger.
- *   · Escape closes; backdrop click closes; an explicit close button.
- *   · Focus moves to the close button on open and is trapped inside.
- *   · Focus is restored to the trigger on close.
- *   · Background scroll is locked while open and always released on unmount,
- *     so the page can never get stuck un-scrollable.
- *   · Motion degrades under prefers-reduced-motion via MotionProvider.
- */
 export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const groups = visibleDrawerGroups(railVisible);
 
-  /* Escape to close. Bound only while open. */
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -60,7 +34,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  /* Move focus into the drawer on open; restore it to the trigger on close. */
   useEffect(() => {
     if (!open) return;
     const trigger = triggerRef.current;
@@ -71,7 +44,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
     };
   }, [open, triggerRef]);
 
-  /* Focus trap: Tab cycles within the panel. */
   useEffect(() => {
     if (!open) return;
     const panel = panelRef.current;
@@ -96,8 +68,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
     return () => panel.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  /* Background scroll lock. Compensate for the removed scrollbar so the layout
-     does not jump; the cleanup always restores both values. */
   useEffect(() => {
     if (!open) return;
     const { body } = document;
@@ -122,7 +92,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
           aria-label="Site navigation"
           id="site-nav-drawer"
         >
-          {/* Backdrop — restrained fade scrim; clicking it closes. */}
           <motion.button
             variants={fadeIn}
             initial="hidden"
@@ -135,8 +104,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
             tabIndex={-1}
           />
 
-          {/* Panel — slides in from the left, full viewport height, internal
-              scroll for the destination list so the header/footer stay pinned. */}
           <motion.div
             ref={panelRef}
             initial={{ x: "-100%" }}
@@ -149,7 +116,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
               paddingBottom: "env(safe-area-inset-bottom)",
             }}
           >
-            {/* Header — brand + close */}
             <div className="flex items-center justify-between gap-3 border-b border-line/60 px-4 py-3">
               <Link
                 href="/"
@@ -172,7 +138,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
               </button>
             </div>
 
-            {/* Scrollable groups */}
             <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4 scroll-frost" aria-label="Site">
               {groups.map((group, gi) => (
                 <div key={group.id} className={cn(gi > 0 && "mt-5")}>
@@ -213,7 +178,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
                               )}
                             />
                             <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                            {/* Active frost dot — restrained route indicator. */}
                             <span
                               aria-hidden
                               className={cn(
@@ -230,7 +194,6 @@ export function NavDrawer({ open, onClose, pathname, railVisible, triggerRef }: 
               ))}
             </nav>
 
-            {/* Footer hint */}
             <div className="border-t border-line/60 px-4 py-3">
               <p className="text-caption flex items-center gap-2 text-faint">
                 <Sparkles className="size-3.5 text-frost/70" />

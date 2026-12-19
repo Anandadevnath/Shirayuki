@@ -24,12 +24,6 @@ function Icon({ icon: Icon, children }: { icon: typeof Film; children: React.Rea
   );
 }
 
-/**
- * Compact "Anime Info" sidecar for the detail hero — sits BESIDE the poster +
- * copy column (a right-hand aside on desktop, stacked on mobile), matching the
- * page's original two-column arrangement. Only fields that actually exist
- * render; nothing is fabricated.
- */
 export function DetailsInfo({
   anime,
   staff,
@@ -39,8 +33,6 @@ export function DetailsInfo({
   anime: AnimeDetail;
   staff?: StaffCredit[];
   company?: StaffCredit | null;
-  /** Optional "Next episode" strip, streamed in via a Suspense boundary and
-   *  rendered at the top of the sidecar as current-state context. */
   nextEpisode?: React.ReactNode;
 }) {
   const year = yearFromAired(anime.aired);
@@ -70,7 +62,6 @@ export function DetailsInfo({
       value: <Icon icon={Clapperboard}>{anime.studios.join(", ")}</Icon>,
     });
 
-  // Producers: prefer the detail payload names; fall back to the /art credits.
   const producerNames = anime.producers.length
     ? anime.producers
     : (staff ?? []).filter((s) => s.kind === "producer").map((s) => s.name);

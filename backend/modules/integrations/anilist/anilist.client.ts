@@ -1,16 +1,6 @@
-/**
- * AniList API client (GraphQL). SERVER-SIDE ONLY — the app's CSP
- * `connect-src 'self'` forbids browser calls to anilist.co, so every AniList
- * request is proxied through our routes.
- *
- * Official API only: OAuth 2.0 authorization-code + the GraphQL endpoint at
- * https://graphql.anilist.co. No scraping, no browser automation, no AniList
- * passwords. All requests are bounded with a timeout and never log tokens.
- */
-
-export const ANILIST_GRAPHQL_URL = "https://graphql.anilist.co";
-export const ANILIST_AUTHORIZE_URL = "https://anilist.co/api/v2/oauth/authorize";
-export const ANILIST_TOKEN_URL = "https://anilist.co/api/v2/oauth/token";
+const ANILIST_GRAPHQL_URL = "https://graphql.anilist.co";
+const ANILIST_AUTHORIZE_URL = "https://anilist.co/api/v2/oauth/authorize";
+const ANILIST_TOKEN_URL = "https://anilist.co/api/v2/oauth/token";
 
 export class AniListApiError extends Error {
   readonly status: number;
@@ -47,8 +37,6 @@ async function gql<T>(
       signal: controller.signal,
       cache: "no-store",
     });
-    // AniList returns 200 with an `errors` array for many failures, and 400/401
-    // for auth/validation. Treat both as errors.
     const json = (await res.json().catch(() => ({}))) as GraphQLResponse<T>;
     if (!res.ok || (json.errors && json.errors.length > 0)) {
       const message = json.errors?.[0]?.message ?? `AniList request failed (${res.status})`;
@@ -61,8 +49,6 @@ async function gql<T>(
   }
 }
 
-/* ── OAuth token exchange (REST, not GraphQL) ─────────────────────────────── */
-
 interface TokenResponse {
   access_token: string;
   refresh_token?: string;
@@ -70,16 +56,12 @@ interface TokenResponse {
   token_type: string;
 }
 
-export interface AniListTokens {
+interface AniListTokens {
   accessToken: string;
   refreshToken: string | null;
   expiresAt: Date;
 }
 
-/**
- * Exchange the authorization code. AniList's code exchange takes JSON (not form
- * encoded) and does NOT use PKCE.
- */
 export async function exchangeCode(opts: {
   clientId: string;
   clientSecret: string;
@@ -105,13 +87,11 @@ export async function exchangeCode(opts: {
   const json = (await res.json()) as TokenResponse;
   return {
     accessToken: json.access_token,
-    // AniList does not issue refresh tokens; the token is long-lived.
     refreshToken: json.refresh_token ?? null,
     expiresAt: new Date(Date.now() + json.expires_in * 1000),
   };
 }
 
-/** Build the authorization URL (no PKCE, no code_challenge). */
 export function buildAuthorizeUrl(opts: { clientId: string; redirectUri: string; state: string }): string {
   const url = new URL(ANILIST_AUTHORIZE_URL);
   url.searchParams.set("client_id", opts.clientId);
@@ -121,9 +101,7 @@ export function buildAuthorizeUrl(opts: { clientId: string; redirectUri: string;
   return url.toString();
 }
 
-/* ── GraphQL queries / mutations ──────────────────────────────────────────── */
-
-export interface AniListMedia {
+interface AniListMedia {
   anilistId: number;
   title: string;
   altTitles: string[];
@@ -177,7 +155,6 @@ function mapMedia(m: RawMedia): AniListMedia {
   };
 }
 
-/** Search AniList media by title. Identity must be resolved this way. */
 export async function searchMedia(opts: {
   query: string;
   type?: string | null;
@@ -191,7 +168,6 @@ export async function searchMedia(opts: {
   return (data.Page?.media ?? []).map(mapMedia);
 }
 
-/** Map a provider type to AniList's MediaType enum (or null = any). */
 function anilistMediaType(type: string | null | undefined): string | null {
   if (!type) return null;
   switch (type.trim().toUpperCase()) {
@@ -207,17 +183,6 @@ function anilistMediaType(type: string | null | undefined): string | null {
   }
 }
 
-/** Fetch the authenticated user's AniList profile (id + name). */
-export async function getViewer(accessToken: string): Promise<{ id: number; name: string }> {
-  const data = await gql<{ Viewer: { id: number; name: string } }>(
-    `query { Viewer { id name } }`,
-    {},
-    accessToken,
-  );
-  return data.Viewer;
-}
-
-/** Read the user's current list entry for one media id (null if not on list). */
 export async function getListEntry(
   accessToken: string,
   mediaId: number,
@@ -230,10 +195,6 @@ export async function getListEntry(
   return data.Media?.mediaListEntry ?? null;
 }
 
-/**
- * Save a list entry. ONLY status + progress are ever sent — score, notes and
- * private flags are never touched. Throws on failure so the caller retries.
- */
 export async function saveListEntry(opts: {
   accessToken: string;
   mediaId: number;
@@ -251,7 +212,6 @@ export async function saveListEntry(opts: {
   );
 }
 
-/** Map an AniList API status to a coarse retry/backoff signal. */
 export function classifyAniListStatus(status: number): "auth" | "not_found" | "rate_limited" | "server" | "client" {
   if (status === 401 || status === 403) return "auth";
   if (status === 404) return "not_found";

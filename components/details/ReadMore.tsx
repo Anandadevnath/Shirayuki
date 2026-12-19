@@ -3,12 +3,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/**
- * Expandable synopsis text. Shared by the detail hero and the watch page's
- * CinematicInfo so the two never drift (previously each had its own copy, with
- * a different line clamp and a11y attributes). `clamp` sets the collapsed line
- * count per surface.
- */
 export function ReadMore({ text, clamp = 5 }: { text: string; clamp?: number }) {
   const [expanded, setExpanded] = useState(false);
   return (

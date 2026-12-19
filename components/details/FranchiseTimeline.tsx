@@ -7,24 +7,6 @@ import { EpBadges } from "@/components/anime/Badges";
 import { revealDelay } from "@/lib/utils/reveal";
 import { cn } from "@/lib/utils/cn";
 
-/**
- * Franchise timeline — the provider's ordered seasons + interleaved movies.
- * Rendered as a chronological "watch order" rail: each entry is numbered by
- * its position in the sorted order, movies carry a movie marker, and the
- * current title is flagged. Semantics beyond `isMovie` + `type` + `order`
- * (prequel/sequel/special) are NOT inferred — the API exposes no relation
- * labels, so none are invented.
- *
- * Hidden by the page when the franchise has fewer than two entries (a lone
- * "season" is not a timeline).
- *
- * `linkBase` picks the destination route: `"anime"` (default) opens the
- * sibling's detail page — used on `/anime/[id]`; `"watch"` opens
- * `/watch/{id}`, the resume-redirect route that server-resolves the episode
- * list and replaces into the player — used on the watch page. A season entry
- * carries no first-episode id (`SeasonModel`), so `/watch/{id}` resume is the
- * only correct watch-flow target; we never fabricate an episode id.
- */
 export function FranchiseTimeline({
   items,
   currentId,
@@ -74,7 +56,6 @@ export function FranchiseTimeline({
                   isCurrent ? "ring-frost/60" : "ring-line",
                 )}
               >
-                {/* Chronological number chip — the timeline marker */}
                 <span className="absolute left-2 top-2 z-10 grid size-6 place-items-center rounded-md bg-base/80 font-accent text-[11px] font-bold text-frost backdrop-blur">
                   {i + 1}
                 </span>
@@ -117,7 +98,6 @@ export function FranchiseTimeline({
                       {label}
                     </span>
                     <EpBadges sub={s.episodes.sub} dub={s.episodes.dub} />
-                    {/* In the chip row, not an absolute overlay: the overlay sat on top of the title. */}
                     {isCurrent && (
                       <span className="flex items-center gap-1 rounded-sm bg-frost/90 px-1.5 py-0.5 text-[11px] font-bold on-frost">
                         <Play className="size-2.5 fill-current" /> Now viewing

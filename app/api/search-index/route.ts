@@ -3,23 +3,11 @@ import { getHome, safe } from "@/lib/api";
 import type { AnimeCardModel } from "@/lib/providers/types";
 import type { SearchIndexEntry } from "@/lib/search";
 
-/**
- * Tiny, deduped catalogue slice used to power the CommandPalette's local
- * fuzzy index. Pulls only the fields the palette needs (id, title, jname,
- * poster, type, episodes, score) and dedupes by id — the home payload
- * overlaps across spotlight / trending / topAiring / etc.
- *
- * Cached server-side via Next's Data Cache (`getHome` already uses
- * `revalidate: 900` + tag `home`), so after the first call this route is
- * essentially a cached JSON read with no upstream hop. Safe to prefetch.
- */
 export async function GET() {
   const res = await safe(getHome);
   if (!res.ok) return NextResponse.json({ results: [] });
 
   const seen = new Set<string>();
-  // Same shape the palette consumes (`lib/search`) — imported rather than
-  // re-declared so the producer and consumer can't drift apart.
   const out: SearchIndexEntry[] = [];
 
   const push = (a: AnimeCardModel | null | undefined) => {

@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-/**
- * Cheap, GPU-light falling-snow canvas. Off under prefers-reduced-motion,
- * pauses when the tab is hidden, density capped. Pure ambiance — pointer-none.
- */
 export function SnowLayer() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -14,17 +10,11 @@ export function SnowLayer() {
     if (reduce.matches) return;
     const canvas = ref.current;
     if (!canvas) return;
-    // The snow loop only writes (`ctx.fill`); it never reads pixels back, so
-    // `willReadFrequently: true` is the semantically correct hint. Lets the
-    // browser keep the canvas in a GPU-friendly buffer. No visual change.
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
 
     let raf = 0;
     let running = true;
-    // Idle throttle: when the tab is unfocused (but visible), drop to 30fps
-    // so background snow doesn't compete with whatever the user is doing on
-    // another tab. Hidden tabs pause entirely (see onVisibility).
     let lastPaint = 0;
     const FRAME_MS = 1000 / 60;
     const IDLE_FRAME_MS = 1000 / 30;
@@ -71,17 +61,13 @@ export function SnowLayer() {
     }
 
     function onVisibility() {
-      // DS-01 fix: cancel ANY pending frame before changing state, then either
-      // resume (fresh chain) or stop. Without the cancel, a chain scheduled by
-      // `frame()`'s self-schedule could survive the hide and run alongside the
-      // new one started on the next show — two RAF loops against one canvas.
       cancelAnimationFrame(raf);
       if (document.hidden) {
         running = false;
         return;
       }
       running = true;
-      lastPaint = 0; // paint immediately on resume
+      lastPaint = 0;
       raf = requestAnimationFrame(frame);
     }
 

@@ -4,7 +4,6 @@ import { errorResponse, ok, requireDb, getDb } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/** POST /api/integrations/myanimelist/disconnect — delete stored tokens. */
 export async function POST() {
   const guard = requireDb();
   if (guard) return guard;

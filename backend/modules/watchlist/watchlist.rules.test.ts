@@ -71,7 +71,6 @@ test("manual status change flips the source permanently", () => {
   const next = onManualStatusChange(row({ status: "WATCHING" }), "DROPPED");
   assert.equal(next.status, "DROPPED");
   assert.equal(next.statusSource, "manual");
-  // A later auto event cannot undo it.
   const after = onEpisodeCompleted({ ...next, watchedEpisodes: 11, totalEpisodes: 12 }, 12);
   assert.equal(after.next.status, "DROPPED");
 });

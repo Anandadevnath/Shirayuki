@@ -9,19 +9,8 @@ import { revealDelay } from "@/lib/utils/reveal";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { SmartImage } from "@/components/ui/SmartImage";
 
-// Cap the on-screen rail so a long backlog doesn't paint dozens of posters +
-// progress bars at once. The full list still lives in localStorage; a "Show
-// all" link below the rail reveals overflow if the user wants more.
 const RAIL_LIMIT = 12;
 
-/**
- * localStorage reads are synchronous, so hydrate the rail in a LAYOUT effect:
- * the rows land in the same pre-paint commit as the rest of the board, which
- * keeps this section from inserting itself mid-page AFTER the first paint and
- * shoving every section below it downward (the vertical jump that read as
- * "sections loading late"). SSR renders null — useLayoutEffect is avoided on
- * the server via the isomorphic alias so no hydration warning is emitted.
- */
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -82,18 +71,12 @@ export function ContinueWatching() {
                 href={`/watch/${e.animeId}/${encodeURIComponent(e.episodeId)}`}
                 className="relative block overflow-hidden rounded-md ring-1 ring-line"
               >
-                {/* Frost ring on hover/focus — opacity crossfade, no box-shadow repaint */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-frost/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
                 />
                 <div className="relative aspect-video bg-surface-2">
                   {e.poster && (
-                    /* sizes mirrors the card's responsive width: on small
-                       viewports the card spans 62vw (so 124vw capped at the
-                       viewport), on ≥sm it's a fixed 280px. The sizes hint
-                       picks the smallest variant that still covers the box
-                       at 2x DPR. */
                     <SmartImage
                       src={e.poster}
                       alt=""
@@ -122,7 +105,6 @@ export function ContinueWatching() {
               <button
                 onClick={() => drop(e.animeId)}
                 aria-label={`Remove ${e.title} from continue watching`}
-                // H14 fix: always visible on touch devices (no hover), hover-only on devices that support it. The [@media(hover:none)] query targets touch.
                 className="absolute right-2 top-2 grid size-7 place-items-center rounded-full glass text-snow opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               >
                 <X className="size-4" />

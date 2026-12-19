@@ -9,15 +9,6 @@ import { formatDuration, isUnreleased } from "@/lib/utils/detail";
 import { HeroActions } from "./HeroActions";
 import { ReadMore } from "./ReadMore";
 
-/**
- * Detail-page opener: identity first. A supporting poster (tilt surface) beside
- * a copy column carrying the title, alternate titles, a compact metadata row,
- * genre chips, the expandable synopsis and the action row.
- *
- * No background image and no scrim live here — the page's single
- * `DetailBackdrop` is the only artwork layer, so this section is transparent
- * and its bottom edge meets the page `base` with no seam.
- */
 export function HeroSection({
   anime,
   animeId,
@@ -25,8 +16,6 @@ export function HeroSection({
 }: {
   anime: AnimeDetail;
   animeId: string;
-  /** First episode when the list is non-empty — lets "Watch now" skip the
-   *  `/watch/{id}` redirect hop by linking the episode directly. */
   firstEpisode: EpisodeModel | null;
 }) {
   const duration = formatDuration(anime.duration);
@@ -41,9 +30,6 @@ export function HeroSection({
 
   return (
     <section>
-      {/* Breadcrumb sits directly over the blurred backdrop art, so it carries
-          a faint type-lift shadow — the same guard the hero title uses — to
-          stay legible even where the artwork is bright. */}
       <nav className="mb-5 flex items-center gap-1.5 text-xs text-muted [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">
         <Link href="/" className="tap-24 transition-colors hover:text-snow">
           Home
@@ -64,8 +50,6 @@ export function HeroSection({
       </nav>
 
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
-        {/* Supporting poster — the hero's single visual anchor. Priority so it
-            wins the LCP preload slot; the backdrop image deliberately does not. */}
         <TiltCard
           maxTilt={5}
           liftY={-4}
@@ -100,7 +84,6 @@ export function HeroSection({
             <p className="mt-2 text-sm italic text-faint">{altTitles.join(", ")}</p>
           )}
 
-          {/* Compact metadata row — only real, non-fabricated fields render. */}
           <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-meta text-muted">
             {anime.malScore && (
               <span className="inline-flex items-center gap-1 rounded-sm bg-frost-soft px-2 py-1 font-semibold text-frost">

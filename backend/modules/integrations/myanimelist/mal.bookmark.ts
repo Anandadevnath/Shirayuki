@@ -1,14 +1,3 @@
-/**
- * Bookmark → MyAnimeList resolution (pure/unit-testable part).
- *
- * Mirrors anilist.bookmark.ts: resolves a MAL mapping for a just-bookmarked
- * title, auto-verifying an unambiguous high-confidence match (or storing
- * candidates), so a bookmark can be synced to MAL.
- *
- * Leaf-ish module: imports only the mapping service + repo (no `next/headers`,
- * no drain chain), so it stays safe under `node --test`.
- */
-
 import type { PrismaClient } from "@/lib/db";
 import { findVerifiedMapping } from "../../../repositories/mal.mapping.repo.ts";
 import { resolveMapping, searchMalAnime, type MalSearchFn } from "./mal.mapping.service.ts";
@@ -18,25 +7,18 @@ export interface BookmarkAnime {
   animeId: string;
   title: string;
   type?: string | null;
-  /** Upstream MAL id, when the provider payload carries one. */
   malId?: number | null;
 }
 
-export interface ResolveForBookmarkDeps {
-  /** Injectable for tests — defaults to the real MAL search client. */
+interface ResolveForBookmarkDeps {
   search?: MalSearchFn;
 }
 
-export interface ResolveForBookmarkResult {
+interface ResolveForBookmarkResult {
   mapped: boolean;
   malId: number | null;
 }
 
-/**
- * Resolve a MAL mapping for a just-bookmarked title. Never throws.
- * Short-circuits when already mapped; otherwise tries the upstream malId first
- * (id-based, no search) and falls back to title search.
- */
 export async function resolveForBookmark(
   db: PrismaClient,
   anime: BookmarkAnime,

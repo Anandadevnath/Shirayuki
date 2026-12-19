@@ -13,8 +13,6 @@ import {
 
 export const runtime = "nodejs";
 
-/** Preflight handler kept for protocol clarity — it answers WITHOUT any
- *  `Access-Control-Allow-*` headers, so cross-origin requests are refused. */
 export function OPTIONS() {
   return new Response(null, {
     status: 204,
@@ -26,22 +24,7 @@ export function OPTIONS() {
   });
 }
 
-/** Proxy external .vtt subtitle files (CORS) so `<SubtitleOverlay>` can load
- *  them. Some hosting CDNs (e.g. hls.dramahot.top for hianime's ZokoAnime
- *  server) gate the .vtt behind the same `Referer` as the video stream and 403
- *  without it. Accept an optional `referer` param (mirroring /api/stream) and
- *  forward it upstream — the browser cannot set Referer cross-origin, so this
- *  is the only way the subtitle fetch can carry it.
- *
- *  SECURITY: same SSRF exposure as /api/stream — `url` is caller-controlled,
- *  so it goes through `lib/api/proxy-guard.ts` (scheme + private/DNS checks)
- *  with every redirect hop re-validated, and `referer` is sanitized. No
- *  wildcard CORS: all consumers load this same-origin, so `ACAO: *` would only
- *  expose an open relay. The body stays `text/vtt` (never HTML), so a hostile
- *  upstream payload is inert in this response. */
 export async function GET(req: NextRequest) {
-  // SEC-01: rate-limit the subtitle entry point (open-relay abuse surface).
-  // Subtitles are fetched rarely per session; 60/60s per client is generous.
   const rl = await checkRateLimit(clientKey(req, "subtitle"), DEFAULT_SUBTITLE_LIMIT);
   if (!rl.allowed) {
     return new Response("Too many requests", {
@@ -74,8 +57,6 @@ export async function GET(req: NextRequest) {
 
   if (!res.ok) return new Response(`Upstream ${res.status}`, { status: res.status });
 
-  // SEC-02: bound the subtitle body (text/vtt is small). Reject rather than
-  // buffer an oversized upstream into memory.
   if (!withinDeclaredSize(res.headers.get("content-length"), MAX_SUBTITLE_BYTES)) {
     res.body?.cancel().catch(() => {});
     return new Response("Subtitle too large", { status: 413 });

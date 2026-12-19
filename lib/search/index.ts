@@ -1,9 +1,5 @@
 import type { AnimeCardModel } from "@/lib/providers/types";
 
-/**
- * Minimal card shape needed by local command-palette index.
- * Kept tiny so the cached payload stays cheap.
- */
 export type SearchIndexEntry = Pick<
   AnimeCardModel,
   "id" | "title" | "jname" | "poster" | "type" | "episodes" | "score"

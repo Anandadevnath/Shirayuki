@@ -26,9 +26,8 @@ test("rejects a sequential run", () => {
 });
 
 test("rejects a short single-class password", () => {
-  assert.equal(checkPasswordStrength("lowercase").ok, false); // 9 chars, one class
+  assert.equal(checkPasswordStrength("lowercase").ok, false);
   assert.equal(checkPasswordStrength("12345678").ok, false);
-  // A long single-class password IS allowed (length substitutes for variety).
   assert.equal(checkPasswordStrength("lowercaseonly").ok, true);
 });
 
@@ -39,7 +38,6 @@ test("accepts a reasonable mixed password", () => {
 
 test("sign-in failure is constant regardless of email existence (no enumeration)", () => {
   assert.deepEqual(authFailure(), { error: GENERIC_AUTH_ERROR });
-  // The generic message must NOT reveal which field was wrong.
   assert.equal(/not found|no account|incorrect password/i.test(GENERIC_AUTH_ERROR), false);
 });
 

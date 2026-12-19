@@ -3,9 +3,6 @@
 import { LayoutGrid, List } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
-/** Grid ↔ List switch. Two `aria-pressed` buttons in a labelled group so a
- *  screen reader announces the active view; the border/bg swap mirrors the
- *  site's active-chip treatment (Pagination / AlphabetNav). */
 export function ViewToggle({
   view,
   onChange,

@@ -4,16 +4,6 @@ import { RailShell } from "@/components/common/RailShell";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { cn } from "@/lib/utils/cn";
 
-/**
- * Deduped cast display, rendered through the shared `RailShell` (masked scroll
- * + chevrons) with the SAME fixed-width card as `VoiceActorRail` (`w-36 sm:w-40`)
- * so the two cast rails read as one visual family — previously this used a
- * responsive grid whose posters grew much larger than the VA cards.
- *
- * Each card reveals the voice actor(s) on hover/focus and rests visible on
- * touch / reduced-motion (the exact `[@media(pointer:coarse)]` + `motion-reduce:`
- * pattern AnimeCard uses). Server-rendered — no per-card JS.
- */
 function Portrait({ src, alt, fallback }: { src: string | null; alt: string; fallback: "role" | "mic" }) {
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[0.5rem] bg-surface-2 ring-1 ring-line">
@@ -56,7 +46,6 @@ export function CharacterCarousel({
             <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1 group-focus-within:-translate-y-1">
               <Portrait src={c.poster} alt={c.name ?? "Character"} fallback="role" />
 
-              {/* Bottom scrim carries the name + the reveal row */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
@@ -72,8 +61,6 @@ export function CharacterCarousel({
                   </span>
                 )}
 
-                {/* VA reveal — hover/focus on fine pointers, rest-visible on
-                    touch + reduced motion. */}
                 {primary && (
                   <div
                     className={cn(
@@ -90,7 +77,6 @@ export function CharacterCarousel({
                 )}
               </div>
 
-              {/* Frost focus ring */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"

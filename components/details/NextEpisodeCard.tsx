@@ -1,20 +1,6 @@
 import { CalendarClock } from "lucide-react";
 import type { ScheduleItem } from "@/lib/providers/types";
 
-/**
- * Compact "Next episode" strip for currently-airing titles. Rendered INSIDE
- * the Anime Info sidecar (a contextual state line, not a full-width banner),
- * so it reads as part of the title's info rather than a stranded section.
- *
- * The provider's schedule has two shapes:
- *  - `week[].items` carry a real `episodeNumber` (e.g. "Episode 164") + airTime;
- *  - `airing[]` carry only a `weekday` (no episode number / air time).
- *
- * We therefore only show what actually exists: the episode number when present,
- * else just "Airs {weekday}". The title's own status is intentionally NOT
- * echoed here — it is already shown as the Status row directly above, so
- * repeating it (the old behaviour) was noise.
- */
 export function NextEpisodeCard({ item }: { item: ScheduleItem | null }) {
   if (!item) return null;
 
@@ -22,7 +8,6 @@ export function NextEpisodeCard({ item }: { item: ScheduleItem | null }) {
   const day = item.weekday ?? null;
   const when = [day, item.airTime].filter(Boolean).join(" · ");
 
-  // Nothing meaningful to say beyond a bare status → render nothing.
   if (!hasEpisode && !when) return null;
 
   return (

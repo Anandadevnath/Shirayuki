@@ -21,9 +21,6 @@ export default async function SearchPage({ searchParams }: SP) {
   return (
     <div className="flex flex-col gap-[var(--space-header)]">
       <PageHeader title="Search" />
-      {/* Refined focus state: the field's border warms to frost and the
-          surface lifts on a soft, colourless shadow while typing — CSS-only,
-          no JS, works with autofill. */}
       <form
         action="/search"
         className="flex items-center gap-2 rounded-md border border-line bg-surface/60 px-4 transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-frost/50 focus-within:shadow-[var(--shadow-soft)]"
@@ -57,7 +54,6 @@ async function Results({ query, page }: { query: string; page: number }) {
 
   return (
     <>
-      {/* h2 so the outline runs h1 → h2 → card h3s. */}
       <h2 className="mb-4 text-sm font-normal text-muted">
         Results for <span className="text-snow">“{query}”</span>
       </h2>

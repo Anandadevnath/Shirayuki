@@ -1,21 +1,5 @@
 "use client";
 
-/**
- * Watch-page player toolbar (AnimeKai-inspired, Shirayuki identity). A compact
- * control strip ABOVE the player frame:
- *
- *   Expand · Focus · AutoNext · AutoPlay · AutoSkip · Prev · Next · Edit List · Report
- *
- * Responsibilities are deliberately thin: it drives LAYOUT (expand/focus) and
- * edits the EXISTING persisted prefs (`usePrefs`) that the Player already reads
- * (autoPlayNext / autoSkipIntro+Outro). Playback itself stays in the Player —
- * this toolbar never touches the video element, so a control click can never
- * accidentally start/stop playback.
- *
- * Download is intentionally absent: the upstream provider exposes no download
- * endpoint, so no control is shown (never a fake action).
- */
-
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -27,7 +11,7 @@ import { useReducedMotionSSR } from "@/lib/utils/useReducedMotion";
 import { cn } from "@/lib/utils/cn";
 import { WatchlistMenu } from "@/components/watch/WatchlistMenu";
 
-export interface PlayerToolbarProps {
+interface PlayerToolbarProps {
   anime: {
     id: string;
     title: string;
@@ -37,12 +21,8 @@ export interface PlayerToolbarProps {
   };
   prevHref: string | null;
   nextHref: string | null;
-  /** Whether the current source exposes intro/outro timings. When false the
-   *  AutoSkip toggle is shown disabled with an explanation — never a fake. */
   skipAvailable: { intro: boolean; outro: boolean };
-  /** Opens the report dialog owned by the page (single dialog instance). */
   onReport: () => void;
-  /** Expand/focus are owned by the page (layout lives there). */
   expanded: boolean;
   onToggleExpand: () => void;
   focus: boolean;
@@ -110,11 +90,6 @@ export function PlayerToolbar({
     return "none";
   });
 
-  // Re-derive the cycle label whenever the store changes (e.g. the Player's
-  // own settings menu toggles the same flags — the toolbar must not disagree).
-  // Clamp to what the SOURCE supports so the label never claims a skip range
-  // that has no timestamps (e.g. a stored "both" on an intro-only source shows
-  // "Skip Intro").
   useEffect(() => {
     const intro = prefs.autoSkipIntro && skipAvailable.intro;
     const outro = prefs.autoSkipOutro && skipAvailable.outro;
@@ -125,8 +100,6 @@ export function PlayerToolbar({
   }, [prefs.autoSkipIntro, prefs.autoSkipOutro, skipAvailable.intro, skipAvailable.outro]);
 
   const cycleAutoSkip = useCallback(() => {
-    // Build the list of states the SOURCE actually supports, so the control can
-    // never enable a skip for a range that has no timestamps.
     const canIntro = skipAvailable.intro;
     const canOutro = skipAvailable.outro;
     const states: ("none" | "intro" | "outro" | "both")[] = ["none"];
@@ -153,7 +126,6 @@ export function PlayerToolbar({
     <div
       className={cn(
         "flex flex-wrap items-center gap-1.5",
-        // Fade the strip while focus mode is active so the player is the hero.
         focus && "opacity-40 transition-opacity duration-300 hover:opacity-100",
         reduced && "transition-none",
       )}

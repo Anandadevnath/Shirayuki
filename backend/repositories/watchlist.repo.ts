@@ -1,7 +1,3 @@
-/**
- * Watchlist data access (§6). Prisma wrapper behind a narrow interface.
- */
-
 import type { PrismaClient } from "@/lib/db";
 
 export type WatchlistStatus = "WATCHING" | "PLANNING" | "COMPLETED" | "ON_HOLD" | "DROPPED";

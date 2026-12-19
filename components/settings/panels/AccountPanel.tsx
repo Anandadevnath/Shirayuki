@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { api, type PublicSettings } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
-import { Field, TextInput, Panel, PrimaryButton, SaveIndicator, DisabledNotice } from "../primitives";
+import { Field, TextInput, Panel, PrimaryButton, SaveIndicator } from "../primitives";
 
 export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
   const { update } = useSession();
@@ -50,12 +50,9 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
     if (res.ok) {
       setState("saved");
       await ctx.reloadSettings();
-      // Mint a fresh JWT so the nav's account affordance shows the new
-      // name/avatar immediately (JWT session strategy + SessionProvider).
       try {
         await update({ name: form.displayName || null, image: form.avatarUrl || null });
       } catch {
-        /* profile is already saved server-side */
       }
       setTimeout(() => setState("idle"), 1500);
     } else {
@@ -108,7 +105,6 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
   );
 }
 
-/** Sign out of the current session. */
 function SessionPanel() {
   const [busy, setBusy] = useState(false);
   return (
@@ -147,7 +143,6 @@ function SignInForm() {
         return;
       }
     }
-    // Auth.js credentials sign-in (same-origin; CSRF token fetched by Auth.js).
     const csrfRes = await fetch("/api/auth/csrf", { credentials: "same-origin" });
     const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
     const params = new URLSearchParams({ email, password, csrfToken, callbackUrl: "/settings?tab=account" });
@@ -213,4 +208,3 @@ function SignInForm() {
   );
 }
 
-export { DisabledNotice };

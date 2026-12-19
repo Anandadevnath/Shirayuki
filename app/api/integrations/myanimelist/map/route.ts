@@ -6,10 +6,6 @@ import { errorResponse, ok, requireDb, getDb } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/**
- * POST /api/integrations/myanimelist/map — confirm a candidate mapping.
- * A conflicting verified malId surfaces as 409 (MAPPING_CONFLICT).
- */
 export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;

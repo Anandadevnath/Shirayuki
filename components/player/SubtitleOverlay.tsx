@@ -7,33 +7,9 @@ interface SubtitleOverlayProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   src: string | null;
   visible: boolean;
-  /**
-   * Whether the player chrome (scrubber + buttons) is currently visible.
-   * When true, the overlay lifts higher to keep the cue out of the
-   * control strip. Mirrors the `showUI` state from Player.tsx.
-   */
   controlsVisible?: boolean;
 }
 
-/**
- * Custom subtitle overlay. Replaces the browser's default <track> rendering
- * because WebKit/Blink paints a default black background on `::cue` that
- * `background: transparent` cannot override. We fetch the VTT, parse it,
- * and render the active cue as a React node — so we have full control over
- * the typography and there is no opaque wrapper behind the text.
- *
- * Positioning model (anime-streaming convention, matches Netflix/Crunchyroll):
- *   - anchored with `bottom: <pct>%` so it scales with player height
- *   - lifts upward when controls are visible (clears scrubber + button row)
- *   - safe-area aware on mobile (notch / home-indicator inset)
- *
- * Typography:
- *   - 1.35rem (≈ 21.6px) at desktop, 1.5rem on mobile — large enough to
- *     read at typical viewing distance without overwhelming the frame
- *   - layered text-shadow for legibility on any frame; no opaque wrapper
- *   - max-width clamped at 80% of player width so multi-line dialogue wraps
- *     naturally without stretching edge-to-edge
- */
 export function SubtitleOverlay({
   videoRef,
   src,
@@ -43,7 +19,6 @@ export function SubtitleOverlay({
   const [cues, setCues] = useState<VttCue[]>([]);
   const [active, setActive] = useState<VttCue | null>(null);
 
-  // Load + parse the VTT when src changes.
   useEffect(() => {
     if (!src) {
       setCues([]);
@@ -59,7 +34,6 @@ export function SubtitleOverlay({
         if (cancelled) return;
         setCues(parseVtt(text));
       } catch {
-        // swallow — overlay stays empty, no console noise
       }
     })();
     return () => {
@@ -67,8 +41,6 @@ export function SubtitleOverlay({
     };
   }, [src]);
 
-  // Sync active cue to playhead via requestAnimationFrame, not timeupdate
-  // (timeupdate fires ~4Hz, which causes visible lag on subtitle cuts).
   useEffect(() => {
     if (!visible || !cues.length) {
       setActive(null);
@@ -89,13 +61,6 @@ export function SubtitleOverlay({
 
   if (!visible || !active) return null;
 
-  // Anime-player positioning: cue sits very close to the bottom edge —
-  // matches MPV / VLC / fansub release convention. The default `bottom`
-  // is a small fixed offset above the control bar; when controls appear
-  // (hover), the cue slides up just enough to clear the scrubber.
-  //
-  //   controls hidden → ~32px above bottom (tight to frame)
-  //   controls visible → ~96px above bottom (clears scrubber + buttons)
   const bottomOffset = controlsVisible ? 96 : 32;
 
   return (

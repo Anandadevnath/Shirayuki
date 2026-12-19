@@ -4,7 +4,6 @@ import { errorResponse, requireDb, disabled } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/** GET /api/integrations/myanimelist/connect — 302 to MAL's authorize page. */
 export async function GET() {
   const guard = requireDb();
   if (guard) return guard;

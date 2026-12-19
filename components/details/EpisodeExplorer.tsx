@@ -9,14 +9,6 @@ import { cn } from "@/lib/utils/cn";
 
 const RANGE = 100;
 
-/**
- * Episode explorer — range selector (ranges of 100) + search + paged episode
- * cards. Only the CURRENT range is mounted; a 1000+ episode title never
- * renders more than 100 nodes at once. Per-episode thumbnails / durations /
- * sub-dub flags are deliberately absent because the provider does not return
- * them — the card shows the number, the (always "Episode N") title and a play
- * affordance only.
- */
 export function EpisodeExplorer({
   animeId,
   episodes,
@@ -42,8 +34,6 @@ export function EpisodeExplorer({
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ranges[range]?.items ?? [];
-    // Search spans the whole list (not just the current range) and is capped
-    // so a broad query can't mount thousands of nodes.
     return episodes
       .filter((e) => String(e.number).includes(q) || (e.title ?? "").toLowerCase().includes(q))
       .slice(0, RANGE);

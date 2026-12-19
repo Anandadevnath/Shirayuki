@@ -1,16 +1,3 @@
-/**
- * MyAnimeList OAuth. Authorization-code flow **with PKCE (plain)** — MAL
- * requires a `code_verifier` on exchange. The verifier is generated per-flow and
- * sealed (encrypted) into the same httpOnly state cookie as the user id, so it
- * survives the redirect without server-side session state.
- *
- * Tokens are AES-256-GCM encrypted at rest with TOKEN_ENCRYPTION_KEY. MAL issues
- * a refresh token, so an expired access token is refreshed in place rather than
- * forcing a reconnect (unlike AniList).
- *
- * MyAnimeList is a LINKED connection, never a login identity.
- */
-
 import { cookies } from "next/headers";
 import type { TrackerRepo, TrackerConnectionRecord } from "../../../repositories/tracker.repo.ts";
 import { buildAuthorizeUrl, exchangeCode, refreshAccessToken } from "./mal.client.ts";
@@ -18,9 +5,9 @@ import { encryptSecret, decryptSecret, newOpaqueToken } from "../../../utils/cry
 import { getCapabilities } from "../../../config/capabilities.ts";
 
 const STATE_COOKIE = "shirayuki_mal_oauth";
-const COOKIE_MAX_AGE = 10 * 60; // 10 min to complete the flow
+const COOKIE_MAX_AGE = 10 * 60;
 
-export interface MalOAuthConfig {
+interface MalOAuthConfig {
   clientId: string;
   clientSecret: string;
   redirectUri: string;
@@ -43,14 +30,9 @@ export function readMalOAuthConfig(
 interface OAuthStatePayload {
   userId: string;
   nonce: string;
-  /** PKCE verifier — for `plain` it is also the challenge sent to MAL. */
   codeVerifier: string;
 }
 
-/**
- * Begin the flow: seal the user id + PKCE verifier in a state cookie and return
- * the MAL authorize URL. `plain` challenge → code_challenge == code_verifier.
- */
 export async function beginAuthorization(
   config: MalOAuthConfig,
   userId: string,
@@ -78,12 +60,11 @@ export async function beginAuthorization(
   });
 }
 
-export interface CallbackResult {
+interface CallbackResult {
   userId: string;
   connection: TrackerConnectionRecord;
 }
 
-/** Complete the flow: validate state, exchange the code (with PKCE), store tokens. */
 export async function completeAuthorization(
   config: MalOAuthConfig,
   repo: TrackerRepo,
@@ -128,11 +109,6 @@ export async function completeAuthorization(
   return { userId: payload.userId, connection };
 }
 
-/**
- * Return a usable access token, refreshing in place when expired. MAL's access
- * token is short-lived (~1 month) and a refresh token is available, so an expiring
- * token is renewed rather than forcing a reconnect.
- */
 export async function getValidAccessToken(
   config: MalOAuthConfig,
   repo: TrackerRepo,

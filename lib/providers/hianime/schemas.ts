@@ -1,15 +1,8 @@
 import { z } from "zod";
 
-/**
- * Schemas for RAW v2 provider responses. Kept permissive on purpose — the API is
- * heavily nullable and shape-drifting. We validate the envelope + the fields we
- * actually consume, and let unknown keys pass through.
- */
-
 const num = z.number().nullable().optional();
 const str = z.string().nullable().optional();
 
-/** A card from any browse surface (.flw-item / ranked item / spotlight slide). */
 export const rawCard = z
   .object({
     id: str,
@@ -32,22 +25,16 @@ export const rawCard = z
     url: str,
   })
   .passthrough();
-export type RawCard = z.infer<typeof rawCard>;
 
-/** Home payload: keyed buckets instead of the old flat rails. */
 export const homeData = z
   .object({
     spotlight: z.array(rawCard).default([]),
     trending: z.array(rawCard).default([]),
-    // Record e.g. { "Top Airing": [...], "Most Popular": [...], "Most Favorite": [...], "Latest Completed": [...] }
     featured: z.record(z.array(rawCard)).default({}),
-    // Record e.g. { day: [...], week: [...], month: [...] } — ranked top-viewed lists.
     topViewed: z.record(z.array(rawCard)).default({}),
-    // Record e.g. { "Latest Episode": [...], "New On HiAnime": [...], "Top Upcoming": [...] }
     sections: z.record(z.array(rawCard)).default({}),
   })
   .passthrough();
-export type HomeData = z.infer<typeof homeData>;
 
 export const detailData = z
   .object({
@@ -74,7 +61,6 @@ export const detailData = z
     status: str,
     duration: str,
     malScore: num,
-    // Sibling titles in the same franchise (prequel / sequel / movie).
     relations: z.array(rawCard).default([]),
   })
   .passthrough();
@@ -100,7 +86,6 @@ export const episodesData = z
       .default([]),
   })
   .passthrough();
-export type EpisodesData = z.infer<typeof episodesData>;
 
 const rawServer = z
   .object({ name: str, serverId: str, category: str, embed: str, hash: str })
@@ -115,7 +100,6 @@ export const serversData = z
       .partial(),
   })
   .passthrough();
-export type ServersData = z.infer<typeof serversData>;
 
 const rawTrack = z
   .object({
@@ -154,7 +138,7 @@ export const sourcesData = z
   .passthrough();
 export type SourcesData = z.infer<typeof sourcesData>;
 
-export const paginationData = z
+const paginationData = z
   .object({
     currentPage: z.number().default(1),
     totalPages: z.number().default(1),
@@ -169,7 +153,6 @@ export const listData = z
     results: z.array(rawCard).default([]),
   })
   .passthrough();
-export type ListData = z.infer<typeof listData>;
 
 export const suggestionData = z
   .object({
@@ -178,10 +161,6 @@ export const suggestionData = z
   })
   .passthrough();
 
-/** Schedule payload — premiere-derived calendar + airing/upcoming lists.
- *  Self-contained (not reusing rawCard) because schedule items add
- *  detail-page fields (status / aired / premiereDate / weekday / isUpcoming)
- *  that have different nullability than card surfaces. */
 const scheduleItem = z
   .object({
     id: str,
@@ -193,7 +172,6 @@ const scheduleItem = z
     aired: str,
     premiereDate: str,
     weekday: str,
-    // Present on the real theme "Estimated Schedule" day payloads.
     airTime: str,
     episodeNumber: str,
     isUpcoming: z.boolean().optional(),
@@ -216,11 +194,9 @@ export const scheduleData = z
   .passthrough();
 export type ScheduleData = z.infer<typeof scheduleData>;
 
-/** Standard envelope: { success, data } */
 export const envelope = <T extends z.ZodTypeAny>(data: T) =>
   z.object({ success: z.boolean().optional(), data });
 
-/** One entry in the franchise timeline (seasons + movies). */
 export const seasonData = z
   .object({
     id: str,
@@ -248,9 +224,6 @@ export const seasonsData = z
     seasons: z.array(seasonData).default([]),
   })
   .passthrough();
-export type SeasonsData = z.infer<typeof seasonsData>;
-
-/* ── /art bundle ─────────────────────────────────────────────────────────── */
 
 const artItemData = z.object({ id: str, slug: str, poster: str, title: str }).passthrough();
 
@@ -274,7 +247,6 @@ const animeArtSummary = z
   .object({ id: str, slug: str, title: str, jname: str, poster: str, description: str })
   .passthrough();
 
-/** Studio / producer credit row (`artists[]` and `company`). */
 const staffCreditData = z
   .object({ name: str, slug: str, kind: str, url: str })
   .passthrough();
@@ -291,8 +263,5 @@ export const artData = z
   })
   .passthrough();
 export type ArtData = z.infer<typeof artData>;
-export type ArtItemData = z.infer<typeof artItemData>;
 export type CharacterItemData = z.infer<typeof characterItemData>;
-export type VoiceActorItemData = z.infer<typeof voiceActorData>;
-export type AnimeArtSummaryData = z.infer<typeof animeArtSummary>;
 export type StaffCreditData = z.infer<typeof staffCreditData>;

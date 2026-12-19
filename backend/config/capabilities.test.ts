@@ -74,7 +74,6 @@ test("public MyAnimeList mirrors the AniList contract", () => {
   const noKey = getPublicCapabilities({
     MAL_CLIENT_ID: "id",
     MAL_CLIENT_SECRET: "secret",
-    // no TOKEN_ENCRYPTION_KEY → tokens can't be stored
   });
   assert.deepEqual(noKey.myanimelist, { configured: false });
 });
@@ -83,7 +82,6 @@ test("public AniList is not ready when tokens cannot be encrypted", () => {
   const pub = getPublicCapabilities({
     ANILIST_CLIENT_ID: "id",
     ANILIST_CLIENT_SECRET: "secret",
-    // no TOKEN_ENCRYPTION_KEY
   });
   assert.deepEqual(pub.anilist, { configured: false });
 });

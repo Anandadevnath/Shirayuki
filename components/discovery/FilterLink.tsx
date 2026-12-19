@@ -1,30 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { usePopover } from "@/lib/utils/usePopover";
 
-/** A popover trigger whose panel is a grid of checkbox rows.
- *
- *  Used for the discovery bar's Genre control. It is a CONTROLLED multi-select:
- *  toggling a row updates the caller's selection and KEEPS THE PANEL OPEN, so
- *  several genres can be picked; nothing here navigates or fetches. The caller
- *  (the board) applies the draft when its Filter button is pressed. The trigger
- *  summarises the selection ("Genre", "Action", or "3 genres").
- *
- *  Genre rows are real `<input type="checkbox">`s (visually hidden behind the
- *  shared checkbox affordance), matching the Type facet so the two controls
- *  cannot drift.
- */
-export interface FilterLinkProps {
-  /** Trigger label, e.g. "Genre". */
+interface FilterLinkProps {
   label: string;
   options: { slug: string; name: string }[];
-  /** selected slugs */
   value: string[];
-  /** toggle handler — the component reports the full next selection */
   onChange: (value: string[]) => void;
-  /** include an "All" row that clears the selection */
   allLabel?: string;
   className?: string;
 }
@@ -37,9 +22,7 @@ export function FilterLink({
   allLabel,
   className,
 }: FilterLinkProps) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { open, setOpen, rootRef, triggerRef } = usePopover();
   const panelId = useId();
 
   const selected = new Set(value);
@@ -50,25 +33,6 @@ export function FilterLink({
       return options.find((o) => o.slug === value[0])?.name ?? label;
     return `${value.length} genres`;
   })();
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   const toggle = (slug: string) => {
     if (selected.has(slug)) onChange(value.filter((s) => s !== slug));
@@ -162,7 +126,6 @@ export function FilterLink({
   );
 }
 
-/** The custom check indicator drawn over the visually-hidden checkbox. */
 function Box({ checked }: { checked: boolean }) {
   return (
     <span

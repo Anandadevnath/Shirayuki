@@ -14,9 +14,6 @@ const PERIODS = [
 
 type PeriodKey = (typeof PERIODS)[number]["key"];
 
-/** Top 10 glass panel with Today/Week/Month tabs. Every period always shows;
- *  an empty period gets a friendly placeholder instead of vanishing, so the
- *  "Today" tab is never missing even when the upstream returns no day list. */
 export function Top10Tabs({ buckets }: { buckets: Top10Buckets }) {
   const counts = useMemo(
     () =>
@@ -29,8 +26,6 @@ export function Top10Tabs({ buckets }: { buckets: Top10Buckets }) {
 
   const items = buckets[active] ?? [];
 
-  // Gliding indicator — measured from the real tab buttons so the bar
-  // travels between labels instead of fading per tab.
   const { bindTrack, bindBtn, barStyle } = useTabIndicator(active);
 
   return (
@@ -70,8 +65,6 @@ export function Top10Tabs({ buckets }: { buckets: Top10Buckets }) {
         aria-label={`Top 10 ${active}`}
         className="mt-3 flex flex-col gap-1"
       >
-        {/* key by period → a short settle on swap; height stays data-driven
-            (no fixed panel height) and reduced-motion flattens the motion */}
         <div key={active} className="tab-swap flex flex-col gap-1">
           {items.length > 0 ? (
             items.map((a) => <RankRow key={a.id} anime={a} />)

@@ -30,7 +30,6 @@ export function DataPanel({ ctx }: { ctx: SettingsContext }) {
     try {
       const text = await file.text();
       const payload = JSON.parse(text);
-      // Phase 1: preview (writes nothing).
       const res = await api.post<{ previewToken: string; changeSet: ChangeSet }>("/api/import/preview", payload);
       if (!res.ok || !res.data) {
         setError(res.error ?? "Could not preview this file.");
@@ -48,8 +47,6 @@ export function DataPanel({ ctx }: { ctx: SettingsContext }) {
     if (!preview) return;
     setBusy(true);
     setError(null);
-    // Phase 2: apply (single transaction). The payload is re-sent so the server
-    // can verify it matches what was previewed.
     const res = await api.post<{ applied: boolean }>("/api/import/apply", {
       previewToken: preview.token,
       payload: preview.payload,

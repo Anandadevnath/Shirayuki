@@ -4,7 +4,6 @@ import { errorResponse, ok, requireDb, getDb } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/** POST /api/integrations/anilist/sync/retry — re-open failed jobs. */
 export async function POST() {
   const guard = requireDb();
   if (guard) return guard;

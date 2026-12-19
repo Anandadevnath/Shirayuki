@@ -1,12 +1,3 @@
-/**
- * AniList sync service. Turns a claimed SyncJob into an AniList GraphQL call.
- *
- * Rules: read the verified mapping, push ONLY status + progress, never
- * downgrade a terminal status automatically, never report success unless
- * AniList confirms it (the client throws on a GraphQL error), and never touch
- * score/notes/private flags.
- */
-
 import type { PrismaClient } from "@/lib/db";
 import type { ClaimableJob, JobProcessor } from "../../../jobs/sync-queue.ts";
 import { createTrackerRepo } from "../../../repositories/tracker.repo.ts";
@@ -15,7 +6,7 @@ import { getValidAccessToken, readAniListOAuthConfig } from "./anilist.oauth.ts"
 import { resolveForBookmark } from "./anilist.bookmark.ts";
 import { shouldApplyAutoStatus, buildProgressSnapshot, type AppStatus, type AniListStatus } from "./anilist.status.ts";
 
-export class SyncError extends Error {
+class SyncError extends Error {
   readonly retryable: boolean;
   constructor(message: string, retryable: boolean) {
     super(message);
@@ -24,7 +15,6 @@ export class SyncError extends Error {
   }
 }
 
-/** Build the processor that drains the queue, bound to the DB + AniList config. */
 export function createAniListSyncProcessor(db: PrismaClient): JobProcessor {
   return {
     async process(job: ClaimableJob): Promise<void> {
@@ -69,7 +59,6 @@ export function createAniListSyncProcessor(db: PrismaClient): JobProcessor {
   };
 }
 
-/** Push one title's status + progress to AniList. */
 async function runProgressSync(db: PrismaClient, accessToken: string, mappingId: string, userId: string): Promise<void> {
   const mapping = await db.animeMapping.findUnique({
     where: { id: mappingId },
@@ -87,8 +76,6 @@ async function runProgressSync(db: PrismaClient, accessToken: string, mappingId:
 
   const desired = buildProgressSnapshot(entry.status as AppStatus, entry.watchedEpisodes);
 
-  // Terminal-status protection requires AniList's current value; we fetch it so
-  // an automatic "CURRENT" never overwrites a user's COMPLETED/DROPPED/PAUSED.
   if (entry.statusSource !== "MANUAL") {
     const current = await getCurrentStatus(accessToken, mapping.anilistId);
     if (!shouldApplyAutoStatus(current, desired.status, false)) return;
@@ -102,7 +89,6 @@ async function runProgressSync(db: PrismaClient, accessToken: string, mappingId:
   });
 }
 
-/** Best-effort read of the current AniList status for a media id. */
 async function getCurrentStatus(accessToken: string, mediaId: number): Promise<AniListStatus | null> {
   try {
     const { getListEntry } = await import("./anilist.client.ts");
@@ -113,11 +99,6 @@ async function getCurrentStatus(accessToken: string, mediaId: number): Promise<A
   }
 }
 
-/**
- * Push every watchlist entry that has a verified mapping. Bounded concurrency.
- * Bounded per invocation: jobs re-enqueue, so a huge list is spread across
- * drains rather than one unbounded pass.
- */
 const FULL_SYNC_MAX = 25;
 
 async function runFullSync(db: PrismaClient, accessToken: string, userId: string): Promise<void> {
@@ -134,9 +115,6 @@ async function runFullSync(db: PrismaClient, accessToken: string, userId: string
     select: { providerId: true, anilistId: true },
   });
 
-  // Sweep: bookmarked titles that have no verified mapping yet (e.g. bookmarked
-  // before AniList was connected) get resolved now, so "Sync now" picks them up
-  // instead of silently skipping them.
   const mappedIds = new Set(mappings.map((m) => m.providerId));
   const unmapped = entries.filter((e) => !mappedIds.has(e.animeId)).slice(0, FULL_SYNC_MAX);
   if (unmapped.length > 0) {
@@ -185,4 +163,3 @@ async function recordEvent(
   });
 }
 
-export type { AniListStatus };

@@ -6,24 +6,12 @@ import { errorResponse, fail, ok, requireDb, getDb } from "@/backend/services/ht
 
 export const runtime = "nodejs";
 
-/** Per-IP report limit. Reporting is unauthenticated by design, so this is the
- *  only guard against a loop/bot inserting unbounded rows. */
 const REPORT_LIMIT: RateLimitConfig = { limit: 15, windowSeconds: 3600 };
 
-/**
- * POST /api/report — submit a playback issue.
- *
- * Reporting is NOT account-gated: an anonymous visitor can report a broken
- * episode. When a session exists the report is attributed to the user;
- * otherwise it is stored with a null userId. Only a receipt id is returned —
- * the row is never echoed back. A success response is sent ONLY after the row
- * is persisted, so the UI never claims success without a real submission.
- */
 export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
 
-  // Per-IP limit — an unauthenticated writer must not be able to flood the table.
   const rl = await checkRateLimit(clientKey(req, "report"), REPORT_LIMIT);
   if (!rl.allowed) {
     return fail(429, "Too many reports. Try again later.", { retryAfterSeconds: rl.retryAfterSeconds });

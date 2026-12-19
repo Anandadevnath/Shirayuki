@@ -38,7 +38,6 @@ test("withTimeout surfaces a rejection as a typed failure", async () => {
 });
 
 test("withTimeout does not fire the timer after an early resolution", async () => {
-  // If the timer leaked, the process would stay alive; resolution must clear it.
   const res = await withTimeout(Promise.resolve("done"), 5, "clear");
   assert.deepEqual(res, { ok: true, data: "done" });
   await new Promise((r) => setTimeout(r, 15));
@@ -46,14 +45,13 @@ test("withTimeout does not fire the timer after an early resolution", async () =
 });
 
 test("withTimeout settles once even if the underlying promise rejects after the deadline", async () => {
-  // The render must not observe a late rejection or a second settle.
   let reject!: (e: Error) => void;
   const late = new Promise<never>((_, rej) => {
     reject = rej;
   });
   const res = await withTimeout(late, 15, "late");
   assert.equal(res.ok, false);
-  reject(new Error("arrived too late")); // must not throw / warn as unhandled
+  reject(new Error("arrived too late"));
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(true);
 });

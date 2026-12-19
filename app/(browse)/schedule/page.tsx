@@ -15,9 +15,6 @@ export const metadata: Metadata = {
 };
 
 export default async function SchedulePage() {
-  // The schedule is a heavy scrape (~7s cold). Bound it so the route always
-  // settles: on a stalled upstream the deadline resolves to a typed failure and
-  // the page renders its ErrorState instead of holding the skeleton forever.
   const res = await withTimeout(getSchedule(), 20_000, "schedule");
 
   if (!res.ok) {
@@ -33,9 +30,6 @@ export default async function SchedulePage() {
   const hasUpcoming = s.upcoming.length > 0;
   const hasAiring = s.airing.length > 0;
 
-  // Present the calendar in canonical Sat→Fri order (the provider does not
-  // guarantee bucket ordering), filling any missing weekday with an empty
-  // bucket so the marquee loop is always complete and balanced.
   const byDay = new Map(s.week.map((b) => [b.day, b.items]));
   const orderedWeek: ScheduleWeekday[] = WEEK_ORDER.map((day) => ({
     day,

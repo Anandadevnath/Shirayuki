@@ -13,7 +13,6 @@ export async function GET(req: NextRequest) {
     const user = await requireUser();
     const repo = createHistoryRepo(getDb());
 
-    // Single-episode resume lookup (player restore): ?episode=<opaque id>.
     const episodeId = new URL(req.url).searchParams.get("episode");
     if (episodeId) {
       const row = await repo.findEpisode(user.id, episodeId);

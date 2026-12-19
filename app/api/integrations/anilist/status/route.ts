@@ -6,7 +6,6 @@ import { errorResponse, ok, requireDb, getDb } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/** GET /api/integrations/anilist/status — connection + recent jobs. */
 export async function GET() {
   const guard = requireDb();
   if (guard) return guard;

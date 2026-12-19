@@ -3,7 +3,6 @@ import { requireDb, ok, errorResponse, getDb } from "@/backend/services/http";
 
 export const runtime = "nodejs";
 
-/** GET /api/integrations/anilist/sync/history — recent sync audit events. */
 export async function GET() {
   const guard = requireDb();
   if (guard) return guard;

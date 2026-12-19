@@ -6,7 +6,6 @@ import { errorResponse, requireDb, getDb } from "@/backend/services/http";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GET /api/settings/export — documented JSON bundle (settings, watchlist, history). */
 export async function GET() {
   const guard = requireDb();
   if (guard) return guard;

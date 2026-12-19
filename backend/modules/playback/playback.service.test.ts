@@ -98,7 +98,7 @@ test("a stale backwards write does not regress stored position", async () => {
   const repo = fakeHistoryRepo();
   const svc = createPlaybackService(repo, () => 5000);
   await svc.recordProgress(input({ positionSec: 900, updatedAt: 2000 }), 80);
-  await svc.recordProgress(input({ positionSec: 100, updatedAt: 1000 }), 80); // stale
+  await svc.recordProgress(input({ positionSec: 100, updatedAt: 1000 }), 80);
   assert.equal(repo.rows.get("u1:ep1")!.positionSec, 900);
 });
 
@@ -106,7 +106,7 @@ test("rewatch safety: same episode completed twice yields one state", async () =
   const repo = fakeHistoryRepo();
   const svc = createPlaybackService(repo, () => 5000);
   await svc.recordProgress(input({ positionSec: 1400 }), 80);
-  await svc.recordProgress(input({ positionSec: 5, updatedAt: 5000 }), 80); // user restarts
+  await svc.recordProgress(input({ positionSec: 5, updatedAt: 5000 }), 80);
   const row = repo.rows.get("u1:ep1")!;
   assert.equal(row.completed, true, "stays completed through a rewatch");
 });

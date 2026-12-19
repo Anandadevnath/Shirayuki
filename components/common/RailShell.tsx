@@ -4,17 +4,9 @@ import { useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SectionHeader } from "@/components/common/SectionHeader";
 
-/** Fade-out mask used at the rail's right edge so a partially-scrolled card
- *  reads as "more to come" instead of being chopped at the panel edge. */
 export const RAIL_FADE =
   "linear-gradient(to right, transparent 0, #000 6px, #000 calc(100% - 2.25rem), transparent 100%)";
 
-/**
- * The shared chrome every horizontally-scrolling rail uses: title + chevron
- * buttons + the masked scroll viewport. Pages pass their own children, so
- * each rail controls its card markup (poster, season, episode, …) without
- * duplicating the scroll logic.
- */
 export function RailShell({
   title,
   href,

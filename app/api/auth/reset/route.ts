@@ -1,9 +1,3 @@
-/**
- * Password reset — request + confirm. Both are GATED behind optional email
- * delivery: when it is unconfigured the request returns a 503 disabled state so
- * the UI shows "email delivery not configured" instead of a dead form (§3).
- */
-
 import { NextRequest } from "next/server";
 import { resetRequestSchema, resetConfirmSchema } from "@/backend/schemas";
 import { createAuthService } from "@/backend/modules/auth/auth.service";
@@ -21,7 +15,6 @@ function baseUrl(req: NextRequest): string {
   return new URL(req.url).origin;
 }
 
-/** POST /api/auth/reset — request a reset email. */
 export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
@@ -46,14 +39,12 @@ export async function POST(req: NextRequest) {
       const url = `${baseUrl(req)}/settings?tab=security&reset=${encodeURIComponent(result.token)}`;
       await getMailer().send(buildResetEmail(parsed.data.email, url));
     }
-    // Same response whether or not the email exists (no enumeration).
     return ok({ sent: true });
   } catch (err) {
     return errorResponse(err);
   }
 }
 
-/** PUT /api/auth/reset — confirm with a token and set a new password. */
 export async function PUT(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;

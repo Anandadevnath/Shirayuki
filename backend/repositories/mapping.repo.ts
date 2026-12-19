@@ -1,13 +1,3 @@
-/**
- * AnimeMapping data access. Handles the candidate/verified two-layer model and
- * surfaces the DB's partial-unique-index conflicts as typed errors.
- *
- * A mapping row is per-provider: ANILIST rows carry `anilistId`, MYANIMELIST
- * rows carry `malId`. The AniList helpers below are kept provider-scoped
- * (`provider: "ANILIST"`) so the working AniList path is unaffected; the MAL
- * module uses its own `malId`-keyed helpers (see mal.mapping.repo.ts).
- */
-
 import type { PrismaClient } from "@/lib/db";
 
 export type MappingStatus = "CANDIDATE" | "VERIFIED" | "REJECTED";
@@ -30,7 +20,6 @@ export interface MappingRecord {
   updatedAt: Date;
 }
 
-/** Raised when a verified write would violate a partial unique index. */
 export class MappingConflictError extends Error {
   readonly code = "MAPPING_CONFLICT";
   constructor(message: string) {
@@ -52,7 +41,6 @@ export async function listCandidates(db: PrismaClient, providerId: string): Prom
   })) as MappingRecord[];
 }
 
-/** Verified AniList ids for OTHER provider anime — blocks auto-verify conflicts. */
 export async function verifiedAniListIdsInUse(db: PrismaClient, excludeProviderId: string): Promise<Set<number>> {
   const rows = await db.animeMapping.findMany({
     where: { status: "VERIFIED", provider: "ANILIST", NOT: { providerId: excludeProviderId } },
@@ -61,7 +49,6 @@ export async function verifiedAniListIdsInUse(db: PrismaClient, excludeProviderI
   return new Set(rows.map((r) => r.anilistId).filter((v): v is number => v !== null));
 }
 
-/** Insert/replace a candidate row (unique providerId+anilistId). */
 export async function upsertCandidate(
   db: PrismaClient,
   data: {
@@ -75,17 +62,11 @@ export async function upsertCandidate(
 ): Promise<void> {
   await db.animeMapping.upsert({
     where: { providerId_anilistId: { providerId: data.providerId, anilistId: data.anilistId } },
-    // Never downgrade a verified row's scores via search.
     update: { confidence: data.confidence, score: data.score, anilistTitle: data.anilistTitle },
     create: { ...data, source: "SEARCH", status: "CANDIDATE" },
   });
 }
 
-/**
- * Bind a verified mapping. Relies on the two partial unique indexes; on a
- * violation surfaces a MappingConflictError so the UI can ask the user to
- * resolve an explicit conflict rather than silently overwriting.
- */
 export async function verifyMapping(
   db: PrismaClient,
   providerId: string,

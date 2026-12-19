@@ -14,7 +14,6 @@ import { errorResponse, fail, ok, requireDb, getDb } from "@/backend/services/ht
 
 export const runtime = "nodejs";
 
-/** POST /api/history/episode/watched — idempotent manual "mark watched". */
 export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
@@ -46,8 +45,6 @@ export async function POST(req: NextRequest) {
 
     if (result.newlyCompleted) {
       const settings = await createSettingsService(createSettingsRepo(db)).get(user.id);
-      // Ordered chain: watchlist update first, then enqueue the AniList sync that
-      // depends on it. Never awaited by the response.
       void (async () => {
         await createWatchlistService(createWatchlistRepo(db))
           .onCompleted(user.id, parsed.data.animeId, parsed.data.episodeNumber, settings.tracking.autoManageWatchlist)
@@ -58,7 +55,6 @@ export async function POST(req: NextRequest) {
           episodeNumber: parsed.data.episodeNumber,
           completionEventId: result.completionEventId,
         }).catch(() => {});
-        // ...and a MyAnimeList push for the same completion (no-op if unlinked).
         await enqueueMalCompletionSync(db, {
           userId: user.id,
           animeId: parsed.data.animeId,

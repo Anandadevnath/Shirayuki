@@ -1,15 +1,5 @@
-/**
- * Local-first "My List" watchlist. Mirrors lib/progress/local.ts: a JSON map in
- * localStorage, SSR-safe. Mutations dispatch a window event so any mounted
- * button can re-read its state without prop drilling.
- */
-
 import { isSafeStorageKey, parseStorageRecord, safeFiniteNumber } from "../storage/sanitize.ts";
 
-/** Watchlist statuses — mirrors the server enum
- *  (`backend/repositories/watchlist.repo.ts` → `WatchlistStatus`). The local
- *  store is the signed-out fallback; when signed in the same values are
- *  mirrored to `/api/watchlist`. */
 export type ListStatus = "WATCHING" | "PLANNING" | "COMPLETED" | "ON_HOLD" | "DROPPED";
 
 export const LIST_STATUSES: { value: ListStatus; label: string }[] = [
@@ -25,8 +15,6 @@ export interface ListEntry {
   title: string;
   poster: string | null;
   type: string | null;
-  /** Optional for backward compatibility — entries written before statuses
-   *  existed have none; `getStatus` treats a missing value as "WATCHING". */
   status?: ListStatus;
   totalEpisodes?: number | null;
   addedAt: number;
@@ -41,12 +29,6 @@ function coerceStatus(v: unknown): ListStatus | undefined {
 const KEY = "shirayuki:watchlist:v1";
 export const WATCHLIST_EVENT = "shirayuki:watchlist";
 
-/**
- * Read + sanitize the stored map. localStorage is untrusted input: corrupted
- * JSON, arrays, or non-object entries would otherwise be rendered verbatim
- * and crash React ("Objects are not valid as a React child"). Prototype-
- * polluting keys are dropped by parseStorageRecord().
- */
 function read(): Record<string, ListEntry> {
   if (typeof window === "undefined") return {};
   try {
@@ -80,7 +62,6 @@ function write(map: Record<string, ListEntry>) {
     localStorage.setItem(KEY, JSON.stringify(map));
     window.dispatchEvent(new CustomEvent(WATCHLIST_EVENT));
   } catch {
-    /* quota / private mode */
   }
 }
 
@@ -100,10 +81,7 @@ export function removeFromList(id: string) {
   write(map);
 }
 
-/** Add if absent, remove if present. Returns the new membership state. */
 export function toggleList(item: Omit<ListEntry, "addedAt">): boolean {
-  // `map[id] = {...}` on a `__proto__` id would reassign the object's
-  // prototype instead of creating an entry — refuse it outright.
   if (!isSafeStorageKey(item.id)) return false;
   const map = read();
   if (map[item.id]) {
@@ -116,7 +94,6 @@ export function toggleList(item: Omit<ListEntry, "addedAt">): boolean {
   return true;
 }
 
-/** The stored status for a title, or null when it is not on the list. */
 export function getStatus(id: string): ListStatus | null {
   if (!isSafeStorageKey(id)) return null;
   const entry = read()[id];
@@ -124,10 +101,6 @@ export function getStatus(id: string): ListStatus | null {
   return entry.status ?? "WATCHING";
 }
 
-/**
- * Set (or add with) a status for a title. Always SAVES the entry — this is the
- * "Edit List" action, so a status change also adds the title. Returns the entry.
- */
 export function setStatus(
   item: Omit<ListEntry, "addedAt" | "status">,
   status: ListStatus,

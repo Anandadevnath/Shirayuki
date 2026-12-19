@@ -25,14 +25,6 @@ import { groupVoiceActors } from "./cast";
 
 type Raw = z.infer<typeof rawCard>;
 
-/**
- * v2 → normalized model mappers. Cards carry only a numeric `id` plus a `url`
- * like https://hianime.at/one-piece-1 — the slug-id ("one-piece-1") is the path
- * the detail page actually serves, so our app ids USE the slug-id (not the bare
- * number). `/anime/<slug>-<id>` is exactly what the API's `/anime/:animeId`
- * resolves, which is why every card link keeps working end-to-end.
- */
-
 function slugId(r: Raw): string | null {
   const u = r.url;
   if (u) {
@@ -93,11 +85,11 @@ export function toSeasonItem(r: SeasonData): SeasonModel {
 }
 
 export function toDetail(d: DetailData): AnimeDetail {
-  const premiered = cleanStr(d.premiered); // e.g. "Winter 1999"
+  const premiered = cleanStr(d.premiered);
   const season = premiered ? premiered.split(/\s+/)[0] : null;
   const yearRaw = premiered ? (premiered.match(/(\d{4})/) || [])[1] : null;
   const year = yearRaw ? Number(yearRaw) : null;
-  const durationRaw = cleanStr(d.duration); // e.g. "24m"
+  const durationRaw = cleanStr(d.duration);
   const duration = durationRaw ? Number.parseInt(durationRaw, 10) || null : null;
 
   return {
@@ -131,7 +123,6 @@ export function toDetail(d: DetailData): AnimeDetail {
   };
 }
 
-/** A detail payload is "empty" (invalid id) when core fields are all null. */
 export function isEmptyDetail(d: { title?: string | null; poster?: string | null }): boolean {
   return !d.title && !d.poster;
 }
@@ -171,8 +162,6 @@ export function toSchedule(d: ScheduleData): ScheduleModel {
   };
 }
 
-/* ── /art bundle mappers ──────────────────────────────────────────────────── */
-
 function toCharacter(r: CharacterItemData): CharacterModel {
   const va = r.voiceActor;
   return {
@@ -203,13 +192,8 @@ function toStaffCredit(r: StaffCreditData, fallbackKind: "studio" | "producer"):
 }
 
 export function toArtBundle(d: ArtData): AnimeArtBundle {
-  // Collapse the repeated character rows (one per billed VA) into one card per
-  // character, collecting each character's full VA set. See dedupeCharacters.
   const characters = dedupeCharacters((d.characters ?? []).map(toCharacter));
 
-  // `artists[]` mixes studios + producers; dedupe exact name+kind pairs so a
-  // studio that is also credited as a producer keeps ONE row per role, while
-  // two distinct entities sharing a name across kinds (rare) both survive.
   const seen = new Set<string>();
   const staff: StaffCredit[] = [];
   for (const raw of d.artists ?? []) {
@@ -241,8 +225,6 @@ export function toArtBundle(d: ArtData): AnimeArtBundle {
     })),
     characters,
     charactersTotal: d.charactersTotal ?? (d.characters?.length ?? 0),
-    // Person-first cast view — one entry per unique VA across the deduped
-    // character rows (a VA can voice several characters).
     voiceActors: groupVoiceActors(characters),
     staff,
     company,

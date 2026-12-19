@@ -6,18 +6,6 @@ import { AlphabetNav } from "@/components/common/AlphabetNav";
 import { Pagination } from "@/components/common/Pagination";
 import { EmptyState, ErrorState } from "@/components/common/States";
 
-/**
- * Full-catalogue browse. AnimeX's azlist ignores the letter and returns the
- * entire library (~20k titles, ~342 pages) sorted by popularity, so we expose
- * it as a single paginated "Browse all" surface. The letter strip is honest
- * navigation to the same catalogue, not a filter — see `AlphabetNav`.
- *
- * This page owns its hero and shows the raw catalogue listing, so the shared
- * `DiscoveryBoard` is rendered WITHOUT its header (`showHeader={false}`), its
- * collection/Status switcher (`showCollection={false}`) or its filter toolbar
- * (`showToolbar={false}`). The letter strip + pagination are the only controls.
- */
-
 type Props = {
   params: Promise<{ letter: string }>;
   searchParams: Promise<{ page?: string }>;
@@ -37,11 +25,8 @@ export default async function BrowsePage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col">
-      {/* ── Hero + alphabet, one centred block ── */}
       <header className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          {/* The plain label is the heading; the figurative "Explore the
-              Anime Universe" heading and its kicker were cut. */}
           <h1 className="text-page">
             <Compass className="mr-2 inline size-6 -translate-y-0.5 text-frost" aria-hidden />
             The anime library
@@ -62,7 +47,6 @@ export default async function BrowsePage({ params, searchParams }: Props) {
         </div>
       </header>
 
-      {/* ── Listing ── */}
       <div className="mt-6">
         {!res.ok ? (
           <ErrorState retryHref={`/az/${encodeURIComponent(current)}`} />

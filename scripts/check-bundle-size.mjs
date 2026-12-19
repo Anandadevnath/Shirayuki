@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-/**
- * Bundle-size budget check. Reads `.next/app-build-manifest.json` (run
- * `npm run build` first) and fails if any page route's summed gzip chunk weight
- * exceeds its budget. The sum is a relative drift metric, not Next's exact
- * "First Load JS" label.
- */
 
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +7,6 @@ import { gzipSync } from "node:zlib";
 const NEXT_DIR = ".next";
 const MANIFEST = join(NEXT_DIR, "app-build-manifest.json");
 
-// Baseline 2026-10: home ~418 KB, browse ~401 KB, static ~337 KB.
 const BUDGET_KB = { default: 470, max: 520 };
 
 const gzipCache = new Map();
@@ -45,7 +38,6 @@ function main() {
   let checked = 0;
 
   for (const [route, files] of Object.entries(pages)) {
-    // Only the actual page routes, not API routes / build internals.
     if (!route.endsWith("/page")) continue;
     const totalKB = files.reduce((sum, f) => sum + gzipSizeKB(f), 0);
     checked++;

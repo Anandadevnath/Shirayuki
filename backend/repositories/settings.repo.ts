@@ -1,8 +1,3 @@
-/**
- * Settings data access. Thin Prisma wrapper — no business rules here, so the
- * service stays unit-testable against a fake repo.
- */
-
 import type { PrismaClient } from "@/lib/db";
 
 export interface UserSettingsRecord {
@@ -11,9 +6,7 @@ export interface UserSettingsRecord {
 }
 
 export interface SettingsRepo {
-  /** Read the settings row, or null if it was never seeded. */
   find(userId: string): Promise<UserSettingsRecord | null>;
-  /** Create-with-defaults (idempotent: no-op if the row exists). */
   seedDefaults(userId: string): Promise<UserSettingsRecord>;
   update(userId: string, data: Record<string, unknown>): Promise<UserSettingsRecord>;
 }
@@ -24,7 +17,6 @@ export function createSettingsRepo(db: PrismaClient): SettingsRepo {
       return (await db.userSettings.findUnique({ where: { userId } })) as UserSettingsRecord | null;
     },
     async seedDefaults(userId) {
-      // upsert so a concurrent first-read can't race into a unique violation.
       return (await db.userSettings.upsert({
         where: { userId },
         update: {},

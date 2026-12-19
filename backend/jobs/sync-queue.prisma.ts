@@ -1,11 +1,3 @@
-/**
- * Prisma-backed {@link JobStore} for the sync queue. Implements the atomic
- * claim with explicit NULL-lease handling (see sync-queue.ts for why).
- *
- * Every multi-row mutation is one statement (or a transaction) so two workers
- * can never both win the same job.
- */
-
 import type { PrismaClient } from "@/lib/db";
 import type { ClaimableJob, JobStore, SyncJobStatus } from "./sync-queue.ts";
 
@@ -15,15 +7,12 @@ export function createPrismaJobStore(db: PrismaClient): JobStore {
       const rows = await db.syncJob.findMany({
         where: {
           OR: [
-            // New (NULL lease) or abandoned pending.
             { status: "PENDING", OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lt: new Date(now) } }] },
-            // Retry due.
             {
               status: "RETRY_SCHEDULED",
               nextRetryAt: { lte: new Date(now) },
               OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lt: new Date(now) } }],
             },
-            // Abandoned processing lease (worker died).
             { status: "PROCESSING", leaseExpiresAt: { lt: new Date(now) } },
           ],
         },
@@ -38,7 +27,6 @@ export function createPrismaJobStore(db: PrismaClient): JobStore {
     },
 
     async claimOne(job, owner, now, leaseMs) {
-      // The predicate MUST re-check claimability so a stale id can't be stolen.
       const res = await db.syncJob.updateMany({
         where: {
           id: job.id,
@@ -90,7 +78,6 @@ export function createPrismaJobStore(db: PrismaClient): JobStore {
     },
 
     async reclaimExpired(now, maxAttempts, limit) {
-      // Bounded sweep: abandoned processing leases past their expiry.
       const abandoned = await db.syncJob.findMany({
         where: { status: "PROCESSING", leaseExpiresAt: { lt: new Date(now) } },
         take: limit,

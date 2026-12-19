@@ -14,11 +14,6 @@ import { errorResponse, fail, ok, requireDb, getDb } from "@/backend/services/ht
 
 export const runtime = "nodejs";
 
-/**
- * POST /api/history/progress — upsert resume position.
- * Fire-and-forget from the client; the server applies the monotonic guard.
- * On a NEW completion, enqueue an AniList sync (never awaited by playback).
- */
 export async function POST(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;
@@ -49,9 +44,6 @@ export async function POST(req: NextRequest) {
     );
 
     if (result.accepted) {
-      // Off-response-path side effects run as ONE ordered chain so an AniList sync
-      // never races the watchlist update it depends on (the sync reads the
-      // watched-episode count from the watchlist row).
       void (async () => {
         const watchlist = createWatchlistService(createWatchlistRepo(db));
         await watchlist
@@ -72,16 +64,12 @@ export async function POST(req: NextRequest) {
           .onCompleted(user.id, parsed.data.animeId, parsed.data.episodeNumber, settings.tracking.autoManageWatchlist)
           .catch(() => {});
 
-        // Queue an AniList push AFTER the watchlist reflects the completion, so the
-        // pushed watched-count is current. The queue is durable; never awaited
-        // by the response.
         await enqueueCompletionSync(db, {
           userId: user.id,
           animeId: parsed.data.animeId,
           episodeNumber: parsed.data.episodeNumber,
           completionEventId: result.completionEventId,
         }).catch(() => {});
-        // ...and a MyAnimeList push for the same completion (no-op if unlinked).
         await enqueueMalCompletionSync(db, {
           userId: user.id,
           animeId: parsed.data.animeId,

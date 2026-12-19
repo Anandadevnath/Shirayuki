@@ -35,7 +35,7 @@ backend/
     integrations/anilist/      oauth, client, match, status, mapping, sync
   repositories/       Prisma data access (one file per aggregate)
   services/           session (requireUser), http (route helpers)
-  jobs/               sync-queue (pure), sync-queue.prisma, enqueue, drain, worker.mjs
+  jobs/               sync-queue (pure), sync-queue.prisma, enqueue, drain
   schemas/            zod request/response schemas, serialize (DTO chokepoint)
   utils/              crypto (AES-256-GCM + HMAC), password (argon2id)
   README.md
@@ -252,12 +252,6 @@ manual sync), then drained.
    manual/self-hosted pokes). `vercel.json` schedules `*/15 * * * *`.
    **Vercel Hobby cannot use sub-daily cron** — on Hobby, the in-request drain
    and manual "Sync now" remain functional; the schedule needs Pro.
-3. **Standalone worker** — `backend/jobs/worker.mjs` runs the same claim logic in
-   a loop for self-hosting:
-   `node --experimental-strip-types backend/jobs/worker.mjs`. Note: the worker
-   imports TypeScript sources; because those modules use the `@/*` alias in a few
-   places, run it from the compiled output (or with a resolver that understands
-   the alias) in a real self-hosted setup.
 
 ## Import / Export
 

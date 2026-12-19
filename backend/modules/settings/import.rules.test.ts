@@ -4,8 +4,6 @@ import assert from "node:assert/strict";
 import { computeChangeSet, hasPrototypePollution, payloadHash, importPayloadSchema } from "./import.rules.ts";
 
 test("detects prototype-polluting keys", () => {
-  // A JSON-parsed body (what the route actually receives) CAN carry __proto__ as
-  // an own key — that is the real attack vector.
   const parsed = JSON.parse('{"__proto__":{"admin":true}}');
   assert.equal(hasPrototypePollution(parsed), true);
   assert.equal(hasPrototypePollution({ a: { constructor: 1 } }), true);
@@ -19,7 +17,7 @@ test("computes add/update/skip/conflict for a preview", () => {
     watchlist: [
       { animeId: "new-1", title: "New One" },
       { animeId: "existing-1", title: "Existing" },
-      { animeId: "new-1", title: "Duplicate" }, // in-file dup → conflict
+      { animeId: "new-1", title: "Duplicate" },
     ],
     history: [
       { animeId: "h-new", title: "H", episodeId: "ep1" },

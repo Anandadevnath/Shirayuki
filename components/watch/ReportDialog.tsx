@@ -1,12 +1,5 @@
 "use client";
 
-/**
- * Report-a-playback-issue dialog. Submits to `POST /api/report`, which persists
- * the row (anonymous allowed) and returns a receipt id. A success message is
- * shown ONLY when the server actually stored the report — a failure surfaces the
- * server's message instead, so the UI never claims an unsubmitted report.
- */
-
 import { useEffect, useRef, useState } from "react";
 import { X, Loader2, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -20,7 +13,7 @@ const CATEGORIES: { value: string; label: string }[] = [
   { value: "OTHER", label: "Other" },
 ];
 
-export interface ReportDialogProps {
+interface ReportDialogProps {
   open: boolean;
   onClose: () => void;
   context: {
@@ -51,7 +44,6 @@ export function ReportDialog({ open, onClose, context }: ReportDialogProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  // Reset transient state each time the dialog opens.
   useEffect(() => {
     if (open) {
       setResult(null);

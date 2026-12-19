@@ -1,8 +1,3 @@
-/**
- * Auth data access (§3). Prisma wrapper behind a narrow interface so the auth
- * service is unit-testable with a fake.
- */
-
 import type { PrismaClient } from "@/lib/db";
 
 export interface AuthUserRow {
@@ -30,11 +25,9 @@ export interface AuthRepo {
   createUser(data: { email: string; passwordHash: string; name: string | null }): Promise<AuthUserRow>;
   updatePassword(userId: string, passwordHash: string): Promise<void>;
   setEmailVerified(userId: string): Promise<void>;
-  // reset tokens
   createResetToken(userId: string, tokenHash: string, expires: Date): Promise<void>;
   findResetToken(tokenHash: string): Promise<TokenRow | null>;
   consumeResetToken(id: string): Promise<void>;
-  // verification tokens
   createVerificationToken(userId: string, tokenHash: string, expires: Date): Promise<void>;
   findVerificationToken(tokenHash: string): Promise<TokenRow | null>;
   consumeVerificationToken(id: string): Promise<void>;

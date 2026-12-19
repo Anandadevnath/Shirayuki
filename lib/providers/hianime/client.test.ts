@@ -3,17 +3,6 @@ import assert from "node:assert/strict";
 import { z } from "zod";
 import { apiFetch } from "./client.ts";
 
-/**
- * In-flight deduplication + retry/backoff contract for the provider client.
- *
- * `globalThis.fetch` is stubbed so no network is touched. The tests pin:
- *  - concurrent identical requests collapse to ONE upstream fetch (stampede
- *    guard), while distinct URLs stay distinct;
- *  - a transient 5xx is retried;
- *  - a deterministic 404/400 is NOT retried (watch failover must stay fast);
- *  - a transient failure past the retry budget surfaces as a thrown Error.
- */
-
 const enc = z.object({ success: z.boolean().optional(), data: z.object({ v: z.number() }) });
 
 function stubFetch(handler: (url: string, init?: RequestInit) => Promise<Response>) {
@@ -151,7 +140,6 @@ test("Retry-After on a 429 is honored and capped (never retried faster than aske
     const res = await apiFetch("/api/v2/hianime/gate", enc, { noStore: true });
     assert.equal(calls, 2);
     assert.equal(res.data.v, 3);
-    // retry-after: 0 → retry immediately, not after the 400ms default backoff.
     assert.ok(Date.now() - start < 350, "Retry-After 0 should skip the default backoff");
   } finally {
     restore();

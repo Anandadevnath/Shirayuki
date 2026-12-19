@@ -1,12 +1,4 @@
-/**
- * Prisma → API DTO serializers. This is the ONLY place raw DB rows become
- * client-visible objects, so it is the single choke point that guarantees
- * secrets (passwordHash, encrypted AniList tokens, token hashes) never leak.
- *
- * Leaf module: pure functions over plain shapes — safe under `node --test`.
- */
-
-export interface UserSettingsRow {
+interface UserSettingsRow {
   userId: string;
   username: string | null;
   displayName: string | null;
@@ -38,7 +30,7 @@ export interface UserSettingsRow {
   updatedAt: Date;
 }
 
-export interface PublicUser {
+interface PublicUser {
   id: string;
   email: string;
   emailVerified: boolean;
@@ -48,7 +40,7 @@ export interface PublicUser {
   createdAt: string;
 }
 
-export interface AccountRow {
+interface AccountRow {
   id: string;
   email: string;
   emailVerified: Date | null;
@@ -107,7 +99,6 @@ export interface PublicSettingsDto {
   updatedAt: string;
 }
 
-/** Flatten a settings row into the grouped DTO the settings UI consumes. */
 export function serializeSettings(row: UserSettingsRow): PublicSettingsDto {
   return {
     profile: {
@@ -147,7 +138,7 @@ export function serializeSettings(row: UserSettingsRow): PublicSettingsDto {
   };
 }
 
-export interface WatchHistoryRowLike {
+interface WatchHistoryRowLike {
   animeId: string;
   title: string;
   poster: string | null;
@@ -176,7 +167,7 @@ export function serializeHistory(row: WatchHistoryRowLike) {
   };
 }
 
-export interface TrackerConnectionRowLike {
+interface TrackerConnectionRowLike {
   provider: string;
   trackerUserId: string | null;
   trackerUsername: string | null;
@@ -187,7 +178,6 @@ export interface TrackerConnectionRowLike {
   createdAt: Date;
 }
 
-/** NEVER includes accessTokenEnc / refreshTokenEnc. */
 export function serializeTrackerConnection(row: TrackerConnectionRowLike) {
   const expiresAt = row.expiresAt;
   const expired = expiresAt !== null && expiresAt.getTime() <= Date.now();
@@ -204,7 +194,7 @@ export function serializeTrackerConnection(row: TrackerConnectionRowLike) {
   };
 }
 
-export interface SyncJobRowLike {
+interface SyncJobRowLike {
   id: string;
   operation: string;
   status: string;
@@ -215,7 +205,6 @@ export interface SyncJobRowLike {
   completedAt: Date | null;
 }
 
-/** Job DTO — drops leaseOwner/leaseExpiresAt/idempotencyKey (internal only). */
 export function serializeSyncJob(row: SyncJobRowLike) {
   return {
     id: row.id,

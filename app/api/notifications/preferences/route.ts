@@ -13,7 +13,6 @@ const patchSchema = z
   })
   .strict();
 
-/** GET /api/notifications/preferences */
 export async function GET() {
   const guard = requireDb();
   if (guard) return guard;
@@ -34,7 +33,6 @@ export async function GET() {
   }
 }
 
-/** PATCH /api/notifications/preferences */
 export async function PATCH(req: NextRequest) {
   const guard = requireDb();
   if (guard) return guard;

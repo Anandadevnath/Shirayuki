@@ -1,9 +1,3 @@
-/**
- * Watchlist service (§6). Wraps the tested rules in `watchlist.rules.ts` with
- * persistence. Auto-management is opt-in and only runs when the caller passes
- * `autoManage: true` (driven by the user's setting).
- */
-
 import type { WatchlistRepo, WatchlistRecord, WatchlistStatus } from "../../repositories/watchlist.repo.ts";
 import {
   onPlaybackStart,
@@ -12,7 +6,7 @@ import {
   type WatchlistRow,
 } from "./watchlist.rules.ts";
 
-export interface WatchlistItemDto {
+interface WatchlistItemDto {
   animeId: string;
   title: string;
   poster: string | null;
@@ -36,7 +30,7 @@ function toRow(r: WatchlistRecord): WatchlistRow {
   };
 }
 
-export function serializeItem(r: WatchlistRecord): WatchlistItemDto {
+function serializeItem(r: WatchlistRecord): WatchlistItemDto {
   return {
     animeId: r.animeId,
     title: r.title,
@@ -52,7 +46,7 @@ export function serializeItem(r: WatchlistRecord): WatchlistItemDto {
   };
 }
 
-export class WatchlistNotFoundError extends Error {
+class WatchlistNotFoundError extends Error {
   readonly code = "WATCHLIST_NOT_FOUND";
   constructor() {
     super("That title is not in your watchlist.");
@@ -78,7 +72,6 @@ export function createWatchlistService(repo: WatchlistRepo) {
       },
     ): Promise<WatchlistItemDto> {
       const existing = await repo.find(userId, input.animeId);
-      // A manual add/update is a user action → statusSource=MANUAL.
       const status = input.status ?? existing?.status ?? "PLANNING";
       const row = await repo.upsert(userId, input.animeId, {
         title: input.title,
@@ -102,7 +95,6 @@ export function createWatchlistService(repo: WatchlistRepo) {
       if (patch.watchedEpisodes !== undefined) data.watchedEpisodes = Math.max(0, Math.floor(patch.watchedEpisodes));
       if (patch.totalEpisodes !== undefined) data.totalEpisodes = patch.totalEpisodes;
       if (patch.status !== undefined) {
-        // A status change through the UI is manual → guards against auto clobber.
         const next = onManualStatusChange(toRow(existing), patch.status);
         data.status = next.status;
         data.statusSource = "MANUAL";
@@ -114,10 +106,6 @@ export function createWatchlistService(repo: WatchlistRepo) {
       return repo.remove(userId, animeId);
     },
 
-    /**
-     * Auto-management on first meaningful playback. No-op unless enabled.
-     * Creates the row when the user opted into auto-add.
-     */
     async onPlayback(
       userId: string,
       anime: { animeId: string; title: string; poster?: string | null; type?: string | null; totalEpisodes?: number | null },
@@ -143,10 +131,6 @@ export function createWatchlistService(repo: WatchlistRepo) {
       }
     },
 
-    /**
-     * Auto-management on episode completion. Only advances progress and, when
-     * the total is known + fully watched, auto-completes (never for ongoing).
-     */
     async onCompleted(
       userId: string,
       animeId: string,
@@ -155,7 +139,7 @@ export function createWatchlistService(repo: WatchlistRepo) {
     ): Promise<void> {
       if (!autoManage) return;
       const existing = await repo.find(userId, animeId);
-      if (!existing) return; // no row → nothing to auto-manage (respect manual list)
+      if (!existing) return;
       const { next, changed } = onEpisodeCompleted(toRow(existing), episodeNumber);
       if (!changed) return;
       await repo.update(userId, animeId, {
@@ -166,5 +150,3 @@ export function createWatchlistService(repo: WatchlistRepo) {
     },
   };
 }
-
-export type WatchlistService = ReturnType<typeof createWatchlistService>;

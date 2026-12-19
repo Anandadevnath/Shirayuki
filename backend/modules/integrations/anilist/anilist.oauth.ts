@@ -1,11 +1,3 @@
-/**
- * AniList OAuth. Authorization-code flow, NO PKCE (AniList does not require it).
- * `state` is carried in an encrypted httpOnly cookie and validated on callback.
- * Tokens are AES-256-GCM encrypted at rest with TOKEN_ENCRYPTION_KEY.
- *
- * AniList is a LINKED connection, never a login identity.
- */
-
 import { cookies } from "next/headers";
 import type { TrackerRepo, TrackerConnectionRecord } from "../../../repositories/tracker.repo.ts";
 import { buildAuthorizeUrl, exchangeCode } from "./anilist.client.ts";
@@ -13,9 +5,9 @@ import { encryptSecret, decryptSecret, newOpaqueToken } from "../../../utils/cry
 import { getCapabilities } from "../../../config/capabilities.ts";
 
 const STATE_COOKIE = "shirayuki_anilist_oauth";
-const COOKIE_MAX_AGE = 10 * 60; // 10 min to complete the flow
+const COOKIE_MAX_AGE = 10 * 60;
 
-export interface AniListOAuthConfig {
+interface AniListOAuthConfig {
   clientId: string;
   clientSecret: string;
   redirectUri: string;
@@ -40,10 +32,6 @@ interface OAuthStatePayload {
   nonce: string;
 }
 
-/**
- * Begin the flow: seal the authenticated user id in a state cookie and return
- * the AniList authorize URL.
- */
 export async function beginAuthorization(
   config: AniListOAuthConfig,
   userId: string,
@@ -65,12 +53,11 @@ export async function beginAuthorization(
   return buildAuthorizeUrl({ clientId: config.clientId, redirectUri, state });
 }
 
-export interface CallbackResult {
+interface CallbackResult {
   userId: string;
   connection: TrackerConnectionRecord;
 }
 
-/** Complete the flow: validate state, exchange the code, encrypt + store tokens. */
 export async function completeAuthorization(
   config: AniListOAuthConfig,
   repo: TrackerRepo,
@@ -114,10 +101,6 @@ export async function completeAuthorization(
   return { userId: payload.userId, connection };
 }
 
-/**
- * Return a usable access token. AniList tokens are long-lived (~1 year) and
- * there is no refresh grant, so an expired token means "reconnect required".
- */
 export async function getValidAccessToken(
   config: AniListOAuthConfig,
   repo: TrackerRepo,

@@ -21,7 +21,6 @@ test("collections: the default is the neutral All Anime catalogue", () => {
   assert.equal(def.id, DEFAULT_COLLECTION_ID);
   assert.equal(def.label, "All Anime");
   assert.equal(def.title, "Browse Anime");
-  // The neutral default is the full catalogue, NOT the Popular collection.
   assert.equal(def.key, "az-list");
   assert.notEqual(def.key, "most-popular");
 });
@@ -41,15 +40,11 @@ test("collections: Popular, Top Airing and Trending are distinctly mapped", () =
   const trending = collectionById("trending");
   assert.equal(popular?.key, "most-popular");
   assert.equal(airing?.key, "top-airing");
-  // Top Airing is NOT the same entry as Airing: it comes from the home bucket
-  // so it keeps a distinct selection + URL.
   assert.equal(topAiring?.source, "home");
   assert.equal(topAiring?.key, "Top Airing");
   assert.notEqual(airing?.id, topAiring?.id);
-  // Trending is NOT a browse id — it comes from the home payload.
   assert.equal(trending?.source, "home");
   assert.equal(trending?.key, "trending");
-  // They must not collapse onto the same source.
   assert.notEqual(popular?.key, airing?.key);
 });
 
@@ -66,11 +61,9 @@ test("collections: homeBucket maps every home-backed key", () => {
 });
 
 test("collections: collectionPath gives canonical + shareable URLs", () => {
-  // The neutral default lives at the bare /category route.
   assert.equal(collectionPath("all"), "/category");
   assert.equal(collectionPath("popular"), "/category/most-popular");
   assert.equal(collectionPath("airing"), "/category/top-airing");
-  // Home-backed collections keep the canonical path and carry a param.
   assert.equal(collectionPath("trending"), "/category?collection=trending");
   assert.equal(
     collectionPath("latest-episodes"),

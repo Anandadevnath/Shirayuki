@@ -1,15 +1,7 @@
-/**
- * Settings service. Owns "seed defaults lazily on first read" and enforces that
- * only allowlisted fields are writable (profile identity fields are never
- * settable here). Callers pass the ALREADY-AUTHENTICATED user id — never one
- * from the request body.
- */
-
 import type { SettingsRepo, UserSettingsRecord } from "../../repositories/settings.repo.ts";
 import { serializeSettings } from "../../schemas/serialize.ts";
 import type { SettingsPatch, ProfilePatch } from "../../schemas/index.ts";
 
-/** Fields a user may never change through the settings API. */
 const READ_ONLY_FIELDS = new Set(["userId", "createdAt", "updatedAt", "onboardedAt"]);
 
 function sanitizePatch(patch: Record<string, unknown>): Record<string, unknown> {
@@ -22,7 +14,7 @@ function sanitizePatch(patch: Record<string, unknown>): Record<string, unknown> 
   return clean;
 }
 
-export interface SettingsService {
+interface SettingsService {
   get(userId: string): Promise<ReturnType<typeof serializeSettings>>;
   patchGeneral(userId: string, patch: SettingsPatch): Promise<ReturnType<typeof serializeSettings>>;
   updateProfile(
@@ -33,7 +25,6 @@ export interface SettingsService {
 
 export function createSettingsService(repo: SettingsRepo): SettingsService {
   async function load(userId: string): Promise<UserSettingsRecord> {
-    // Lazy seed so no account row is required up front (plan §2).
     return (await repo.find(userId)) ?? (await repo.seedDefaults(userId));
   }
 
@@ -43,7 +34,7 @@ export function createSettingsService(repo: SettingsRepo): SettingsService {
     },
 
     async patchGeneral(userId, patch) {
-      await load(userId); // ensure the row exists before update
+      await load(userId);
       const updated = await repo.update(userId, sanitizePatch(patch));
       return serializeSettings(updated as never);
     },
@@ -52,7 +43,6 @@ export function createSettingsService(repo: SettingsRepo): SettingsService {
       await load(userId);
       const clean = sanitizePatch({
         ...patch,
-        // Empty-string URL fields are stored as null, not "".
         website: patch.website === "" ? null : patch.website,
         avatarUrl: patch.avatarUrl === "" ? null : patch.avatarUrl,
       });
@@ -61,13 +51,4 @@ export function createSettingsService(repo: SettingsRepo): SettingsService {
       return { settings, username: settings.profile.username };
     },
   };
-}
-
-/** Discriminated error the routes translate into a status code. */
-export class UsernameTakenError extends Error {
-  readonly code = "USERNAME_TAKEN";
-  constructor() {
-    super("That username is already taken.");
-    this.name = "UsernameTakenError";
-  }
 }

@@ -7,15 +7,6 @@ import { SectionHeader } from "@/components/common/SectionHeader";
 import { ScheduleCalendar, ScheduleItemRow } from "@/components/schedule/ScheduleCalendar";
 import { scheduleItemToCard } from "@/lib/utils/detail";
 
-/**
- * Client presentation layer for /schedule.
- *
- * The schedule has three independent surfaces — the weekly calendar, the
- * upcoming list and the currently-airing grid. The weekday buckets themselves
- * are pre-computed server-side (canonical order + empty-bucket fill); this
- * component renders them as-is. The airing grid reuses the shared <Grid> and
- * the shared `scheduleItemToCard` adapter so it matches every other surface.
- */
 export function ScheduleBoard({
   schedule,
   orderedWeek,
@@ -57,9 +48,6 @@ export function ScheduleBoard({
 
       {hasAiring && (
         <section>
-          {/* Airing titles have no weekday upstream (their Aired window has
-              started), so they read as a poster grid rather than calendar
-              rows — same card language as the rest of the site. */}
           <SectionHeader
             title="Currently airing"
             href="/category/top-airing"

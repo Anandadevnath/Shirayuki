@@ -18,13 +18,8 @@ import type {
 const HOME_REVALIDATE = 900;
 const LIST_REVALIDATE = 900;
 const DETAIL_REVALIDATE = 3600;
-// Schedule is heavy (scrape deadline ~22s on a cold API cache); the API
-// refreshes it internally, so the frontend reuses the cached snapshot and
-// only re-fetches when the API's own TTL rolls over.
 const SCHEDULE_REVALIDATE = 1800;
 
-// The v2 API does not expose a genre list; the taxonomy is static (mirrors the
-// hianime.at sidebar genre chips). Used by the footer + HomeModel.genres.
 const GENRES: { name: string; slug: string }[] = [
   ["Action", "action"],
   ["Action & Adventure", "action-adventure"],
@@ -119,7 +114,6 @@ const GENRES: { name: string; slug: string }[] = [
 
 export async function getHome(): Promise<HomeModel> {
   const { data } = await apiFetch(
-    // Home is served at the router ROOT (not /home).
     V2,
     S.envelope(S.homeData),
     { revalidate: HOME_REVALIDATE, tags: ["home"] },
@@ -149,11 +143,6 @@ export async function getHome(): Promise<HomeModel> {
   };
 }
 
-/**
- * Lightweight genres-only fetch for chrome (footer). The v2 API has no genre
- * endpoint, so this returns the static taxonomy — kept async for call-site
- * stability (Suspense + safe()).
- */
 export async function getGenres(): Promise<{ name: string; slug: string }[]> {
   return GENRES;
 }
@@ -211,9 +200,6 @@ export function getCategory(id: string, page = 1) {
   return getList(`${V2}/browse/${encodeURIComponent(id)}?page=${page}`, `category:${id}`);
 }
 
-/** A–Z browse. The v2 API has one `/browse/az-list` surface (letters are not
- *  first-class routes), so the letter arg is accepted for call-site stability
- *  but the full alphabetical directory is returned regardless. */
 export function getAZ(letter: string, page = 1) {
   return getList(`${V2}/browse/az-list?page=${page}`, `az:${letter}`);
 }
@@ -235,17 +221,10 @@ export async function suggest(q: string): Promise<AnimeCardModel[]> {
   return data.suggestions.map(M.toCard);
 }
 
-/** Servers + sources are NEVER cached long — links expire. */
 export async function getServers(
   episodeId: string,
   ep: number,
 ): Promise<ServersModel> {
-  // Docs: /episode/servers?episodeId=<hash>. The upstream param has flip-flopped
-  // (bare `episodeId` → `animeEpisodeId`+`ep` → back to bare `episodeId`); the
-  // current API accepts the bare episodeId hash and 404s on `animeEpisodeId`.
-  // Worse, `animeEpisodeId=<numeric>&ep=<n>` "succeeds" but resolves by POSITION
-  // and silently returns the WRONG episode's servers, so the bare hash is the
-  // only scheme that is both accepted and exact.
   const path = `${V2}/episode/servers?episodeId=${encodeURIComponent(episodeId)}`;
   const { data } = await apiFetch(path, S.envelope(S.serversData), { noStore: true });
 
@@ -263,9 +242,6 @@ export async function getServers(
   };
 }
 
-/** Derive the upstream Referer needed by the CDN from the provider payload.
- *  The API's `sources[].embeddedUrl` carries the exact `ref` its own proxy
- *  uses (e.g. https://megaplay.buzz/); fall back to the embed origin. */
 function deriveReferer(data: S.SourcesData): string | null {
   const embedded = data.sources?.[0]?.embeddedUrl;
   if (embedded) {
@@ -273,7 +249,6 @@ function deriveReferer(data: S.SourcesData): string | null {
       const ref = new URLSearchParams(String(embedded).split("?")[1] ?? "").get("ref");
       if (ref) return ref;
     } catch {
-      /* continue */
     }
   }
   const embed = data.embed;
@@ -281,14 +256,11 @@ function deriveReferer(data: S.SourcesData): string | null {
     try {
       return new URL(embed).origin + "/";
     } catch {
-      /* continue */
     }
   }
   return null;
 }
 
-/** Normalize a hianime-shaped /episode/sources payload (the backup providers
- *  in ../hybrid emit the same shape). */
 export function toSourcesModel(
   data: S.SourcesData,
   server: string,
@@ -318,8 +290,6 @@ export async function getSources(
   server: string,
   category: string,
 ): Promise<SourcesModel | null> {
-  // Docs: /episode/sources?episodeId=<hash>&server=..&category=.. — same param
-  // flip-flop as getServers; the bare episodeId hash is the accepted + exact form.
   const path = `${V2}/episode/sources?episodeId=${encodeURIComponent(
     episodeId,
   )}&server=${encodeURIComponent(server)}&category=${encodeURIComponent(category)}`;
@@ -327,7 +297,6 @@ export async function getSources(
   return toSourcesModel(data, server, category);
 }
 
-/** Franchise timeline — seasons AND interleaved movies, chronologically. */
 export async function getAnimeSeasons(id: string): Promise<SeasonModel[] | null> {
   const { data } = await apiFetch(
     `${V2}/anime/${encodeURIComponent(id)}/seasons`,
@@ -337,7 +306,6 @@ export async function getAnimeSeasons(id: string): Promise<SeasonModel[] | null>
   return (data.seasons ?? []).map(M.toSeasonItem);
 }
 
-/** /art bundle — franchise posters + cast (voice actors). */
 export async function getAnimeArt(id: string): Promise<AnimeArtBundle | null> {
   const { data } = await apiFetch(
     `${V2}/anime/${encodeURIComponent(id)}/art`,

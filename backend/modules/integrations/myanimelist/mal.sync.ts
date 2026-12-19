@@ -1,12 +1,3 @@
-/**
- * MyAnimeList sync service. Turns a claimed SyncJob into a MAL REST call.
- *
- * Rules mirror the AniList sync: read the verified mapping, push ONLY status +
- * watched-episode count, never downgrade a terminal status automatically, never
- * report success unless MAL confirms it (the client throws on a non-2xx), and
- * never touch score/dates/rewatch flags.
- */
-
 import type { PrismaClient } from "@/lib/db";
 import type { ClaimableJob, JobProcessor } from "../../../jobs/sync-queue.ts";
 import { createTrackerRepo } from "../../../repositories/tracker.repo.ts";
@@ -15,7 +6,7 @@ import { getValidAccessToken, readMalOAuthConfig } from "./mal.oauth.ts";
 import { resolveForBookmark } from "./mal.bookmark.ts";
 import { shouldApplyAutoMalStatus, buildMalProgressSnapshot, type AppStatus, type MalStatus } from "./mal.status.ts";
 
-export class MalSyncError extends Error {
+class MalSyncError extends Error {
   readonly retryable: boolean;
   constructor(message: string, retryable: boolean) {
     super(message);
@@ -24,7 +15,6 @@ export class MalSyncError extends Error {
   }
 }
 
-/** Build the processor that drains the queue, bound to the DB + MAL config. */
 export function createMalSyncProcessor(db: PrismaClient): JobProcessor {
   return {
     async process(job: ClaimableJob): Promise<void> {
@@ -69,7 +59,6 @@ export function createMalSyncProcessor(db: PrismaClient): JobProcessor {
   };
 }
 
-/** Push one title's status + progress to MAL. */
 async function runProgressSync(db: PrismaClient, accessToken: string, mappingId: string, userId: string): Promise<void> {
   const mapping = await db.animeMapping.findUnique({
     where: { id: mappingId },
@@ -87,8 +76,6 @@ async function runProgressSync(db: PrismaClient, accessToken: string, mappingId:
 
   const desired = buildMalProgressSnapshot(entry.status as AppStatus, entry.watchedEpisodes);
 
-  // Terminal-status protection requires MAL's current value; fetch it so an
-  // automatic "watching" never overwrites a user's completed/dropped/on_hold.
   if (entry.statusSource !== "MANUAL") {
     const current = await getCurrentStatus(accessToken, mapping.malId);
     if (!shouldApplyAutoMalStatus(current, desired.status, false)) return;
@@ -102,7 +89,6 @@ async function runProgressSync(db: PrismaClient, accessToken: string, mappingId:
   });
 }
 
-/** Best-effort read of the current MAL status for an anime id. */
 async function getCurrentStatus(accessToken: string, animeId: number): Promise<MalStatus | null> {
   try {
     const entry = await getListStatus(accessToken, animeId);
@@ -112,10 +98,6 @@ async function getCurrentStatus(accessToken: string, animeId: number): Promise<M
   }
 }
 
-/**
- * Push every watchlist entry that has a verified MAL mapping. Bounded per
- * invocation: jobs re-enqueue, so a huge list spreads across drains.
- */
 const FULL_SYNC_MAX = 25;
 
 async function runFullSync(db: PrismaClient, accessToken: string, userId: string): Promise<void> {
@@ -132,7 +114,6 @@ async function runFullSync(db: PrismaClient, accessToken: string, userId: string
     select: { providerId: true, malId: true },
   });
 
-  // Sweep unmapped bookmarked titles so "Sync now" picks them up.
   const mappedIds = new Set(mappings.map((m) => m.providerId));
   const unmapped = entries.filter((e) => !mappedIds.has(e.animeId)).slice(0, FULL_SYNC_MAX);
   if (unmapped.length > 0) {
@@ -183,4 +164,3 @@ async function recordEvent(
   });
 }
 
-export type { MalStatus };

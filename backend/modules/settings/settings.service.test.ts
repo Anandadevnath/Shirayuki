@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { createSettingsService } from "./settings.service.ts";
 import type { SettingsRepo, UserSettingsRecord } from "../../repositories/settings.repo.ts";
 
-/** In-memory repo double with the real defaults shape. */
 function fakeRepo(): SettingsRepo & { rows: Map<string, UserSettingsRecord> } {
   const rows = new Map<string, UserSettingsRecord>();
   const defaults = (userId: string): UserSettingsRecord => ({

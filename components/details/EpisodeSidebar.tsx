@@ -7,30 +7,8 @@ import type { EpisodeModel } from "@/lib/providers/types";
 import { cn } from "@/lib/utils/cn";
 import { usePrefs } from "@/lib/stores/prefs";
 
-/** Episodes are windowed in ranges of 100 (same convention as
- *  `EpisodeExplorer` / `EpisodeList`) so a 1000+ title never mounts more than
- *  one range at a time. */
 const RANGE = 100;
 
-/**
- * Watch-page episode sidebar. Extracted from the server page so the control
- * row (Find / CC / SUB-DUB / range / layout) can hold client state and read the
- * shared prefs store.
- *
- * Everything that used to live inline in `app/watch/[id]/[ep]/page.tsx` is
- * preserved: the episode order, the `href`s, the `aria-current` on the active
- * row, and the filler flag. The controls only layer on top of that data — they
- * filter it by number/title, page it by range, switch the presentation, or route
- * through the EXISTING mechanisms:
- *   · CC    → `usePrefs` captions (the same store/field the player's `C` key
- *             drives), so the sidebar and the player never disagree.
- *   · mic   → the existing `?cat=sub|dub` navigation (rendered as a plain
- *             `<Link>`), so SUB/DUB keeps using the route contract — no new
- *             fetch or server logic.
- *   · range → local-only windowing state started at the range containing the
- *             current episode.
- *   · layout→ local-only presentational toggle (never persisted).
- */
 export function EpisodeSidebar({
   animeId,
   episodes,
@@ -43,9 +21,6 @@ export function EpisodeSidebar({
   episodes: EpisodeModel[];
   currentEpisodeId: string;
   category: "sub" | "dub";
-  /** Pre-computed hrefs from the server page (built with its `swHref`), so no
-   *  URL logic moves into the client. Null when the title has no pool for that
-   *  category, which hides the mic toggle. */
   subHref: string | null;
   dubHref: string | null;
 }) {
@@ -60,7 +35,6 @@ export function EpisodeSidebar({
     return out.length ? out : [{ label: "—", items: [] }];
   }, [episodes]);
 
-  // Start on the range that contains the episode being watched.
   const [range, setRange] = useState(() => {
     const idx = episodes.findIndex((e) => e.episodeId === currentEpisodeId);
     return idx >= 0 ? Math.floor(idx / RANGE) : 0;
@@ -74,8 +48,6 @@ export function EpisodeSidebar({
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ranges[range]?.items ?? [];
-    // Search spans the whole list, not just the current range, but stays
-    // capped at one range's worth of nodes.
     return episodes
       .filter(
         (e) =>
@@ -94,12 +66,10 @@ export function EpisodeSidebar({
 
   return (
     <aside className="laser-frame laser-live glass watch-glass flex min-h-0 min-w-0 flex-col overflow-hidden rounded-md">
-      {/* ── Header: title + compact control row ─────────────────── */}
       <div className="flex shrink-0 items-center gap-2 border-b border-white/10 bg-surface/40 px-4 py-3 backdrop-blur-sm">
         <h2 className="text-title flex-1 text-snow">Episodes</h2>
 
         <div className="flex items-center gap-1.5">
-          {/* Find */}
           <label className="flex items-center gap-1.5 rounded-[var(--radius-btn)] border border-field bg-base/40 px-2.5 transition-colors focus-within:border-frost/60 hover:border-frost/40">
             <span aria-hidden className="text-xs font-semibold text-faint">#</span>
             <input
@@ -111,7 +81,6 @@ export function EpisodeSidebar({
             />
           </label>
 
-          {/* CC — captions, synced with the player via the shared prefs store */}
           <button
             type="button"
             onClick={() => setPrefs({ captions: !captions })}
@@ -125,7 +94,6 @@ export function EpisodeSidebar({
             CC
           </button>
 
-          {/* mic — SUB/DUB via the existing ?cat= navigation */}
           {canSwitch ? (
             <Link
               href={otherHref!}
@@ -142,7 +110,6 @@ export function EpisodeSidebar({
             </Link>
           ) : null}
 
-          {/* layout — local presentation toggle */}
           <button
             type="button"
             onClick={() => setLayout((l) => (l === "list" ? "grid" : "list"))}
@@ -155,7 +122,6 @@ export function EpisodeSidebar({
         </div>
       </div>
 
-      {/* ── Range selector ───────────────────────────────────────── */}
       {!searching && ranges.length > 0 && (
         <div className="shrink-0 px-2.5 pb-2.5 pt-2.5">
           <div className="flex items-center gap-1 rounded-[var(--radius-btn)] border border-white/10 bg-base/40">
@@ -187,8 +153,6 @@ export function EpisodeSidebar({
               </button>
               {rangeOpen && (
                 <>
-                  {/* Click-away layer — closes the menu without stealing focus
-                      from anything behind it. */}
                   <span
                     aria-hidden
                     onClick={() => setRangeOpen(false)}
@@ -236,7 +200,6 @@ export function EpisodeSidebar({
         </div>
       )}
 
-      {/* ── Scrollable episode list ──────────────────────────────── */}
       <div
         className={cn(
           "no-scrollbar scroll-frost min-h-0 max-h-[640px] flex-1 overflow-y-auto p-2.5 sm:max-h-[640px] max-sm:max-h-[420px]",
