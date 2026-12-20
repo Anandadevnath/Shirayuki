@@ -197,7 +197,7 @@ export type ScheduleData = z.infer<typeof scheduleData>;
 export const envelope = <T extends z.ZodTypeAny>(data: T) =>
   z.object({ success: z.boolean().optional(), data });
 
-export const seasonData = z
+const seasonData = z
   .object({
     id: str,
     title: str,

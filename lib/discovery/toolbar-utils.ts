@@ -16,17 +16,6 @@ export const CANONICAL_TYPES: string[] = [
   "TV Special",
 ];
 
-export const SORT_MENU: { value: string; label: string; supported: boolean }[] = [
-  { value: "default", label: "Default", supported: true },
-  { value: "latest-updated", label: "Latest Updated", supported: false },
-  { value: "latest-added", label: "Latest Added", supported: false },
-  { value: "score", label: "Score", supported: false },
-  { value: "title-asc", label: "Name A–Z", supported: true },
-  { value: "release-date", label: "Release Date", supported: false },
-  { value: "most-viewed", label: "Most Viewed", supported: false },
-  { value: "episodes", label: "Number of episodes", supported: false },
-];
-
 type TypeFilter = string[];
 
 interface DiscoveryFilterState {
