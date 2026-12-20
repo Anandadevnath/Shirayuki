@@ -76,6 +76,26 @@ function formatEpisodes(ep: { sub: number | null; dub: number | null }): string 
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
+const RECENT_KEY = "shirayuki:recent-searches";
+
+function readRecent(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+}
+
+function pushRecent(term: string) {
+  const t = term.trim().slice(0, 80);
+  if (t.length < 2) return;
+  try {
+    const next = [t, ...readRecent().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 5);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {}
+}
+
 export function CommandPalette({ open, onOpenChange }: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -87,9 +107,11 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   const [indexReady, setIndexReady] = useState(hasSearchIndexCache());
   const netCache = useRef(new Map<string, AnimeCardModel[]>());
   const networkSeq = useRef(0);
+  const [recent, setRecent] = useState<string[]>([]);
 
   useEffect(() => {
     if (open) {
+      setRecent(readRecent());
       setQ("");
       setLocalResults([]);
       setNetResults([]);
@@ -163,14 +185,16 @@ export function CommandPalette({ open, onOpenChange }: Props) {
 
   const go = useCallback(
     (id: string) => {
+      pushRecent(q);
       onOpenChange(false);
       router.push(`/anime/${id}`);
     },
-    [onOpenChange, router],
+    [onOpenChange, router, q],
   );
 
   function submitSearch() {
     const term = q.trim();
+    pushRecent(term);
     onOpenChange(false);
     router.push(term ? `/search?q=${encodeURIComponent(term)}` : "/az/all");
   }
@@ -275,6 +299,21 @@ export function CommandPalette({ open, onOpenChange }: Props) {
         )}
 
         <div className="no-scrollbar max-h-[64vh] overflow-y-auto pb-12">
+          {empty && recent.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
+              <span className="text-label text-faint">Recent</span>
+              {recent.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setQ(r)}
+                  className="rounded-full border border-line/70 px-3 py-1 text-caption text-muted transition-colors hover:border-frost/50 hover:text-snow"
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          )}
           {!empty && merged.length === 0 && !loading && indexReady && (
             <p className="px-5 py-8 text-center text-sm text-faint">
               No matches.{" "}

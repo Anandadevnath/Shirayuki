@@ -1,11 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Snowflake } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
 
 export default function NotFound() {
   return (
     <div className="grid place-items-center gap-4 py-24 text-center">
       <Snowflake className="size-10 text-frost" />
-      <h2 className="text-3xl font-bold">Lost in the snow</h2>
+      <h1 className="text-3xl font-bold">Lost in the snow</h1>
       <p className="max-w-sm text-sm text-muted">
         This page drifted away. Let’s get you back to the catalogue.
       </p>

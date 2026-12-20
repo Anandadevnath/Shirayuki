@@ -676,6 +676,28 @@ header[data-scrolled="1"] {
   height: max(100%, 24px);
   transform: translate(-50%, -50%);
 }
+@media (pointer: coarse) {
+  .tap-24::before {
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 200;
+  transform: translateY(-200%);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-btn);
+  background: var(--color-frost);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.skip-link:focus {
+  transform: none;
+}
 
 [data-reduce-motion="true"] *,
 [data-reduce-motion="true"] *::before,

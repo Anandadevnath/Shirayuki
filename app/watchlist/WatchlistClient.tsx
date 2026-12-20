@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Play, X } from "lucide-react";
-import { listProgress, removeProgress, type WatchEntry } from "@/lib/progress/local";
+import { removeProgress, type WatchEntry } from "@/lib/progress/local";
 import { formatTime } from "@/lib/utils/format";
+import { useSessionUser } from "@/lib/auth/use-session-user";
 import { SmartImage } from "@/components/ui/SmartImage";
 
 interface ServerHistoryItem {
@@ -21,6 +22,8 @@ interface ServerHistoryItem {
   updatedAt: string;
 }
 
+type SortKey = "recent" | "title" | "progress";
+
 function fromServer(item: ServerHistoryItem): WatchEntry {
   return {
     animeId: item.animeId,
@@ -36,47 +39,54 @@ function fromServer(item: ServerHistoryItem): WatchEntry {
   };
 }
 
-function mergeWindows(local: WatchEntry[], server: WatchEntry[]): WatchEntry[] {
-  const byAnime = new Map<string, WatchEntry>();
-  for (const e of local) byAnime.set(e.animeId, e);
-  for (const e of server) byAnime.set(e.animeId, e);
-  return [...byAnime.values()]
-    .filter((e) => e.duration > 0 && e.seconds / e.duration < 0.97)
-    .sort((a, b) => b.updatedAt - a.updatedAt);
-}
+const pctOf = (e: WatchEntry) => (e.duration > 0 ? e.seconds / e.duration : 0);
 
 export function WatchlistClient() {
+  const { status } = useSessionUser();
   const [items, setItems] = useState<WatchEntry[] | null>(null);
+  const [sort, setSort] = useState<SortKey>("recent");
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    const local = listProgress();
-    setItems(local);
-
+    if (status === "loading") return;
+    if (status === "signed-out") {
+      setItems([]);
+      return;
+    }
+    const ctrl = new AbortController();
     (async () => {
       try {
-        const [sessionRes, capsRes] = await Promise.all([
-          fetch("/api/auth/session", { cache: "no-store" }),
-          fetch("/api/capabilities", { cache: "no-store" }),
-        ]);
-        const session = sessionRes.ok ? ((await sessionRes.json()) as { user?: unknown }) : null;
-        const caps = capsRes.ok ? ((await capsRes.json()) as { database?: boolean }) : null;
-        if (!session?.user || !caps?.database) return;
-        const histRes = await fetch("/api/history", { cache: "no-store" });
-        if (!histRes.ok) return;
-        const json = (await histRes.json()) as { items?: ServerHistoryItem[] };
-        if (cancelled || !json.items) return;
-        setItems(mergeWindows(local, json.items.map(fromServer)));
+        const res = await fetch("/api/history", { cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) {
+          setItems([]);
+          return;
+        }
+        const json = (await res.json()) as { items?: ServerHistoryItem[] };
+        setItems(
+          (json.items ?? [])
+            .map(fromServer)
+            .filter((e) => e.duration > 0 && e.seconds / e.duration < 0.97),
+        );
       } catch {
+        if (!ctrl.signal.aborted) setItems([]);
       }
     })();
+    return () => ctrl.abort();
+  }, [status]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  function drop(animeId: string) {
+    removeProgress(animeId);
+    setItems((cur) => (cur ?? []).filter((e) => e.animeId !== animeId));
+    void fetch(`/api/history/${encodeURIComponent(animeId)}`, { method: "DELETE" }).catch(() => {});
+  }
 
-  if (items === null) {
+  function clearAll() {
+    const ids = (items ?? []).map((e) => e.animeId);
+    ids.forEach((id) => drop(id));
+    setConfirmClear(false);
+  }
+
+  if (items === null || status === "loading") {
     return (
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {Array.from({ length: 8 }).map((_, i) => (
@@ -87,30 +97,62 @@ export function WatchlistClient() {
   }
 
   if (items.length === 0) {
+    const signedOut = status === "signed-out";
     return (
       <div className="grid place-items-center gap-3 rounded-md border border-line bg-surface/40 px-6 py-16 text-center">
-        <h3 className="text-lg font-semibold">Fresh snow</h3>
+        <h3 className="text-lg font-semibold">{signedOut ? "Sign in to see your list" : "Fresh snow"}</h3>
         <p className="max-w-sm text-sm text-muted">
-          Nothing here yet. Start watching an episode and it will show up here so you can pick up where you left off.
+          {signedOut
+            ? "Your watch history and Continue Watching follow your account across devices."
+            : "Nothing here yet. Start watching an episode and it will show up here so you can pick up where you left off."}
         </p>
         <Link
-          href="/"
+          href={signedOut ? "/login?next=%2Fwatchlist" : "/"}
           className="press text-btn mt-2 flex h-10 items-center gap-2 rounded-[var(--radius-btn)] bg-frost px-4 on-frost"
         >
-          <Play className="size-4 fill-current" /> Browse anime
+          {signedOut ? "Sign in" : <><Play className="size-4 fill-current" /> Browse anime</>}
         </Link>
       </div>
     );
   }
 
-  function drop(animeId: string) {
-    removeProgress(animeId);
-    setItems(listProgress());
-  }
+  const sorted = [...items].sort((a, b) =>
+    sort === "title" ? a.title.localeCompare(b.title) : sort === "progress" ? pctOf(b) - pctOf(a) : b.updatedAt - a.updatedAt,
+  );
 
   return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-caption text-muted">
+          Sort by
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            className="rounded-[var(--radius-btn)] border border-line/70 bg-surface-2/60 px-2.5 py-1.5 text-meta text-snow"
+          >
+            <option value="recent">Recently watched</option>
+            <option value="title">Title (A–Z)</option>
+            <option value="progress">Most progress</option>
+          </select>
+        </label>
+        {confirmClear ? (
+          <span className="flex items-center gap-2 text-caption text-muted">
+            Remove all {items.length}?
+            <button type="button" onClick={clearAll} className="press rounded-[var(--radius-btn)] bg-red-500/90 px-3 py-1.5 text-meta text-white">
+              Yes, clear
+            </button>
+            <button type="button" onClick={() => setConfirmClear(false)} className="press rounded-[var(--radius-btn)] border border-line/70 px-3 py-1.5 text-meta text-muted">
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <button type="button" onClick={() => setConfirmClear(true)} className="press rounded-[var(--radius-btn)] border border-line/70 px-3 py-1.5 text-meta text-muted hover:border-frost/50 hover:text-snow">
+            Clear all
+          </button>
+        )}
+      </div>
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-      {items.map((e) => {
+      {sorted.map((e) => {
         const pct = Math.min(100, Math.round((e.seconds / e.duration) * 100));
         return (
           <div
@@ -162,6 +204,7 @@ export function WatchlistClient() {
           </div>
         );
       })}
+    </div>
     </div>
   );
 }

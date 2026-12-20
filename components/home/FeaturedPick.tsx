@@ -100,7 +100,7 @@ export function FeaturedPick({ items }: { items: SpotlightModel[] }) {
               aria-label={`Show ${p.title}`}
               aria-current={i === index ? "true" : undefined}
               onClick={() => setIndex(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${
+              className={`tap-24 h-2 rounded-full transition-all duration-300 ${
                 i === index ? "w-6 bg-frost" : "w-2 bg-snow/30 hover:bg-snow/60"
               }`}
             />

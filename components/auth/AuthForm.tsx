@@ -21,6 +21,7 @@ export function AuthForm({ next, initialMode = "in" }: { next: string; initialMo
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [emailEnabled, setEmailEnabled] = useState(false);
+  const [capsReady, setCapsReady] = useState(false);
   useToastOn(error, "error");
   useToastOn(notice, "success");
 
@@ -31,7 +32,10 @@ export function AuthForm({ next, initialMode = "in" }: { next: string; initialMo
       .then((c: { email?: boolean } | null) => {
         if (!off) setEmailEnabled(Boolean(c?.email));
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!off) setCapsReady(true);
+      });
     return () => {
       off = true;
     };
@@ -165,6 +169,11 @@ export function AuthForm({ next, initialMode = "in" }: { next: string; initialMo
             Forgot password?
           </button>
         )}
+        {mode === "in" && capsReady && !emailEnabled && (
+          <p className="text-[11px] text-faint">
+            Password reset by email isn&apos;t available on this site, so keep your password safe.
+          </p>
+        )}
         <PrimaryButton
           type="submit"
           loading={busy}
@@ -173,6 +182,14 @@ export function AuthForm({ next, initialMode = "in" }: { next: string; initialMo
           {mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send reset link"}
         </PrimaryButton>
       </form>
+
+      {mode !== "forgot" && (
+        <ul className="mt-6 grid gap-1.5 border-t border-line/50 pt-4 text-caption text-faint">
+          <li>Continue Watching follows you across devices</li>
+          <li>Watchlist and progress saved to your account</li>
+          <li>Optional AniList and MyAnimeList sync</li>
+        </ul>
+      )}
 
       <p className="mt-6 text-center text-caption text-muted">
         {mode === "in" ? (

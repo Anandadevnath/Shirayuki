@@ -164,7 +164,7 @@ export function Nav() {
             <Link
               href={sessionUser ? "/settings?tab=account" : `/login?next=${encodeURIComponent(pathname)}`}
               className={cn(
-                "nav-cta-glass group flex items-center gap-2 rounded-full border py-1.5 transition-[border-color,color,background-color,backdrop-filter] duration-200 ease-out hover:border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+                "nav-cta-glass group flex min-h-10 items-center gap-2 rounded-full border py-1.5 transition-[border-color,color,background-color,backdrop-filter] duration-200 ease-out hover:border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
                 sessionUser
                   ? "border-transparent !bg-transparent !backdrop-blur-none pl-0.5 pr-2 text-snow [text-shadow:0_1px_6px_rgb(0_0_0/0.7)]"
                   : "border-line/70 px-3 text-faint hover:text-muted",

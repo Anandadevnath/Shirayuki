@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { RootEffects } from "@/components/layout/RootEffects";
 import { TrackingProvider } from "@/components/layout/TrackingProvider";
 import { SettingsApplier } from "@/components/layout/SettingsApplier";
+import { BackToTop } from "@/components/ui/BackToTop";
 import { ToastViewport } from "@/components/ui/ToastViewport";
 import { AuthSessionProvider } from "@/components/layout/AuthSessionProvider";
 
@@ -95,8 +96,10 @@ export default function RootLayout({
             <SettingsApplier />
             <RootEffects />
             <ToastViewport />
+            <BackToTop />
+          <a href="#main" className="skip-link">Skip to content</a>
           <Nav />
-          <main className="page-shell page-container relative w-full">
+          <main id="main" tabIndex={-1} className="page-shell page-container relative w-full outline-none">
             <div className="mx-auto w-full max-w-[1460px] px-4 pb-24 sm:px-6 lg:px-8">
               {children}
             </div>
