@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useToastOn } from "@/lib/stores/toast";
 import { api, type PublicSettings } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
 import { Field, TextInput, TextArea, Panel, PrimaryButton, SaveIndicator, GHOST_BUTTON } from "../primitives";
@@ -92,7 +93,20 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
           <Field label="Website" htmlFor="website">
             <TextInput id="website" type="url" value={form.website} onChange={(v) => setForm((f) => ({ ...f, website: v }))} placeholder="https://example.com" />
           </Field>
-          <Field label="Avatar image URL" htmlFor="avatarUrl" hint="Uploads aren't supported yet — paste a hosted image URL.">
+          <Field label="Avatar image URL" htmlFor="avatarUrl" hint={
+              <>
+                Upload your image at{" "}
+                <a
+                  href="https://postimages.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-frost underline underline-offset-2 hover:brightness-110"
+                >
+                  postimages.org
+                </a>
+                , then paste the <strong className="font-medium text-muted">Direct link</strong> (ends in .png, .jpg or .webp).
+              </>
+            }>
             <TextInput id="avatarUrl" type="url" value={form.avatarUrl} onChange={(v) => setForm((f) => ({ ...f, avatarUrl: v }))} placeholder="https://example.com/me.png" />
           </Field>
         </div>
@@ -105,7 +119,7 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
         <div className="mt-5 flex items-center gap-3">
           <PrimaryButton onClick={save} loading={state === "saving"} disabled={!dirty}>Save profile</PrimaryButton>
           <button type="button" className={GHOST_BUTTON} disabled={!dirty} onClick={() => setForm(saved)}>Reset</button>
-          <SaveIndicator state={state} />
+          <SaveIndicator state={state} successMessage="Profile saved" errorMessage={error ?? "Couldn't save your profile"} />
         </div>
       </Panel>
 
@@ -156,32 +170,50 @@ function SignInForm() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  useToastOn(error, "error");
+  useToastOn(notice, "success");
 
   async function submit() {
     setBusy(true);
     setError(null);
-    if (mode === "up") {
-      const reg = await api.post<{ userId: string }>("/api/auth/register", { email, password });
-      if (!reg.ok) {
-        setBusy(false);
-        setError(reg.error ?? "Could not create your account.");
+    setNotice(null);
+    try {
+      if (mode === "up") {
+        const reg = await api.post<{ userId: string }>("/api/auth/register", { email, password });
+        if (!reg.ok) {
+          setError(reg.error ?? "Could not create your account.");
+          return;
+        }
+        setNotice("Account created. Signing you in…");
+      }
+      const csrfRes = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+      const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
+      const params = new URLSearchParams({ email, password, csrfToken, callbackUrl: "/settings?tab=account" });
+      const res = await fetch("/api/auth/callback/credentials", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: params,
+      });
+      const failed = !res.ok || /[?&]error=/.test(res.url);
+      if (failed) {
+        setNotice(null);
+        setError(
+          res.status >= 500
+            ? "Server error. Please try again in a moment."
+            : "Invalid email or password.",
+        );
         return;
       }
-    }
-    const csrfRes = await fetch("/api/auth/csrf", { credentials: "same-origin" });
-    const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
-    const params = new URLSearchParams({ email, password, csrfToken, callbackUrl: "/settings?tab=account" });
-    const res = await fetch("/api/auth/callback/credentials", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: params,
-    });
-    setBusy(false);
-    if (res.ok) {
+      setNotice("Signed in. Loading your account…");
       window.location.href = "/settings?tab=account";
-    } else {
-      setError("Invalid email or password.");
+      return;
+    } catch {
+      setNotice(null);
+      setError("Network error. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -222,9 +254,10 @@ function SignInForm() {
             autoComplete={mode === "up" ? "new-password" : "current-password"}
           />
         </Field>
-        {error && <p className="text-caption text-red-400">{error}</p>}
+        {error && <p className="text-caption text-red-400" role="alert">{error}</p>}
+        {notice && <p className="text-caption text-frost" role="status">{notice}</p>}
         <div>
-          <PrimaryButton type="submit" loading={busy}>
+          <PrimaryButton type="submit" loading={busy} loadingLabel={mode === "in" ? "Signing in…" : "Creating account…"}>
             {mode === "in" ? "Sign in" : "Create account"}
           </PrimaryButton>
         </div>

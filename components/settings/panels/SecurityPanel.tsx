@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
+import { toast } from "@/lib/stores/toast";
 import { Field, TextInput, Panel, PrimaryButton, DisabledNotice, SaveIndicator, GHOST_BUTTON } from "../primitives";
 
 export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
@@ -65,6 +66,7 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
     });
     if (res.ok) {
       setState("saved");
+      setNotice("Password reset. You can now sign in with your new password.");
       setResetDone(true);
       setResetToken(null);
     } else {
@@ -93,7 +95,7 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
           >
             Confirm email address
           </PrimaryButton>
-          <SaveIndicator state={state} />
+          <SaveIndicator state={state} successMessage={notice ?? "Saved"} errorMessage={error ?? "Couldn't save"} />
           {notice && <p className="mt-2 text-caption text-frost" role="status">{notice}</p>}
           {error && <p className="mt-2 text-caption text-red-400" role="alert">{error}</p>}
         </Panel>
@@ -126,7 +128,7 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
           <PrimaryButton onClick={() => void changePassword()} loading={state === "saving"} disabled={!current || !next}>
             Update password
           </PrimaryButton>
-          <SaveIndicator state={state} />
+          <SaveIndicator state={state} successMessage={notice ?? "Saved"} errorMessage={error ?? "Couldn't save"} />
         </div>
         {notice && <p className="mt-3 text-caption text-frost" role="status">{notice}</p>}
         {error && <p className="mt-3 text-caption text-red-400" role="alert">{error}</p>}
@@ -163,8 +165,13 @@ function ForgotPanel({ emailConfigured }: { emailConfigured: boolean }) {
           <PrimaryButton
             disabled={!email}
             onClick={async () => {
-              await api.post("/api/auth/reset", { email });
+              const r = await api.post("/api/auth/reset", { email });
+              if (!r.ok) {
+                toast.error(r.error ?? "Could not send the reset link. Try again later.");
+                return;
+              }
               setSent(true);
+              toast.success("If that account exists, a reset link is on its way.");
             }}
           >
             Send reset link
@@ -199,8 +206,12 @@ function DangerZone() {
               const res = await api.del("/api/account");
               if (res.ok) {
                 const { signOut } = await import("next-auth/react");
+                toast.success("Account deleted.");
                 await signOut({ redirectTo: "/" });
-              } else setBusy(false);
+              } else {
+                setBusy(false);
+                toast.error(res.error ?? "Could not delete your account.");
+              }
             }}
             className="press rounded-[var(--radius-btn)] bg-red-500/80 px-4 py-2 text-meta font-semibold text-white hover:bg-red-500 disabled:opacity-50"
           >

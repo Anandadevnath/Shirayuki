@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useToastOn } from "@/lib/stores/toast";
 import { api, type TrackerStatus } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
 import { Panel, PrimaryButton, DisabledNotice, TrackerAccount, SyncActivity } from "../primitives";
@@ -23,6 +24,7 @@ export function AniListPanel({ ctx }: { ctx: SettingsContext }) {
   const [status, setStatus] = useState<TrackerStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  useToastOn(flash, /fail|could not|cancel|error/i.test(flash ?? "") ? "error" : "success");
   const [unmapped, setUnmapped] = useState<UnmappedItem[]>([]);
 
   const load = useCallback(async () => {

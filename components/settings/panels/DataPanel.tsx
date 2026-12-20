@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { toast, useToastOn } from "@/lib/stores/toast";
 import { api } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
 import { Panel, DisabledNotice, PrimaryButton, GHOST_BUTTON } from "../primitives";
@@ -17,6 +18,8 @@ export function DataPanel({ ctx }: { ctx: SettingsContext }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  useToastOn(error, "error");
+  useToastOn(message, "success");
 
   if (!ctx.signedIn) {
     return <DisabledNotice>Sign in to export or import your data.</DisabledNotice>;
@@ -73,6 +76,7 @@ export function DataPanel({ ctx }: { ctx: SettingsContext }) {
               href="/api/settings/export"
               className={`${GHOST_BUTTON} inline-block`}
               download
+              onClick={() => toast.info("Preparing your export…")}
             >
               Download export
             </a>

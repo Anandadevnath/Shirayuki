@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { RootEffects } from "@/components/layout/RootEffects";
 import { TrackingProvider } from "@/components/layout/TrackingProvider";
 import { SettingsApplier } from "@/components/layout/SettingsApplier";
+import { ToastViewport } from "@/components/ui/ToastViewport";
 import { AuthSessionProvider } from "@/components/layout/AuthSessionProvider";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -93,6 +94,7 @@ export default function RootLayout({
             <TrackingProvider />
             <SettingsApplier />
             <RootEffects />
+            <ToastViewport />
           <Nav />
           <main className="page-shell page-container relative w-full">
             <div className="mx-auto w-full max-w-[1460px] px-4 pb-24 sm:px-6 lg:px-8">

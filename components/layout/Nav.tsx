@@ -163,28 +163,33 @@ export function Nav() {
 
             <Link
               href="/settings?tab=account"
-              className="nav-cta-glass group flex items-center gap-2 rounded-sm border border-line/70 px-2.5 py-2 text-faint transition-[border-color,color,background-color,backdrop-filter] duration-200 ease-out hover:border-frost/50 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
+              className={cn(
+                "nav-cta-glass group flex items-center gap-2 rounded-full border py-1.5 transition-[border-color,color,background-color,backdrop-filter] duration-200 ease-out hover:border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
+                sessionUser
+                  ? "border-transparent !bg-transparent !backdrop-blur-none pl-0.5 pr-2 text-snow [text-shadow:0_1px_6px_rgb(0_0_0/0.7)]"
+                  : "border-line/70 px-3 text-faint hover:text-muted",
+              )}
               aria-label={sessionUser ? `Signed in as ${accountLabel}` : "Account & settings"}
             >
               {sessionUser?.image ? (
                 <Image
                   src={sessionUser.image}
                   alt=""
-                  width={20}
-                  height={20}
-                  className="size-5 rounded-full object-cover ring-1 ring-line/70"
+                  width={28}
+                  height={28}
+                  className="size-7 rounded-full object-cover ring-2 ring-frost/60"
                 />
               ) : sessionUser ? (
                 <span
                   aria-hidden="true"
-                  className="grid size-5 place-items-center rounded-full bg-frost/20 font-accent text-[11px] font-semibold uppercase text-frost"
+                  className="grid size-7 place-items-center rounded-full bg-frost/25 font-accent text-xs font-semibold uppercase text-frost ring-2 ring-frost/60"
                 >
                   {accountInitial}
                 </span>
               ) : (
                 <UserRound className="size-4 transition-colors duration-200 group-hover:text-frost" />
               )}
-              <span className="text-meta hidden max-w-[9rem] truncate lg:inline">
+              <span className={cn("text-meta hidden max-w-[9rem] truncate lg:inline", sessionUser && "font-medium")}>
                 {sessionUser ? accountLabel : "Account"}
               </span>
             </Link>

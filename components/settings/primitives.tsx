@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useToastOn } from "@/lib/stores/toast";
 import type { TrackerStatus } from "./api";
 
 const CONTROL =
@@ -198,12 +199,14 @@ export function PrimaryButton({
   disabled,
   type = "button",
   loading,
+  loadingLabel = "Saving…",
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit";
   loading?: boolean;
+  loadingLabel?: string;
 }) {
   return (
     <button
@@ -216,7 +219,7 @@ export function PrimaryButton({
         (disabled || loading) && "cursor-not-allowed opacity-50",
       )}
     >
-      {loading ? "Saving…" : children}
+      {loading ? loadingLabel : children}
     </button>
   );
 }
@@ -247,7 +250,9 @@ export function DisabledNotice({ children }: { children: ReactNode }) {
 export const GHOST_BUTTON =
   "press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2.5 text-meta text-muted transition-colors duration-150 hover:border-frost/50 hover:text-snow disabled:cursor-not-allowed disabled:opacity-50";
 
-export function SaveIndicator({ state }: { state: "idle" | "saving" | "saved" | "error" }) {
+export function SaveIndicator({ state, successMessage = "Saved", errorMessage = "Couldn't save" }: { state: "idle" | "saving" | "saved" | "error"; successMessage?: string; errorMessage?: string }) {
+  useToastOn(state === "saved" ? successMessage : null, "success");
+  useToastOn(state === "error" ? errorMessage : null, "error");
   if (state === "idle") return null;
   const map = {
     saving: { text: "Saving…", cls: "text-faint" },
