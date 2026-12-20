@@ -16,8 +16,8 @@ export const { handlers, auth } = NextAuth({
   trustHost: true,
   adapter: isDbConfigured() ? (PrismaAdapter(getDb()) as Adapter) : undefined,
   pages: {
-    signIn: "/settings?tab=account",
-    error: "/settings?tab=account",
+    signIn: "/login",
+    error: "/login",
   },
   providers: [
     Credentials({

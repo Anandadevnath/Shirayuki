@@ -87,7 +87,13 @@ export function AuthForm({ next, initialMode = "in" }: { next: string; initialMo
       });
       if (!res.ok || /[?&]error=/.test(res.url)) {
         setNotice(null);
-        setError(res.status >= 500 ? "Server error. Please try again in a moment." : "Invalid email or password.");
+        setError(
+          res.status === 429
+            ? "Too many attempts. Please wait a few minutes and try again."
+            : res.status >= 500
+              ? "Server error. Please try again in a moment."
+              : "Invalid email or password.",
+        );
         return;
       }
       setNotice("Signed in. Redirecting…");
