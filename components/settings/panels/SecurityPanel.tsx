@@ -50,7 +50,11 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
       setNotice("Password changed. Other devices have been signed out.");
     } else {
       setState("error");
-      setError(res.error ?? "Could not change your password.");
+      setError(
+        res.error === "Invalid email or password."
+          ? "Your current password is incorrect."
+          : (res.error ?? "Could not change your password."),
+      );
     }
   }
 

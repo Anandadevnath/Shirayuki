@@ -475,6 +475,10 @@ header[data-scrolled="1"] {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+  :root:not([data-reduce-motion="true"]) .laser-frame.laser-live::after {
+    animation-duration: 7s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 @keyframes enter-fade {

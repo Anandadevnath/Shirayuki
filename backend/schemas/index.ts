@@ -2,6 +2,14 @@ import { z } from "zod";
 
 const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address.").max(254);
 
+const httpUrl = (msg: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .url(msg)
+    .refine((v) => /^https?:\/\//i.test(v), msg);
+
 const passwordSchema = z
   .string()
   .min(8, "Password must be at least 8 characters.")
@@ -62,8 +70,8 @@ export const profilePatchSchema = z
       .optional(),
     displayName: z.string().trim().max(60, "Display name must be 60 characters or fewer.").optional(),
     bio: z.string().trim().max(500, "Bio must be 500 characters or fewer.").optional(),
-    website: z.string().trim().url("Enter a valid URL.").max(300).optional().or(z.literal("")),
-    avatarUrl: z.string().trim().url("Enter a valid image URL.").max(500).optional().or(z.literal("")),
+    website: httpUrl("Enter a valid http(s) URL.", 300).optional().or(z.literal("")),
+    avatarUrl: httpUrl("Enter a valid http(s) image URL.", 500).optional().or(z.literal("")),
     accentColor: z.string().regex(hexColor).optional(),
   })
   .strict();
