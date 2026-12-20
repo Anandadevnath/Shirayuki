@@ -19,7 +19,7 @@ import { NextEpisodeSection } from "@/components/details/NextEpisodeSection";
 import { EpisodeExplorer } from "@/components/details/EpisodeExplorer";
 import { CharacterCarousel } from "@/components/details/CharacterCarousel";
 import { VoiceActorRail } from "@/components/details/VoiceActorRail";
-import { FranchiseTimeline } from "@/components/details/FranchiseTimeline";
+import { WatchOrder } from "@/components/details/WatchOrder";
 import { ExploreSections } from "@/components/details/ExploreSections";
 import { truncate } from "@/lib/utils/format";
 import { jsonLdHtml } from "@/lib/utils/jsonld";
@@ -102,10 +102,14 @@ export default async function AnimePage({ params }: Params) {
       </div>
 
       <div className="section-stack mt-[var(--space-section)]">
+        <Suspense fallback={null}>
+          <WatchOrderSection seasonsP={seasonsP} />
+        </Suspense>
+
         {episodes.length > 0 && <EpisodeExplorer animeId={id} episodes={episodes} />}
 
         <Suspense fallback={null}>
-          <DetailExtras id={id} artP={artP} seasonsP={seasonsP} />
+          <DetailExtras artP={artP} />
         </Suspense>
 
         <Suspense fallback={<DiscoverySkeleton />}>
@@ -116,25 +120,21 @@ export default async function AnimePage({ params }: Params) {
   );
 }
 
-async function DetailExtras({
-  id,
-  artP,
-  seasonsP,
-}: {
-  id: string;
-  artP: Promise<AnimeArtBundle | null>;
-  seasonsP: Promise<Result<SeasonModel[] | null>>;
-}) {
-  const [artRes, seasonsRes] = await Promise.all([safe(() => artP), seasonsP]);
+async function WatchOrderSection({ seasonsP }: { seasonsP: Promise<Result<SeasonModel[] | null>> }) {
+  const res = await seasonsP;
+  const seasons = res.ok ? res.data?.filter(Boolean) ?? [] : [];
+  return seasons.length > 1 ? <WatchOrder items={seasons} /> : null;
+}
+
+async function DetailExtras({ artP }: { artP: Promise<AnimeArtBundle | null> }) {
+  const artRes = await safe(() => artP);
   const art = artRes.ok ? artRes.data : null;
-  const seasons = seasonsRes.ok ? seasonsRes.data?.filter(Boolean) ?? [] : [];
   return (
     <>
       {art && art.characters.length > 0 && (
         <CharacterCarousel characters={art.characters} charactersTotal={art.charactersTotal} />
       )}
       {art && art.voiceActors.length > 0 && <VoiceActorRail voiceActors={art.voiceActors} />}
-      {seasons.length > 1 && <FranchiseTimeline items={seasons} currentId={id} />}
     </>
   );
 }

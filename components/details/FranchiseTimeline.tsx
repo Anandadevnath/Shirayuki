@@ -5,6 +5,7 @@ import { RailShell } from "@/components/common/RailShell";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { EpBadges } from "@/components/anime/Badges";
 import { revealDelay } from "@/lib/utils/reveal";
+import { orderSeasons } from "@/lib/utils/seasons";
 import { cn } from "@/lib/utils/cn";
 
 export function FranchiseTimeline({
@@ -18,11 +19,7 @@ export function FranchiseTimeline({
 }) {
   if (!items?.length) return null;
 
-  const ordered = [...items].sort((a, b) => {
-    const ao = a.order ?? (a.season ?? 0) * 10 + (a.part ?? 0);
-    const bo = b.order ?? (b.season ?? 0) * 10 + (b.part ?? 0);
-    return ao - bo;
-  });
+  const ordered = orderSeasons(items);
 
   return (
     <RailShell title="Franchise">
