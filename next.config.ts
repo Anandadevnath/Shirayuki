@@ -15,6 +15,14 @@ const POSTER_HOSTS = [
   "myanimelist.net",
 ];
 
+const API_ORIGIN = (() => {
+  try {
+    return new URL(process.env.API_BASE_URL ?? "").origin;
+  } catch {
+    return "";
+  }
+})();
+
 const isDev = process.env.NODE_ENV !== "production";
 
 const nextConfig: NextConfig = {
@@ -60,8 +68,8 @@ const nextConfig: NextConfig = {
               "form-action 'self'",
               isDev ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" : "script-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https:",
-              "media-src 'self' blob:",
-              "connect-src 'self'",
+              ["media-src 'self' blob:", API_ORIGIN].filter(Boolean).join(" "),
+              ["connect-src 'self'", API_ORIGIN].filter(Boolean).join(" "),
               "font-src 'self'",
               "style-src 'self' 'unsafe-inline'",
               "worker-src 'self' blob:",

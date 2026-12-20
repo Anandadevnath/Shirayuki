@@ -11,6 +11,9 @@ import {
   DEFAULT_MANIFEST_LIMIT,
 } from "@/lib/api/rate-limit";
 
+const BACKEND_PROXY =
+  process.env.API_BASE_URL && process.env.API_BASE_URL.replace(/\/$/, "") + "/api/v2/hianime/proxy";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -83,6 +86,14 @@ export async function GET(req: NextRequest) {
   }
   const { res } = fetched;
   const upstream = fetched.url;
+
+  if (res.status === 403 && BACKEND_PROXY && target) {
+    res.body?.cancel().catch(() => {});
+    const via = new URL(BACKEND_PROXY);
+    via.searchParams.set("url", target);
+    if (referer) via.searchParams.set("ref", referer);
+    return Response.redirect(via.toString(), 307);
+  }
 
   if (!res.ok && res.status !== 206) {
     return new Response(`Upstream ${res.status}`, { status: res.status });
