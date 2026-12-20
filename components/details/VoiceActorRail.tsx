@@ -43,11 +43,11 @@ export function VoiceActorRail({ voiceActors }: { voiceActors: VoiceActorProfile
 
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
               />
 
               <div className="absolute inset-x-0 bottom-0 p-2.5">
-                <h3 className="text-title line-clamp-1 text-[13px] text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
+                <h3 className="text-title line-clamp-2 leading-tight text-[13px] text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
                   {va.name ?? "Unknown"}
                 </h3>
 
