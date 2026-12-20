@@ -28,6 +28,7 @@ const isDev = process.env.NODE_ENV !== "production";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: process.cwd(),
+  ...(process.env.BUILD_STANDALONE === "1" ? { output: "standalone" as const } : {}),
   compress: true,
   productionBrowserSourceMaps: false,
   experimental: {

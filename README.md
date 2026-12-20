@@ -35,14 +35,16 @@ playback work with only `API_BASE_URL` configured.
 - Skip intro and outro, with optional auto-skip
 - Automatic recovery from fatal errors and mid-playback server failover
 - Sub and dub selection, remembered per user
-- Continue Watching, stored locally and synced when signed in
+- Continue Watching for signed-in users, resuming at the saved episode and time
 
 **Discovery**
 - Spotlight and rails on the home page, release schedule, A–Z, genre and category browsing
-- Search with a command palette (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd>)
+- Search with a command palette (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd>) and recent searches
+- Watch order on each anime page: numbered seasons, movies and parts with Start here, Now viewing, Watched and Watch next
 
 **Accounts and tracking** *(optional)*
-- Email and password accounts, profile, password reset, account deletion
+- Dedicated `/login` page with sign in, sign up and password reset, returning you to the page you came from
+- Email and password accounts, profile, account deletion, with sign-in rate limiting
 - Cloud watch history, watchlist and settings, with data export and import
 - AniList and MyAnimeList OAuth with automatic status updates (Watching, Completed, and so on) and a retryable sync queue
 
@@ -72,6 +74,38 @@ npm run dev
 ```
 
 Open <http://localhost:3000>.
+
+### Run with Docker
+
+The repository ships a `Dockerfile` and a `docker-compose.yml` that start the app, the
+scraper API (the sibling `Shirayuki-Anime-API` folder) and PostgreSQL together.
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`: set `POSTGRES_PASSWORD` and the two database URLs to match, and generate
+`AUTH_SECRET`, `TOKEN_ENCRYPTION_KEY` and `CRON_SECRET` (for example `openssl rand -base64 32`).
+Then:
+
+```bash
+docker compose up --build
+```
+
+The `migrate` service applies Prisma migrations before the app starts. Open
+<http://localhost:3000>. Stop with `docker compose down`; add `-v` to also delete the
+database volume.
+
+To build only the web image against an existing API:
+
+```bash
+docker build --build-arg API_BASE_URL=https://your-scraper-api.example.com -t shirayuki .
+docker run -p 3000:3000 --env-file .env shirayuki
+```
+
+The image uses Next.js standalone output, runs as a non-root user and does not contain
+your `.env`. `API_BASE_URL` is also needed at build time because it configures the
+allowed image hosts.
 
 `API_BASE_URL` must not end with a slash. It is read on the server only, so do not
 prefix it with `NEXT_PUBLIC_`.
@@ -132,6 +166,10 @@ The app deploys to [Vercel](https://vercel.com) with no extra configuration.
 
 Env changes take effect on the next deployment.
 
+To self-host instead, use the Docker setup above. Put the container behind a reverse
+proxy that terminates HTTPS and sets `X-Real-IP`, and set `APP_URL` to the public origin.
+Without `UPSTASH_REDIS_REST_URL`, rate limits are kept in memory per container.
+
 Image hosts are allow-listed in `next.config.ts` (`POSTER_HOSTS`). Add a hostname there
 to load posters from a new CDN.
 
@@ -157,7 +195,7 @@ Browser player (hls.js) ──▶ /api/stream ──▶ upstream CDN
 - **Provider layer** (`lib/providers`): validates raw upstream data with Zod and normalizes it to app models. Components never call a provider directly; they go through the `lib/api` facade.
 - **Request layer** (`lib/api`): typed `Result<T, E>`, request deduplication, timeouts, bounded retries with backoff, and fallbacks for malformed data.
 - **Proxy security**: `/api/stream` and `/api/subtitle` only fetch public hosts. Each request checks scheme, host and resolved IP, pins the connection to the validated IP, and re-checks every redirect.
-- **Local first**: Continue Watching works from `localStorage` with no account.
+- **Accounts for history**: Continue Watching and the watchlist page read from the signed-in account. Playback position is also kept in `localStorage` for resume.
 
 ```
 app/          routes and API handlers

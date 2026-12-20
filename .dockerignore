@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.vercel
+.claude
+.agents
+.playwright-mcp
+graphify-out
+.env*
+!.env.example
+*.log
+Dockerfile
+docker-compose.yml
+README.md
