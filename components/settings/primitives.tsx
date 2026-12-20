@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useToastOn } from "@/lib/stores/toast";
 import type { TrackerStatus } from "./api";
@@ -50,18 +51,36 @@ export function TextInput({
   autoComplete?: string;
   maxLength?: number;
 }) {
-  return (
+  const [shown, setShown] = useState(false);
+  const isPassword = type === "password";
+  const input = (
     <input
       id={id}
-      type={type}
+      type={isPassword && shown ? "text" : type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       disabled={disabled}
       autoComplete={autoComplete}
       maxLength={maxLength}
-      className={cn(CONTROL, disabled && "cursor-not-allowed opacity-50")}
+      className={cn(CONTROL, isPassword && "pr-11", disabled && "cursor-not-allowed opacity-50")}
     />
+  );
+  if (!isPassword) return input;
+  return (
+    <div className="relative">
+      {input}
+      <button
+        type="button"
+        onClick={() => setShown((v) => !v)}
+        disabled={disabled}
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown}
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted transition-colors hover:text-snow focus-visible:text-frost disabled:opacity-50"
+      >
+        {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      </button>
+    </div>
   );
 }
 

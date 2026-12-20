@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useToastOn } from "@/lib/stores/toast";
+import Link from "next/link";
 import { api, type PublicSettings } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
 import { Field, TextInput, TextArea, Panel, PrimaryButton, SaveIndicator, GHOST_BUTTON } from "../primitives";
@@ -41,7 +41,12 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
   if (!ctx.signedIn) {
     return (
       <Panel title="Account & profile" description="Sign in to manage your profile and sync your watch history across devices.">
-        <SignInForm />
+        <Link
+          href="/login?next=%2Fsettings%3Ftab%3Daccount"
+          className="inline-flex rounded-[var(--radius-btn)] bg-frost px-4 py-2.5 text-meta font-medium on-frost transition-transform hover:scale-[1.02] active:scale-95"
+        >
+          Sign in or create account
+        </Link>
       </Panel>
     );
   }
@@ -163,106 +168,3 @@ function SessionPanel() {
     </Panel>
   );
 }
-
-function SignInForm() {
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  useToastOn(error, "error");
-  useToastOn(notice, "success");
-
-  async function submit() {
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      if (mode === "up") {
-        const reg = await api.post<{ userId: string }>("/api/auth/register", { email, password });
-        if (!reg.ok) {
-          setError(reg.error ?? "Could not create your account.");
-          return;
-        }
-        setNotice("Account created. Signing you in…");
-      }
-      const csrfRes = await fetch("/api/auth/csrf", { credentials: "same-origin" });
-      const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
-      const params = new URLSearchParams({ email, password, csrfToken, callbackUrl: "/settings?tab=account" });
-      const res = await fetch("/api/auth/callback/credentials", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: params,
-      });
-      const failed = !res.ok || /[?&]error=/.test(res.url);
-      if (failed) {
-        setNotice(null);
-        setError(
-          res.status >= 500
-            ? "Server error. Please try again in a moment."
-            : "Invalid email or password.",
-        );
-        return;
-      }
-      setNotice("Signed in. Loading your account…");
-      window.location.href = "/settings?tab=account";
-      return;
-    } catch {
-      setNotice(null);
-      setError("Network error. Check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="max-w-md">
-      <div className="mb-4 flex gap-2">
-        <button
-          type="button"
-          onClick={() => setMode("in")}
-          className={`press rounded-[var(--radius-btn)] px-3 py-1.5 text-meta ${mode === "in" ? "bg-surface-2 text-snow" : "text-muted hover:text-snow"}`}
-        >
-          Sign in
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("up")}
-          className={`press rounded-[var(--radius-btn)] px-3 py-1.5 text-meta ${mode === "up" ? "bg-surface-2 text-snow" : "text-muted hover:text-snow"}`}
-        >
-          Create account
-        </button>
-      </div>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <Field label="Email" htmlFor="auth-email">
-          <TextInput id="auth-email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-        </Field>
-        <Field label="Password" htmlFor="auth-password" hint={mode === "up" ? "At least 8 characters; mix letters with numbers or symbols." : undefined}>
-          <TextInput
-            id="auth-password"
-            type="password"
-            value={password}
-            onChange={setPassword}
-            autoComplete={mode === "up" ? "new-password" : "current-password"}
-          />
-        </Field>
-        {error && <p className="text-caption text-red-400" role="alert">{error}</p>}
-        {notice && <p className="text-caption text-frost" role="status">{notice}</p>}
-        <div>
-          <PrimaryButton type="submit" loading={busy} loadingLabel={mode === "in" ? "Signing in…" : "Creating account…"}>
-            {mode === "in" ? "Sign in" : "Create account"}
-          </PrimaryButton>
-        </div>
-      </form>
-    </div>
-  );
-}
-

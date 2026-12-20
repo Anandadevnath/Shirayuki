@@ -162,14 +162,14 @@ export function Nav() {
             </button>
 
             <Link
-              href="/settings?tab=account"
+              href={sessionUser ? "/settings?tab=account" : `/login?next=${encodeURIComponent(pathname)}`}
               className={cn(
                 "nav-cta-glass group flex items-center gap-2 rounded-full border py-1.5 transition-[border-color,color,background-color,backdrop-filter] duration-200 ease-out hover:border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
                 sessionUser
                   ? "border-transparent !bg-transparent !backdrop-blur-none pl-0.5 pr-2 text-snow [text-shadow:0_1px_6px_rgb(0_0_0/0.7)]"
                   : "border-line/70 px-3 text-faint hover:text-muted",
               )}
-              aria-label={sessionUser ? `Signed in as ${accountLabel}` : "Account & settings"}
+              aria-label={sessionUser ? `Signed in as ${accountLabel}` : "Sign in"}
             >
               {sessionUser?.image ? (
                 <Image
@@ -190,7 +190,7 @@ export function Nav() {
                 <UserRound className="size-4 transition-colors duration-200 group-hover:text-frost" />
               )}
               <span className={cn("text-meta hidden max-w-[9rem] truncate lg:inline", sessionUser && "font-medium")}>
-                {sessionUser ? accountLabel : "Account"}
+                {sessionUser ? accountLabel : "Sign in"}
               </span>
             </Link>
 
