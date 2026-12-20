@@ -10,7 +10,7 @@ const passwordSchema = z
 export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
-  displayName: z.string().trim().min(1).max(60).optional(),
+  displayName: z.string().trim().max(60, "Display name must be 60 characters or fewer.").optional(),
 });
 
 export const passwordChangeSchema = z.object({
@@ -56,12 +56,12 @@ export const profilePatchSchema = z
     username: z
       .string()
       .trim()
-      .min(3)
-      .max(30)
+      .min(3, "Username must be at least 3 characters.")
+      .max(30, "Username must be 30 characters or fewer.")
       .regex(/^[a-zA-Z0-9_-]+$/, "Use letters, numbers, dashes or underscores.")
       .optional(),
-    displayName: z.string().trim().min(1).max(60).optional(),
-    bio: z.string().trim().max(500).optional(),
+    displayName: z.string().trim().max(60, "Display name must be 60 characters or fewer.").optional(),
+    bio: z.string().trim().max(500, "Bio must be 500 characters or fewer.").optional(),
     website: z.string().trim().url("Enter a valid URL.").max(300).optional().or(z.literal("")),
     avatarUrl: z.string().trim().url("Enter a valid image URL.").max(500).optional().or(z.literal("")),
     accentColor: z.string().regex(hexColor).optional(),

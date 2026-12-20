@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { drainSyncJobs } from "@/backend/jobs/drain";
+import { isCronAuthorized } from "@/lib/api/cron-auth";
 import { getDb, isDbConfigured } from "@/lib/db";
 import { getCapabilities } from "@/backend/config/capabilities";
 import { fail, disabled } from "@/backend/services/http";
@@ -7,19 +8,10 @@ import { fail, disabled } from "@/backend/services/http";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function authorize(req: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const header = req.headers.get("authorization") ?? "";
-  if (header === `Bearer ${secret}`) return true;
-  const qs = new URL(req.url).searchParams.get("secret");
-  return qs === secret;
-}
-
 async function handle(req: NextRequest) {
   const caps = getCapabilities();
   if (!caps.cron) return disabled("Sync cron", "CRON_NOT_CONFIGURED");
-  if (!authorize(req)) return fail(401, "Unauthorized.");
+  if (!isCronAuthorized(req)) return fail(401, "Unauthorized.");
   if (!isDbConfigured()) return disabled("Sync", "DB_NOT_CONFIGURED");
 
   try {

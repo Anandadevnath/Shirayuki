@@ -143,7 +143,12 @@ export async function GET(req: NextRequest) {
     const v = res.headers.get(h);
     if (v) out.set(h, v);
   }
-  if (!out.has("content-type")) out.set("content-type", "video/mp2t");
+  const outType = out.get("content-type") ?? "";
+  if (!/^(video|audio)\/|^application\/(octet-stream|mp4|mp2t)\b/i.test(outType)) {
+    out.set("content-type", "video/mp2t");
+  }
+  out.set("X-Content-Type-Options", "nosniff");
+  out.set("Content-Security-Policy", "sandbox");
   out.set("Cache-Control", "public, max-age=3600");
 
   return new Response(res.body, { status: res.status, headers: out });

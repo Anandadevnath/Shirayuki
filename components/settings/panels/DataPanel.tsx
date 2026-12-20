@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { api } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
-import { Panel, DisabledNotice, PrimaryButton } from "../primitives";
+import { Panel, DisabledNotice, PrimaryButton, GHOST_BUTTON } from "../primitives";
 
 interface ChangeSet {
   watchlist: { add: string[]; update: string[]; skip: string[]; conflict: string[] };
@@ -71,7 +71,7 @@ export function DataPanel({ ctx }: { ctx: SettingsContext }) {
           <div className="mt-3">
             <a
               href="/api/settings/export"
-              className="press inline-block rounded-[var(--radius-btn)] border border-line/70 px-4 py-2 text-meta text-muted hover:text-snow"
+              className={`${GHOST_BUTTON} inline-block`}
               download
             >
               Download export
@@ -117,7 +117,7 @@ export function DataPanel({ ctx }: { ctx: SettingsContext }) {
                 <button
                   type="button"
                   onClick={() => setPreview(null)}
-                  className="press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2 text-meta text-muted hover:text-snow"
+                  className={GHOST_BUTTON}
                 >
                   Cancel
                 </button>

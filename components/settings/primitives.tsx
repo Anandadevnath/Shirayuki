@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { TrackerStatus } from "./api";
 
+const CONTROL =
+  "w-full rounded-[var(--radius-btn)] border border-line/70 bg-surface-2/60 px-3.5 py-2.5 text-body text-snow placeholder:text-faint/60 " +
+  "transition-[border-color,background-color] duration-150 hover:border-line focus-visible:border-frost/60 focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost";
+
 export function Field({
   label,
   hint,
@@ -55,12 +59,43 @@ export function TextInput({
       disabled={disabled}
       autoComplete={autoComplete}
       maxLength={maxLength}
-      className={cn(
-        "w-full rounded-[var(--radius-btn)] border border-line/70 bg-surface px-3 py-2 text-body text-snow placeholder:text-faint",
-        "transition-colors duration-200 focus-visible:border-frost/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
-        disabled && "cursor-not-allowed opacity-50",
-      )}
+      className={cn(CONTROL, disabled && "cursor-not-allowed opacity-50")}
     />
+  );
+}
+
+export function TextArea({
+  id,
+  value,
+  onChange,
+  maxLength,
+  rows = 4,
+  placeholder,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  maxLength?: number;
+  rows?: number;
+  placeholder?: string;
+}) {
+  return (
+    <div className="relative">
+      <textarea
+        id={id}
+        value={value}
+        rows={rows}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(CONTROL, "resize-y pb-7")}
+      />
+      {maxLength && (
+        <span className="pointer-events-none absolute bottom-2 right-3 text-caption tabular-nums text-faint/70">
+          {value.length}/{maxLength}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -84,15 +119,15 @@ function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "press relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200",
-        checked ? "border-frost/60 bg-frost/30" : "border-line/70 bg-surface-2",
+        "press relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150",
+        checked ? "border-frost bg-frost" : "border-line bg-surface-2",
         disabled && "cursor-not-allowed opacity-40",
       )}
     >
       <span
         className={cn(
-          "pointer-events-none block size-4 rounded-full bg-snow transition-transform duration-200 ease-out",
-          checked ? "translate-x-6" : "translate-x-1",
+          "pointer-events-none block size-4 rounded-full shadow transition-transform duration-150 ease-out",
+          checked ? "translate-x-6 bg-base" : "translate-x-1 bg-muted",
         )}
       />
     </button>
@@ -115,12 +150,12 @@ export function ToggleRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2.5">
+    <div className="-mx-2 flex items-center justify-between gap-6 rounded-[var(--radius-btn)] px-2 py-3.5 transition-colors duration-150 hover:bg-surface-2/50">
       <div className="min-w-0">
-        <label htmlFor={id} className="text-body text-snow">
+        <label htmlFor={id} className="block cursor-pointer text-body text-snow">
           {label}
         </label>
-        {description && <p className="text-caption text-faint">{description}</p>}
+        {description && <p className="mt-0.5 max-w-xl text-caption text-faint">{description}</p>}
       </div>
       <Toggle id={id} checked={checked} onChange={onChange} disabled={disabled} />
     </div>
@@ -146,11 +181,7 @@ export function Select({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
-      className={cn(
-        "w-full rounded-[var(--radius-btn)] border border-line/70 bg-surface px-3 py-2 text-body text-snow",
-        "focus-visible:border-frost/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
-        disabled && "cursor-not-allowed opacity-50",
-      )}
+      className={cn(CONTROL, "cursor-pointer", disabled && "cursor-not-allowed opacity-50")}
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -180,7 +211,7 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled || loading}
       className={cn(
-        "press rounded-[var(--radius-btn)] bg-frost px-4 py-2 text-meta font-semibold text-on-frost transition-opacity duration-200",
+        "press on-frost rounded-[var(--radius-btn)] bg-frost px-5 py-2.5 text-meta font-semibold transition-[opacity,filter] duration-150 hover:brightness-110",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost",
         (disabled || loading) && "cursor-not-allowed opacity-50",
       )}
@@ -192,10 +223,12 @@ export function PrimaryButton({
 
 export function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="glass rounded-[var(--radius-lg)] border border-line/60 p-5">
-      <h2 className="text-section text-snow">{title}</h2>
-      {description && <p className="mt-1 max-w-2xl text-caption text-faint">{description}</p>}
-      <div className="mt-4">{children}</div>
+    <section className="glass overflow-hidden rounded-[var(--radius-lg)] border border-line/60">
+      <header className="border-b border-line/50 px-5 py-4 sm:px-6">
+        <h2 className="text-section text-snow">{title}</h2>
+        {description && <p className="mt-1 max-w-2xl text-caption text-faint">{description}</p>}
+      </header>
+      <div className="px-5 py-5 sm:px-6">{children}</div>
     </section>
   );
 }
@@ -210,6 +243,9 @@ export function DisabledNotice({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+export const GHOST_BUTTON =
+  "press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2.5 text-meta text-muted transition-colors duration-150 hover:border-frost/50 hover:text-snow disabled:cursor-not-allowed disabled:opacity-50";
 
 export function SaveIndicator({ state }: { state: "idle" | "saving" | "saved" | "error" }) {
   if (state === "idle") return null;
@@ -255,7 +291,7 @@ export function TrackerAccount({
           type="button"
           onClick={onDisconnect}
           disabled={busy}
-          className="press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2 text-meta text-muted hover:text-snow disabled:opacity-50"
+          className={GHOST_BUTTON}
         >
           Disconnect
         </button>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { api, type PublicSettings } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
-import { Field, TextInput, Panel, PrimaryButton, SaveIndicator } from "../primitives";
+import { Field, TextInput, TextArea, Panel, PrimaryButton, SaveIndicator, GHOST_BUTTON } from "../primitives";
 
 export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
   const { update } = useSession();
@@ -15,6 +15,14 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
     website: ctx.settings?.profile.website ?? "",
     avatarUrl: ctx.settings?.profile.avatarUrl ?? "",
   });
+  const saved = {
+    username: ctx.settings?.profile.username ?? "",
+    displayName: ctx.settings?.profile.displayName ?? "",
+    bio: ctx.settings?.profile.bio ?? "",
+    website: ctx.settings?.profile.website ?? "",
+    avatarUrl: ctx.settings?.profile.avatarUrl ?? "",
+  };
+  const dirty = (Object.keys(saved) as (keyof typeof saved)[]).some((k) => saved[k] !== form[k]);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -42,10 +50,10 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
     setError(null);
     const res = await api.patch<PublicSettings>("/api/settings/profile", {
       username: form.username || undefined,
-      displayName: form.displayName || undefined,
-      bio: form.bio || undefined,
-      website: form.website || undefined,
-      avatarUrl: form.avatarUrl || undefined,
+      displayName: form.displayName,
+      bio: form.bio,
+      website: form.website,
+      avatarUrl: form.avatarUrl,
     });
     if (res.ok) {
       setState("saved");
@@ -67,41 +75,58 @@ export function AccountPanel({ ctx }: { ctx: SettingsContext }) {
         title="Account & profile"
         description={`Signed in as ${ctx.session?.user?.email ?? "your account"}.`}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="mb-6 flex items-center gap-4">
+          <Avatar url={form.avatarUrl} name={form.displayName || form.username || ctx.session?.user?.email || "?"} />
+          <div className="min-w-0">
+            <p className="truncate text-body font-medium text-snow">{form.displayName || form.username || "Your profile"}</p>
+            <p className="truncate text-caption text-faint">{ctx.session?.user?.email}</p>
+          </div>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Username" htmlFor="username" hint="3–30 letters, numbers, dashes or underscores.">
-            <TextInput id="username" value={form.username} onChange={(v) => setForm((f) => ({ ...f, username: v }))} autoComplete="username" />
+            <TextInput id="username" value={form.username} onChange={(v) => setForm((f) => ({ ...f, username: v }))} autoComplete="username" maxLength={30} />
           </Field>
-          <Field label="Display name" htmlFor="displayName">
-            <TextInput id="displayName" value={form.displayName} onChange={(v) => setForm((f) => ({ ...f, displayName: v }))} autoComplete="nickname" />
+          <Field label="Display name" htmlFor="displayName" hint="Shown in the navigation bar instead of your username.">
+            <TextInput id="displayName" value={form.displayName} onChange={(v) => setForm((f) => ({ ...f, displayName: v }))} autoComplete="nickname" maxLength={50} />
           </Field>
           <Field label="Website" htmlFor="website">
-            <TextInput id="website" type="url" value={form.website} onChange={(v) => setForm((f) => ({ ...f, website: v }))} placeholder="https://…" />
+            <TextInput id="website" type="url" value={form.website} onChange={(v) => setForm((f) => ({ ...f, website: v }))} placeholder="https://example.com" />
           </Field>
           <Field label="Avatar image URL" htmlFor="avatarUrl" hint="Uploads aren't supported yet — paste a hosted image URL.">
-            <TextInput id="avatarUrl" type="url" value={form.avatarUrl} onChange={(v) => setForm((f) => ({ ...f, avatarUrl: v }))} placeholder="https://…" />
+            <TextInput id="avatarUrl" type="url" value={form.avatarUrl} onChange={(v) => setForm((f) => ({ ...f, avatarUrl: v }))} placeholder="https://example.com/me.png" />
           </Field>
         </div>
-        <div className="mt-4">
+        <div className="mt-5">
           <Field label="Bio" htmlFor="bio">
-            <textarea
-              id="bio"
-              value={form.bio}
-              maxLength={500}
-              onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
-              rows={3}
-              className="w-full rounded-[var(--radius-btn)] border border-line/70 bg-surface px-3 py-2 text-body text-snow placeholder:text-faint focus-visible:border-frost/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
-            />
+            <TextArea id="bio" value={form.bio} onChange={(v) => setForm((f) => ({ ...f, bio: v }))} maxLength={500} placeholder="Tell people what you like to watch." />
           </Field>
         </div>
-        {error && <p className="mt-2 text-caption text-red-400">{error}</p>}
-        <div className="mt-4 flex items-center gap-3">
-          <PrimaryButton onClick={save} loading={state === "saving"}>Save profile</PrimaryButton>
+        {error && <p className="mt-3 text-caption text-red-400" role="alert">{error}</p>}
+        <div className="mt-5 flex items-center gap-3">
+          <PrimaryButton onClick={save} loading={state === "saving"} disabled={!dirty}>Save profile</PrimaryButton>
+          <button type="button" className={GHOST_BUTTON} disabled={!dirty} onClick={() => setForm(saved)}>Reset</button>
           <SaveIndicator state={state} />
         </div>
       </Panel>
 
       <SessionPanel />
     </div>
+  );
+}
+
+function Avatar({ url, name }: { url: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [url]);
+  if (url && !failed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={url} alt="" onError={() => setFailed(true)} className="size-16 shrink-0 rounded-full border border-line/70 object-cover" />
+    );
+  }
+  return (
+    <span className="grid size-16 shrink-0 place-items-center rounded-full border border-frost/40 bg-frost-soft text-section text-frost">
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
   );
 }
 
@@ -117,7 +142,7 @@ function SessionPanel() {
           const { signOut } = await import("next-auth/react");
           await signOut({ redirectTo: "/" });
         }}
-        className="press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2 text-meta text-muted transition-colors hover:border-frost/50 hover:text-snow disabled:opacity-50"
+        className={GHOST_BUTTON}
       >
         {busy ? "Signing out…" : "Sign out"}
       </button>

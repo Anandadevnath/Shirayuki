@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { getProgress } from "@/lib/progress/local";
+import { usePrefs } from "@/lib/stores/prefs";
 
 export function WatchRedirectClient({
   animeId,
@@ -15,7 +16,7 @@ export function WatchRedirectClient({
   const router = useRouter();
 
   useEffect(() => {
-    const saved = getProgress(animeId);
+    const saved = usePrefs.getState().resume ? getProgress(animeId) : null;
     let target = episodeIds[0];
     if (saved) {
       const savedIdx = episodeIds.indexOf(saved.episodeId);

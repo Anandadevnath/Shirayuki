@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { SettingsContext } from "../SettingsBoard";
-import { Field, TextInput, Panel, PrimaryButton, DisabledNotice, SaveIndicator } from "../primitives";
+import { Field, TextInput, Panel, PrimaryButton, DisabledNotice, SaveIndicator, GHOST_BUTTON } from "../primitives";
 
 export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
   const [current, setCurrent] = useState("");
@@ -11,6 +11,7 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
+  const [notice, setNotice] = useState<string | null>(null);
   const [verifyToken, setVerifyToken] = useState<string | null>(null);
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [resetDone, setResetDone] = useState(false);
@@ -31,15 +32,21 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
   async function changePassword() {
     setState("saving");
     setError(null);
+    setNotice(null);
     const res = await api.post<{ changed: boolean }>("/api/auth/password", {
       currentPassword: current,
       newPassword: next,
     });
     if (res.ok) {
+      const email = ctx.session?.user?.email;
+      if (email) {
+        const { signIn } = await import("next-auth/react");
+        await signIn("credentials", { email, password: next, redirect: false });
+      }
       setState("saved");
       setCurrent("");
       setNext("");
-      setError("Password changed. Other devices have been signed out.");
+      setNotice("Password changed. Other devices have been signed out.");
     } else {
       setState("error");
       setError(res.error ?? "Could not change your password.");
@@ -80,13 +87,15 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
                 body: JSON.stringify({ token: verifyToken }),
               });
               setState(r.ok ? "saved" : "error");
-              setError(r.ok ? "Email verified." : "That verification link is invalid or has expired.");
+              setError(r.ok ? null : "That verification link is invalid or has expired.");
+              setNotice(r.ok ? "Email verified." : null);
             }}
           >
             Confirm email address
           </PrimaryButton>
           <SaveIndicator state={state} />
-          {error && <p className="mt-2 text-caption text-red-400">{error}</p>}
+          {notice && <p className="mt-2 text-caption text-frost" role="status">{notice}</p>}
+          {error && <p className="mt-2 text-caption text-red-400" role="alert">{error}</p>}
         </Panel>
       )}
 
@@ -119,7 +128,8 @@ export function SecurityPanel({ ctx }: { ctx: SettingsContext }) {
           </PrimaryButton>
           <SaveIndicator state={state} />
         </div>
-        {error && <p className="mt-2 text-caption text-red-400">{error}</p>}
+        {notice && <p className="mt-3 text-caption text-frost" role="status">{notice}</p>}
+        {error && <p className="mt-3 text-caption text-red-400" role="alert">{error}</p>}
       </Panel>
 
       <ForgotPanel emailConfigured={ctx.capabilities.email} />
@@ -187,8 +197,10 @@ function DangerZone() {
             onClick={async () => {
               setBusy(true);
               const res = await api.del("/api/account");
-              if (res.ok) window.location.href = "/";
-              else setBusy(false);
+              if (res.ok) {
+                const { signOut } = await import("next-auth/react");
+                await signOut({ redirectTo: "/" });
+              } else setBusy(false);
             }}
             className="press rounded-[var(--radius-btn)] bg-red-500/80 px-4 py-2 text-meta font-semibold text-white hover:bg-red-500 disabled:opacity-50"
           >
@@ -197,7 +209,7 @@ function DangerZone() {
           <button
             type="button"
             onClick={() => setConfirming(false)}
-            className="press rounded-[var(--radius-btn)] border border-line/70 px-4 py-2 text-meta text-muted hover:text-snow"
+            className={GHOST_BUTTON}
           >
             Cancel
           </button>

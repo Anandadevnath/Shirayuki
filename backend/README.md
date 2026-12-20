@@ -248,8 +248,7 @@ manual sync), then drained.
    (never awaited by playback; no-ops when AniList/DB is unconfigured or a drain is
    already running on the instance).
 2. **Cron** — `GET/POST /api/cron/sync-jobs`, guarded by `CRON_SECRET` (Vercel
-   sends `Authorization: Bearer <CRON_SECRET>`; `?secret=` is accepted for
-   manual/self-hosted pokes). `vercel.json` schedules `*/15 * * * *`.
+   sends `Authorization: Bearer <CRON_SECRET>`). `vercel.json` schedules `*/15 * * * *`.
    **Vercel Hobby cannot use sub-daily cron** — on Hobby, the in-request drain
    and manual "Sync now" remain functional; the schedule needs Pro.
 

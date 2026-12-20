@@ -62,7 +62,7 @@ export async function PATCH(req: NextRequest) {
       await db.user.update({
         where: { id: user.id },
         data: {
-          ...(parsed.data.displayName !== undefined ? { name: parsed.data.displayName } : {}),
+          ...(parsed.data.displayName !== undefined ? { name: parsed.data.displayName || null } : {}),
           ...(parsed.data.avatarUrl !== undefined ? { image: parsed.data.avatarUrl || null } : {}),
         },
       });

@@ -241,15 +241,7 @@ export async function fetchGuarded(
         if (!validated || !validated.every((a) => isPublicIp(a.address))) {
           return { ok: false, status: 502, reason: "host did not resolve to a public address" };
         }
-        try {
-          res = await pinnedFetch(current, headers, validated, controller.signal);
-        } catch {
-          res = await fetch(current.toString(), {
-            headers,
-            redirect: "manual",
-            signal: controller.signal,
-          });
-        }
+        res = await pinnedFetch(current, headers, validated, controller.signal);
       } else {
         res = await fetch(current.toString(), {
           headers,

@@ -17,19 +17,20 @@ import { AniListPanel } from "./panels/AniListPanel";
 import { MyAnimeListPanel } from "./panels/MyAnimeListPanel";
 import { DataPanel } from "./panels/DataPanel";
 import { SecurityPanel } from "./panels/SecurityPanel";
-import { DisabledNotice } from "./primitives";
+import { DisabledNotice, SaveIndicator } from "./primitives";
 import { cn } from "@/lib/utils/cn";
+import { applySettings } from "@/lib/settings/apply";
 
 const SETTINGS_TABS = [
-  { id: "account", label: "Account & Profile" },
-  { id: "playback", label: "Playback" },
-  { id: "general", label: "General" },
-  { id: "tracking", label: "Tracking" },
-  { id: "notifications", label: "Notifications" },
-  { id: "anilist", label: "AniList" },
-  { id: "myanimelist", label: "MyAnimeList" },
-  { id: "data", label: "Data" },
-  { id: "security", label: "Security" },
+  { id: "account", label: "Account & Profile", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0" },
+  { id: "playback", label: "Playback", icon: "M8 5v14l11-7z" },
+  { id: "general", label: "General", icon: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" },
+  { id: "tracking", label: "Tracking", icon: "M3 12h4l3-8 4 16 3-8h4" },
+  { id: "notifications", label: "Notifications", icon: "M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8zM10 20a2 2 0 004 0" },
+  { id: "anilist", label: "AniList", icon: "M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" },
+  { id: "myanimelist", label: "MyAnimeList", icon: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" },
+  { id: "data", label: "Data", icon: "M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" },
+  { id: "security", label: "Security", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" },
 ] as const;
 
 type SettingsTabId = (typeof SETTINGS_TABS)[number]["id"];
@@ -43,6 +44,8 @@ export interface SettingsContext {
   reloadSettings: () => Promise<void>;
 }
 
+type SaveState = "idle" | "saving" | "saved" | "error";
+
 export function SettingsBoard() {
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get("tab") as SettingsTabId | null) ?? "account";
@@ -54,6 +57,12 @@ export function SettingsBoard() {
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [settings, setSettings] = useState<PublicSettings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+
+  const selectTab = useCallback((id: SettingsTabId) => {
+    setTab(id);
+    window.history.replaceState(null, "", `?tab=${id}`);
+  }, []);
 
   const load = useCallback(async () => {
     const [capsRes, sessionRes] = await Promise.all([
@@ -78,17 +87,30 @@ export function SettingsBoard() {
   }, [load]);
 
   useEffect(() => {
+    if (settings) applySettings(settings);
+  }, [settings]);
+
+  useEffect(() => {
+    if (saveState !== "saved") return;
+    const t = setTimeout(() => setSaveState("idle"), 1800);
+    return () => clearTimeout(t);
+  }, [saveState]);
+
+  useEffect(() => {
     const next = searchParams.get("tab") as SettingsTabId | null;
     if (next && SETTINGS_TABS.some((t) => t.id === next)) setTab(next);
   }, [searchParams]);
 
   const saveSettings = useCallback(async (patch: Record<string, unknown>) => {
+    setSaveState("saving");
     setSettings((prev) => (prev ? mergeSettings(prev, patch) : prev));
     const res = await api.patch<PublicSettings>("/api/settings", patch);
     if (res.ok && res.data) {
       setSettings(res.data);
+      setSaveState("saved");
       return true;
     }
+    setSaveState("error");
     const s = await api.get<PublicSettings>("/api/settings");
     if (s.ok) setSettings(s.data);
     return false;
@@ -127,8 +149,11 @@ export function SettingsBoard() {
 
   return (
     <div className="flex flex-col gap-5 md:flex-row md:gap-8">
-      <TabList tab={tab} onSelect={setTab} />
-      <div className="min-w-0 flex-1">
+      <TabList tab={tab} onSelect={selectTab} />
+      <div className="relative min-w-0 flex-1">
+        <div className="pointer-events-none absolute -top-8 right-0 h-5">
+          <SaveIndicator state={saveState} />
+        </div>
         {tab === "account" && <AccountPanel ctx={ctx} />}
         {tab === "playback" && <PlaybackPanel ctx={ctx} />}
         {tab === "general" && <GeneralPanel ctx={ctx} />}
@@ -145,21 +170,35 @@ export function SettingsBoard() {
 
 function TabList({ tab, onSelect }: { tab: SettingsTabId; onSelect: (t: SettingsTabId) => void }) {
   return (
-    <nav aria-label="Settings sections" className="shrink-0">
-      <ul className="flex gap-1 overflow-x-auto md:flex-col md:gap-0.5">
+    <nav aria-label="Settings sections" className="shrink-0 md:sticky md:top-24 md:w-56 md:self-start">
+      <ul className="scroll-frost -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:gap-1 md:overflow-visible md:p-0">
         {SETTINGS_TABS.map((t) => {
           const active = t.id === tab;
           return (
-            <li key={t.id}>
+            <li key={t.id} className="shrink-0 md:shrink">
               <button
                 type="button"
-                aria-current={active ? "true" : undefined}
+                aria-current={active ? "page" : undefined}
                 onClick={() => onSelect(t.id)}
                 className={cn(
-                  "press whitespace-nowrap rounded-[var(--radius-btn)] px-3 py-2 text-left text-meta transition-colors duration-200 md:w-full",
-                  active ? "bg-surface-2 text-snow" : "text-muted hover:text-snow",
+                  "press relative flex w-full items-center gap-2.5 whitespace-nowrap rounded-[var(--radius-btn)] border px-3.5 py-2.5 text-left text-meta transition-colors duration-150",
+                  active
+                    ? "border-frost/40 bg-frost-soft text-snow"
+                    : "border-transparent text-muted hover:bg-surface-2/60 hover:text-snow",
                 )}
               >
+                <svg
+                  viewBox="0 0 24 24"
+                  className={cn("size-4 shrink-0", active ? "text-frost" : "text-faint")}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d={t.icon} />
+                </svg>
                 {t.label}
               </button>
             </li>

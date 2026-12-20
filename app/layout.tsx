@@ -6,6 +6,7 @@ import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { RootEffects } from "@/components/layout/RootEffects";
 import { TrackingProvider } from "@/components/layout/TrackingProvider";
+import { SettingsApplier } from "@/components/layout/SettingsApplier";
 import { AuthSessionProvider } from "@/components/layout/AuthSessionProvider";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -90,6 +91,7 @@ export default function RootLayout({
         <MotionProvider>
           <AuthSessionProvider>
             <TrackingProvider />
+            <SettingsApplier />
             <RootEffects />
           <Nav />
           <main className="page-shell page-container relative w-full">

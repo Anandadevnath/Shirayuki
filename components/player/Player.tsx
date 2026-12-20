@@ -202,6 +202,18 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
           const fit = candidates.find(
             (l) => l.w <= targetW * 1.25 && l.h <= targetH * 1.25,
           );
+          const wanted = Number(usePrefs.getState().preferredQuality);
+          if (wanted) {
+            const byHeight = (data.levels as Array<{ height: number }>)
+              .map((l, i) => ({ i, h: l.height || 0 }))
+              .filter((l) => l.h > 0 && l.h <= wanted)
+              .sort((a, b) => b.h - a.h)[0];
+            if (byHeight) {
+              hls.startLevel = byHeight.i;
+              hls.currentLevel = byHeight.i;
+              return;
+            }
+          }
           if (fit) hls.startLevel = fit.i;
         });
         hls.on(Hls.Events.LEVEL_SWITCHED, (_e, data) => setLevel(data.level));
@@ -447,11 +459,11 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
           break;
         case "j":
           e.preventDefault();
-          seekBy(-10);
+          seekBy(-prefs.seekInterval);
           break;
         case "l":
           e.preventDefault();
-          seekBy(10);
+          seekBy(prefs.seekInterval);
           break;
         case "arrowright":
           e.preventDefault();
@@ -516,7 +528,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [togglePlay, goNext, captionsOn]);
+  }, [togglePlay, goNext, captionsOn, prefs.seekInterval]);
 
   useEffect(() => {
     const onFs = () => setFs(!!document.fullscreenElement);
