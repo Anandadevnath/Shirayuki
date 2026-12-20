@@ -3,6 +3,7 @@ import { apiFetch } from "../hianime/client";
 import { withTimeout } from "../../api/concurrency";
 import * as S from "../hianime/schemas";
 import * as hianime from "../hianime";
+import { fetchGuarded } from "../../api/proxy-guard";
 import type { AnimeDetail, ServerCategory, ServerModel, SourcesModel } from "../types";
 import {
   ALT_LABELS,
@@ -13,6 +14,31 @@ import {
   type AltMatch,
   type AltProvider,
 } from "./match";
+
+const BLOCKED_TTL_MS = 10 * 60_000;
+const blockedServers = new Map<string, number>();
+
+function isBlocked(server: string): boolean {
+  const until = blockedServers.get(server);
+  if (until === undefined) return false;
+  if (until > Date.now()) return true;
+  blockedServers.delete(server);
+  return false;
+}
+
+async function reachable(src: SourcesModel): Promise<boolean> {
+  const headers: Record<string, string> = { Accept: "*/*", Range: "bytes=0-0" };
+  if (src.referer) {
+    headers.Referer = src.referer;
+    try {
+      headers.Origin = new URL(src.referer).origin;
+    } catch {}
+  }
+  const r = await fetchGuarded(src.m3u8, headers, 5_000);
+  if (!r.ok) return r.status !== 403;
+  r.res.body?.cancel().catch(() => {});
+  return r.res.status !== 403;
+}
 
 const MATCH_REVALIDATE = 86_400;
 const MATCH_TIMEOUT_MS = 7_000;
@@ -66,7 +92,14 @@ export async function getSources(
   category: string,
 ): Promise<SourcesModel | null> {
   const alt = parseAltServer(server);
-  if (!alt) return hianime.getSources(episodeId, ep, server, category);
+  if (!alt) {
+    if (isBlocked(server)) return null;
+    const src = await hianime.getSources(episodeId, ep, server, category);
+    if (!src) return null;
+    if (await reachable(src)) return src;
+    blockedServers.set(server, Date.now() + BLOCKED_TTL_MS);
+    return null;
+  }
   if (!Number.isInteger(ep) || ep < 1) return null;
 
   const cat = category === "dub" ? "dub" : "sub";

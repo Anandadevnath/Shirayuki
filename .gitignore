@@ -19,3 +19,4 @@ next-env.d.ts
 /.agents/skills/neon-postgres-branches/
 
 /graphify-out/
+.vercel
