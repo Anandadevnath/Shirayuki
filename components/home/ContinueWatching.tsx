@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, History, Play, X } from "lucide-react";
-import { listProgress, removeProgress, type WatchEntry } from "@/lib/progress/local";
+import { removeProgress, type WatchEntry } from "@/lib/progress/local";
+import { useSessionUser } from "@/lib/auth/use-session-user";
 import { formatTime } from "@/lib/utils/format";
 import { revealDelay } from "@/lib/utils/reveal";
 import { RAIL_FADE_BOTH } from "@/components/common/RailShell";
@@ -12,22 +13,40 @@ import { SmartImage } from "@/components/ui/SmartImage";
 
 const RAIL_LIMIT = 12;
 
-const useIsoLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
 export function ContinueWatching() {
   const [items, setItems] = useState<WatchEntry[]>([]);
   const railRef = useRef<HTMLDivElement>(null);
+  const { status } = useSessionUser();
 
-  useIsoLayoutEffect(() => {
-    setItems(listProgress());
-  }, []);
+  useEffect(() => {
+    if (status !== "signed-in") {
+      setItems([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch("/api/history", { cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) return;
+        const json = (await res.json()) as { items?: WatchEntry[] };
+        const rows = json.items ?? [];
+        setItems(
+          rows
+            .filter((e) => e.duration > 0 && e.seconds / e.duration < 0.97)
+            .sort((a, b) => Number(new Date(b.updatedAt)) - Number(new Date(a.updatedAt))),
+        );
+      } catch {
+      }
+    })();
+    return () => ctrl.abort();
+  }, [status]);
 
-  if (!items.length) return null;
+  if (status !== "signed-in" || !items.length) return null;
 
   function drop(animeId: string) {
     removeProgress(animeId);
-    setItems(listProgress());
+    setItems((cur) => cur.filter((e) => e.animeId !== animeId));
+    void fetch(`/api/history/${encodeURIComponent(animeId)}`, { method: "DELETE" }).catch(() => {});
   }
 
   const scrollRail = (dir: 1 | -1) => {
