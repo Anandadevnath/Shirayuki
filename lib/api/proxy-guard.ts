@@ -104,12 +104,16 @@ async function resolveAll(hostname: string): Promise<Array<{ address: string; fa
 function pinnedLookup(validated: Array<{ address: string; family: number }>) {
   return (
     _hostname: string,
-    _options: unknown,
+    options: { all?: boolean } | undefined,
     cb: (err: NodeJS.ErrnoException | null, address: string | Array<{ address: string; family: number }>, family?: number) => void,
   ) => {
     const first = validated[0];
     if (!first) {
       cb(new Error("no validated address"), "", 0);
+      return;
+    }
+    if (options?.all) {
+      cb(null, validated);
       return;
     }
     cb(null, first.address, first.family);
