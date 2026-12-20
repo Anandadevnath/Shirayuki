@@ -16,7 +16,6 @@ import { DetailBackdrop } from "@/components/details/DetailBackdrop";
 import { HeroSection } from "@/components/details/HeroSection";
 import { DetailsInfo } from "@/components/details/DetailsInfo";
 import { NextEpisodeSection } from "@/components/details/NextEpisodeSection";
-import { EpisodeExplorer } from "@/components/details/EpisodeExplorer";
 import { CharacterCarousel } from "@/components/details/CharacterCarousel";
 import { VoiceActorRail } from "@/components/details/VoiceActorRail";
 import { WatchOrder } from "@/components/details/WatchOrder";
@@ -106,7 +105,6 @@ export default async function AnimePage({ params }: Params) {
           <WatchOrderSection seasonsP={seasonsP} />
         </Suspense>
 
-        {episodes.length > 0 && <EpisodeExplorer animeId={id} episodes={episodes} />}
 
         <Suspense fallback={null}>
           <DetailExtras artP={artP} />
