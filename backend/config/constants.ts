@@ -13,6 +13,13 @@ export const TRACKING = {
   PROGRESS_POST_INTERVAL_MS: 5_000,
 } as const;
 
+export const AUTO_STATUS = {
+  COMMIT_SECONDS: 60,
+  HOLD_AFTER_DAYS: 14,
+  DROP_AFTER_DAYS: 60,
+  SWEEP_LIMIT: 200,
+} as const;
+
 export const ANILIST_MATCH = {
   HIGH_CONFIDENCE: 0.85,
   CANDIDATE_MIN: 0.45,

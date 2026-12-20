@@ -43,7 +43,10 @@ export function shouldApplyAutoMalStatus(
   userInitiated: boolean,
 ): boolean {
   if (userInitiated) return true;
-  if (currentOnMal && isTerminalMalStatus(currentOnMal)) return false;
+  if (currentOnMal === "completed") return desired === "completed";
+  if (currentOnMal === "dropped" || currentOnMal === "on_hold") {
+    return desired === "watching" || desired === "completed" || desired === "dropped" || desired === currentOnMal;
+  }
   return true;
 }
 

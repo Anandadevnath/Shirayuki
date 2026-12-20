@@ -44,7 +44,10 @@ export function shouldApplyAutoStatus(
   userInitiated: boolean,
 ): boolean {
   if (userInitiated) return true;
-  if (currentOnAniList && isTerminalAniListStatus(currentOnAniList)) return false;
+  if (currentOnAniList === "COMPLETED") return desired === "COMPLETED";
+  if (currentOnAniList === "DROPPED" || currentOnAniList === "PAUSED") {
+    return desired === "CURRENT" || desired === "COMPLETED" || desired === "DROPPED" || desired === currentOnAniList;
+  }
   return true;
 }
 

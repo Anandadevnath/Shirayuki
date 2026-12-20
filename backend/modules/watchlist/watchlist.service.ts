@@ -108,27 +108,37 @@ export function createWatchlistService(repo: WatchlistRepo) {
 
     async onPlayback(
       userId: string,
-      anime: { animeId: string; title: string; poster?: string | null; type?: string | null; totalEpisodes?: number | null },
+      anime: { animeId: string; title: string; poster?: string | null; type?: string | null; totalEpisodes?: number | null; positionSec?: number },
       autoManage: boolean,
-    ): Promise<void> {
-      if (!autoManage) return;
+      resolveMeta?: () => Promise<{ type: string | null; totalEpisodes: number | null } | null>,
+    ): Promise<boolean> {
+      if (!autoManage) return false;
       const existing = await repo.find(userId, anime.animeId);
       if (!existing) {
+        const meta = await resolveMeta?.().catch(() => null);
         await repo.upsert(userId, anime.animeId, {
           title: anime.title,
           poster: anime.poster ?? null,
-          type: anime.type ?? null,
-          totalEpisodes: anime.totalEpisodes ?? null,
-          status: "WATCHING",
+          type: anime.type ?? meta?.type ?? null,
+          totalEpisodes: anime.totalEpisodes ?? meta?.totalEpisodes ?? null,
+          status: onPlaybackStart(null, anime.positionSec)?.status ?? "WATCHING",
           statusSource: "AUTO",
           watchedEpisodes: 0,
         });
-        return;
+        return true;
       }
-      const next = onPlaybackStart(toRow(existing));
+      if (existing.totalEpisodes === null && resolveMeta) {
+        const meta = await resolveMeta().catch(() => null);
+        if (meta?.totalEpisodes) {
+          await repo.update(userId, anime.animeId, { totalEpisodes: meta.totalEpisodes, type: existing.type ?? meta.type });
+        }
+      }
+      const next = onPlaybackStart(toRow(existing), anime.positionSec);
       if (next && next.status !== existing.status) {
         await repo.update(userId, anime.animeId, { status: next.status });
+        return true;
       }
+      return false;
     },
 
     async onCompleted(

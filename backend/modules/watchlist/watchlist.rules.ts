@@ -1,3 +1,5 @@
+import { AUTO_STATUS } from "../../config/constants.ts";
+
 export type WatchlistStatus = "WATCHING" | "PLANNING" | "COMPLETED" | "ON_HOLD" | "DROPPED";
 export type StatusSource = "manual" | "auto";
 
@@ -9,11 +11,30 @@ export interface WatchlistRow {
   lastWatchedEp: number | null;
 }
 
-export function onPlaybackStart(row: WatchlistRow | null): WatchlistRow | null {
-  if (!row) return { status: "WATCHING", statusSource: "auto", watchedEpisodes: 0, totalEpisodes: null, lastWatchedEp: null };
-  if (row.statusSource === "manual") return row;
-  if (row.status === "PLANNING") return { ...row, status: "WATCHING" };
+export function onPlaybackStart(row: WatchlistRow | null, positionSec?: number): WatchlistRow | null {
+  const committed = positionSec === undefined || positionSec >= AUTO_STATUS.COMMIT_SECONDS;
+  if (!row) {
+    return {
+      status: committed ? "WATCHING" : "PLANNING",
+      statusSource: "auto",
+      watchedEpisodes: 0,
+      totalEpisodes: null,
+      lastWatchedEp: null,
+    };
+  }
+  if (row.statusSource === "manual" || !committed) return row;
+  if (row.status === "PLANNING" || row.status === "ON_HOLD" || row.status === "DROPPED") {
+    return { ...row, status: "WATCHING" };
+  }
   return row;
+}
+
+export function onIdle(row: WatchlistRow, idleDays: number): WatchlistStatus | null {
+  if (row.statusSource !== "auto") return null;
+  if (row.status !== "WATCHING" && row.status !== "ON_HOLD") return null;
+  if (idleDays >= AUTO_STATUS.DROP_AFTER_DAYS) return "DROPPED";
+  if (row.status === "WATCHING" && idleDays >= AUTO_STATUS.HOLD_AFTER_DAYS) return "ON_HOLD";
+  return null;
 }
 
 interface EpisodeCompletionUpdate {

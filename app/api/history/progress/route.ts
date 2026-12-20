@@ -11,8 +11,24 @@ import { enqueueCompletionSync } from "@/backend/jobs/enqueue";
 import { enqueueMalCompletionSync } from "@/backend/jobs/enqueue.mal";
 import { drainSyncJobsInBackground } from "@/backend/jobs/drain";
 import { errorResponse, fail, ok, requireDb, getDb } from "@/backend/services/http";
+import { syncBookmarkToAniList } from "@/backend/modules/integrations/anilist/anilist.bookmark.job";
+import { syncBookmarkToMal } from "@/backend/modules/integrations/myanimelist/mal.bookmark.job";
+import { getAnime } from "@/lib/providers/hianime";
 
 export const runtime = "nodejs";
+
+async function resolveMeta(animeId: string) {
+  const anime = await getAnime(animeId);
+  if (!anime) return null;
+  const count = Math.max(anime.episodes.sub ?? 0, anime.episodes.dub ?? 0);
+  const finished = /finished/i.test(anime.status ?? "");
+  return {
+    type: anime.type,
+    year: anime.year ?? (Number(/\b(19|20)\d{2}\b/.exec(anime.aired ?? "")?.[0]) || null),
+    episodes: count > 0 ? count : null,
+    totalEpisodes: finished && count > 0 ? count : null,
+  };
+}
 
 export async function POST(req: NextRequest) {
   const guard = requireDb();
@@ -46,17 +62,32 @@ export async function POST(req: NextRequest) {
     if (result.accepted) {
       void (async () => {
         const watchlist = createWatchlistService(createWatchlistRepo(db));
-        await watchlist
+        const statusChanged = await watchlist
           .onPlayback(
             user.id,
             {
               animeId: parsed.data.animeId,
               title: parsed.data.title ?? "",
               poster: parsed.data.poster ?? null,
+              positionSec: parsed.data.positionSec,
             },
             settings.tracking.autoManageWatchlist,
+            () => resolveMeta(parsed.data.animeId),
           )
-          .catch(() => {});
+          .catch(() => false);
+
+        if (statusChanged) {
+          const meta = await resolveMeta(parsed.data.animeId).catch(() => null);
+          const bookmark = {
+            animeId: parsed.data.animeId,
+            title: parsed.data.title ?? "",
+            type: meta?.type ?? null,
+            year: meta?.year ?? null,
+            episodes: meta?.episodes ?? null,
+          };
+          void syncBookmarkToAniList(db, user.id, bookmark).catch(() => {});
+          void syncBookmarkToMal(db, user.id, bookmark).catch(() => {});
+        }
 
         if (!result.newlyCompleted) return;
 

@@ -16,8 +16,17 @@ export async function enqueueMalCompletionSync(db: PrismaClient, input: Completi
     input.completionEventId ?? `${input.animeId}:${input.episodeNumber}`
   }`;
 
-  const existing = await db.syncJob.findUnique({ where: { idempotencyKey: key }, select: { id: true } });
-  if (existing) return existing.id;
+  const existing = await db.syncJob.findUnique({ where: { idempotencyKey: key }, select: { id: true, status: true } });
+  if (existing) {
+    const finished = existing.status === "COMPLETED" || existing.status === "PERMANENTLY_FAILED";
+    if (input.completionEventId === null && finished) {
+      await db.syncJob.update({
+        where: { idempotencyKey: key },
+        data: { status: "PENDING", attempts: 0, nextRetryAt: null, lastError: null, completedAt: null },
+      });
+    }
+    return existing.id;
+  }
 
   const job = await db.syncJob.create({
     data: {

@@ -7,6 +7,8 @@ export interface BookmarkAnime {
   animeId: string;
   title: string;
   type?: string | null;
+  year?: number | null;
+  episodes?: number | null;
 }
 
 interface ResolveForBookmarkDeps {
@@ -31,8 +33,8 @@ export async function resolveForBookmark(
     id: anime.animeId,
     title: anime.title,
     type: anime.type ?? null,
-    year: null,
-    episodes: null,
+    year: anime.year ?? null,
+    episodes: anime.episodes ?? null,
   };
   const { verified } = await resolveMapping(db, search, provider);
 

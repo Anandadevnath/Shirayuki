@@ -3,6 +3,7 @@ import { watchlistUpsertSchema, watchlistStatusSchema } from "@/backend/schemas"
 import { createWatchlistService } from "@/backend/modules/watchlist/watchlist.service";
 import { createWatchlistRepo } from "@/backend/repositories/watchlist.repo";
 import { requireUser } from "@/backend/services/session";
+import { applyIdleStatuses } from "@/backend/modules/watchlist/watchlist.idle";
 import { syncBookmarkToAniList } from "@/backend/modules/integrations/anilist/anilist.bookmark.job";
 import { syncBookmarkToMal } from "@/backend/modules/integrations/myanimelist/mal.bookmark.job";
 import { errorResponse, fail, ok, requireDb, getDb } from "@/backend/services/http";
@@ -25,6 +26,7 @@ export async function GET(req: NextRequest) {
   const status = statusParam ? watchlistStatusSchema.safeParse(statusParam.toUpperCase()) : null;
 
   try {
+    await applyIdleStatuses(getDb(), user.id).catch(() => 0);
     const service = createWatchlistService(createWatchlistRepo(getDb()));
     let items = await service.list(user.id, status?.success ? { status: status.data } : undefined);
     if (search) items = items.filter((i) => i.title.toLowerCase().includes(search));

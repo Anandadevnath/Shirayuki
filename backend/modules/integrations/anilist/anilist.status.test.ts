@@ -44,8 +44,10 @@ test("terminal statuses are COMPLETED/DROPPED/PAUSED", () => {
 
 test("auto sync never downgrades a terminal AniList status", () => {
   assert.equal(shouldApplyAutoStatus("COMPLETED", "CURRENT", false), false);
-  assert.equal(shouldApplyAutoStatus("DROPPED", "CURRENT", false), false);
-  assert.equal(shouldApplyAutoStatus("PAUSED", "CURRENT", false), false);
+  assert.equal(shouldApplyAutoStatus("COMPLETED", "PAUSED", false), false);
+  assert.equal(shouldApplyAutoStatus("DROPPED", "PLANNING", false), false);
+  assert.equal(shouldApplyAutoStatus("DROPPED", "CURRENT", false), true);
+  assert.equal(shouldApplyAutoStatus("PAUSED", "DROPPED", false), true);
 });
 
 test("auto sync may advance a non-terminal status", () => {

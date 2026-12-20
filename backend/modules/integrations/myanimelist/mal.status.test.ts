@@ -47,7 +47,10 @@ test("terminal statuses protect an auto write", () => {
 
 test("shouldApplyAutoMalStatus blocks a downgrade of a terminal status", () => {
   assert.equal(shouldApplyAutoMalStatus("completed", "watching", false), false);
-  assert.equal(shouldApplyAutoMalStatus("dropped", "watching", false), false);
+  assert.equal(shouldApplyAutoMalStatus("completed", "on_hold", false), false);
+  assert.equal(shouldApplyAutoMalStatus("dropped", "plan_to_watch", false), false);
+  assert.equal(shouldApplyAutoMalStatus("dropped", "watching", false), true);
+  assert.equal(shouldApplyAutoMalStatus("on_hold", "dropped", false), true);
   assert.equal(shouldApplyAutoMalStatus("watching", "watching", false), true);
   assert.equal(shouldApplyAutoMalStatus("completed", "watching", true), true);
 });

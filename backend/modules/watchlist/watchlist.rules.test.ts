@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   onPlaybackStart,
+  onIdle,
   onEpisodeCompleted,
   onManualStatusChange,
   shouldAutoAdd,
@@ -84,4 +85,30 @@ test("auto-add only when enabled and no row exists", () => {
 test("watchlist import guards a zero/negative total from completing a title", () => {
   const { next } = onEpisodeCompleted(row({ status: "WATCHING", totalEpisodes: 0, watchedEpisodes: 0 }), 1);
   assert.equal(next.status, "WATCHING");
+});
+
+test("short first look files the anime as PLANNING, a real start as WATCHING", () => {
+  assert.equal(onPlaybackStart(null, 20)?.status, "PLANNING");
+  assert.equal(onPlaybackStart(null, 90)?.status, "WATCHING");
+});
+
+test("committed playback revives auto ON_HOLD and DROPPED entries", () => {
+  assert.equal(onPlaybackStart(row({ status: "ON_HOLD" }), 120)?.status, "WATCHING");
+  assert.equal(onPlaybackStart(row({ status: "DROPPED" }), 120)?.status, "WATCHING");
+  assert.equal(onPlaybackStart(row({ status: "PLANNING" }), 10)?.status, "PLANNING");
+});
+
+test("manual entries are never revived or idled", () => {
+  assert.equal(onPlaybackStart(row({ status: "DROPPED", statusSource: "manual" }), 120)?.status, "DROPPED");
+  assert.equal(onIdle(row({ status: "WATCHING", statusSource: "manual" }), 400), null);
+});
+
+test("idle WATCHING goes ON_HOLD then DROPPED; other states are left alone", () => {
+  assert.equal(onIdle(row({ status: "WATCHING" }), 3), null);
+  assert.equal(onIdle(row({ status: "WATCHING" }), 20), "ON_HOLD");
+  assert.equal(onIdle(row({ status: "WATCHING" }), 90), "DROPPED");
+  assert.equal(onIdle(row({ status: "ON_HOLD" }), 20), null);
+  assert.equal(onIdle(row({ status: "ON_HOLD" }), 90), "DROPPED");
+  assert.equal(onIdle(row({ status: "COMPLETED" }), 400), null);
+  assert.equal(onIdle(row({ status: "PLANNING" }), 400), null);
 });
