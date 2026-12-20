@@ -10,14 +10,14 @@ export function SnowLayer() {
     if (reduce.matches) return;
     const canvas = ref.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     let raf = 0;
     let running = true;
     let lastPaint = 0;
-    const FRAME_MS = 1000 / 60;
-    const IDLE_FRAME_MS = 1000 / 30;
+    const FRAME_MS = 1000 / 30;
+    const IDLE_FRAME_MS = 1000 / 15;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     type Flake = { x: number; y: number; r: number; vy: number; vx: number; o: number };

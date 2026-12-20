@@ -4,7 +4,6 @@ import { memo } from "react";
 import type { AnimeCardModel } from "@/lib/providers/types";
 import { cn } from "@/lib/utils/cn";
 import { SmartImage } from "@/components/ui/SmartImage";
-import { TiltCard } from "@/components/motion/TiltCard";
 import { EpBadges, TypePill } from "./Badges";
 
 export const AnimeCard = memo(function AnimeCard({
@@ -82,20 +81,20 @@ export const AnimeCard = memo(function AnimeCard({
 
   return (
     <Link href={`/anime/${anime.id}`} style={style} className={cn("group block snap-start", className)}>
-      <div className="relative transform-gpu group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
+      <div className="relative transform-gpu transition-transform duration-150 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5 group-active:translate-y-[-0.375rem]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-[0.5rem] shadow-[var(--shadow-soft)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[0.5rem] opacity-0 shadow-[var(--shadow-frost)] group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="pointer-events-none absolute inset-0 rounded-[0.5rem] opacity-0 shadow-[var(--shadow-frost)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
         />
 
-        <TiltCard className="relative aspect-[3/4] overflow-hidden rounded-[0.5rem] bg-surface-2 ring-1 ring-line/80">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-[0.5rem] bg-surface-2 ring-1 ring-line/80">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
           />
           <div className="absolute inset-0">
             {poster}
@@ -112,7 +111,7 @@ export const AnimeCard = memo(function AnimeCard({
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/75 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-base via-base/75 to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
           />
 
           <div className="absolute left-2.5 top-2.5">
@@ -141,7 +140,7 @@ export const AnimeCard = memo(function AnimeCard({
 
             <div
               className={cn(
-                "flex translate-y-1 transform-gpu items-center gap-2 pt-2.5 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100",
+                "flex translate-y-1 transform-gpu items-center transition-[opacity,transform] duration-150 ease-out gap-2 pt-2.5 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:translate-y-0 [@media(pointer:coarse)]:opacity-100 motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100",
                 revealRowClassName,
               )}
             >
@@ -160,7 +159,7 @@ export const AnimeCard = memo(function AnimeCard({
               )}
             </div>
           </div>
-        </TiltCard>
+        </div>
       </div>
     </Link>
   );

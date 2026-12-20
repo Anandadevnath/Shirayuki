@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Play, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AnimeCardModel } from "@/lib/providers/types";
@@ -28,11 +28,11 @@ function TrendCard({
       aria-label={`${baseline} #${rank}: ${s.title}`}
       aria-hidden={ariaHidden}
       tabIndex={ariaHidden ? -1 : undefined}
-      className="group relative aspect-[3/2] w-44 shrink-0 transform-gpu hover:-translate-y-1 sm:w-52 md:w-56"
+      className="group relative aspect-[3/2] w-44 shrink-0 transform-gpu transition-transform duration-150 ease-out hover:-translate-y-1 sm:w-52 md:w-56"
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 shadow-[var(--shadow-frost)] group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 shadow-[var(--shadow-frost)] transition-opacity duration-150 group-hover:opacity-100"
       />
 
       <div
@@ -44,7 +44,7 @@ function TrendCard({
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-0 z-10 rounded-2xl ring-1 opacity-0 group-hover:opacity-100",
+            "pointer-events-none absolute inset-0 z-10 rounded-2xl ring-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100",
             top3 ? "ring-frost/60" : "ring-frost/50",
           )}
         />
@@ -61,10 +61,10 @@ function TrendCard({
 
         <div className="absolute inset-0 bg-gradient-to-t from-base/90 via-base/20 to-transparent" />
 
-        <div className="absolute inset-0 bg-frost-soft opacity-0 group-hover:opacity-100" />
+        <div className="absolute inset-0 bg-frost-soft opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
 
-        <span className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100">
-          <span className="grid size-11 scale-75 place-items-center rounded-full bg-base/70 text-frost ring-1 ring-frost/50 backdrop-blur-sm group-hover:scale-100">
+        <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+          <span className="grid size-11 scale-75 place-items-center rounded-full transition-transform duration-150 bg-base/70 text-frost ring-1 ring-frost/50 backdrop-blur-sm group-hover:scale-100">
             <Play className="size-5 fill-current" />
           </span>
         </span>
@@ -118,45 +118,10 @@ export function Trending({
   const [gridExpanded, setGridExpanded] = useState(false);
   const [gridVisibleCount, setGridVisibleCount] = useState<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const pausedRef = useRef(false);
-  const holdUntilRef = useRef(0);
-
-  useEffect(() => {
-    const el = railRef.current;
-    const track = trackRef.current;
-    if (!el || !track || layout !== "marquee") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let pos = el.scrollLeft;
-    let dir = 1;
-    let last = performance.now();
-    let raf = requestAnimationFrame(function tick(now) {
-      const dt = Math.min(now - last, 64);
-      last = now;
-      const max = el.scrollWidth - el.clientWidth;
-      if (Math.abs(el.scrollLeft - Math.floor(pos)) > 2) pos = el.scrollLeft;
-      if (!pausedRef.current && now > holdUntilRef.current && max > 0) {
-        pos += dir * dt * 0.03;
-        if (pos >= max) {
-          pos = max;
-          dir = -1;
-        } else if (pos <= 0) {
-          pos = 0;
-          dir = 1;
-        }
-        const whole = Math.floor(pos);
-        el.scrollLeft = whole;
-        track.style.transform = `translate3d(${whole - pos}px,0,0)`;
-      }
-      raf = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [layout]);
 
   const onArrow = (dir: 1 | -1) => {
     const el = railRef.current;
     if (!el) return;
-    holdUntilRef.current = performance.now() + 2500;
     el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
   };
 
@@ -230,14 +195,10 @@ export function Trending({
       ) : (
         <div
           ref={railRef}
-          onPointerEnter={() => (pausedRef.current = true)}
-          onPointerLeave={() => (pausedRef.current = false)}
-          onFocus={() => (pausedRef.current = true)}
-          onBlur={() => (pausedRef.current = false)}
-          className="no-scrollbar flex transform-gpu overflow-x-auto px-0.5 pb-1 pt-3"
+          className="no-scrollbar flex overflow-x-auto px-0.5 pb-1 pt-3"
           style={{ maskImage: RAIL_FADE_BOTH, WebkitMaskImage: RAIL_FADE_BOTH }}
         >
-          <div ref={trackRef} className="flex gap-3.5 will-change-transform">
+          <div className="flex gap-3.5">
             {items.map((s, idx) => (
               <TrendCard key={`${s.id}-${idx}`} s={s} rank={rankOf(s, idx)} baseline={ariaLabelPrefix} />
             ))}

@@ -385,11 +385,11 @@ header[data-scrolled="1"] {
   to   { opacity: 1; }
 }
 .reveal {
-  animation: reveal-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: reveal-rise 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--reveal-delay, 0ms);
 }
 .reveal-fade {
-  animation: reveal-fade 0.5s ease-out both;
+  animation: reveal-fade 0.25s ease-out both;
   animation-delay: var(--reveal-delay, 0ms);
 }
 
@@ -399,7 +399,7 @@ header[data-scrolled="1"] {
   100% { opacity: 0; }
 }
 .shimmer-stack {
-  animation: shimmer-stack-out 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: shimmer-stack-out 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .shimmer-stack { animation: none; opacity: 0; }

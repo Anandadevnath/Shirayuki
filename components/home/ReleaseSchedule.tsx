@@ -22,7 +22,7 @@ export function ReleaseSchedule({ data }: { data: ScheduleModel }) {
         href="/schedule"
         seeAllLabel="Full schedule"
       />
-      <ScheduleCalendar days={days} autoRotate />
+      <ScheduleCalendar days={days} />
     </section>
   );
 }
