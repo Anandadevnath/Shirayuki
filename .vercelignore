@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules
+.next
+out
+build
+*.tsbuildinfo
+lib/generated/prisma
+.agents
+.claude
+.freebuff
+.hallmark
+.kilo
+.playwright-mcp
+.serena
+graphify-out
