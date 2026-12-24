@@ -44,7 +44,7 @@ const MATCH_REVALIDATE = 86_400;
 const MATCH_TIMEOUT_MS = 7_000;
 
 const searchData = z
-  .object({ results: z.array(z.record(z.unknown())).default([]) })
+  .object({ results: z.array(z.record(z.string(), z.unknown())).default([]) })
   .passthrough();
 
 async function matchOn(provider: AltProvider, anime: AnimeDetail): Promise<AltMatch | null> {

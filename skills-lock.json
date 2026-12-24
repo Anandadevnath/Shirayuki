@@ -6,25 +6,11 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
-    "agent": {
-      "computedHash": "e461cf4ba5790985f76475e22abac0e85a5c1655695ef99aa94c090f8bb0f39a",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:92d032974a12e2fcda5a1ea3be09972f1acfc95c967576d4e3453cba71f64deb"
-    },
     "agent-browser": {
       "computedHash": "",
       "skillPath": "skills/agent-browser/SKILL.md",
       "source": "vercel-labs/agent-browser",
       "sourceType": "github"
-    },
-    "agent-tools": {
-      "computedHash": "c8e1f3fc5d5d3c51355c31f19d7d721efc545dc24b733d528a6cd90b32dafb5b",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:cb47d5e5f092a82241cb658e5086eddf789fdc38208be2d51f272f428723d294"
     },
     "algorithmic-art": {
       "computedHash": "",
@@ -55,20 +41,6 @@
       "skillPath": "skills/animation-vocabulary/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
-    },
-    "anthropic-sdk-python": {
-      "computedHash": "87fe6ed203b59e10681814d7081e9ac83b0f9be9e7f49465d08a5864c6d66cf0",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:b7ba54a137890e05c5891b09de4232113d44c5f96a52925bc076934686cf4844"
-    },
-    "anthropic-sdk-typescript": {
-      "computedHash": "de61e40ece70d9f0aa3e3b2c4d259798b96edbc4c98fd337a1ffe86b9c65806b",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:9838c88fc5a58bcfbb9731cedabeba6bffeba8a1b80508efb52977428bb8da0e"
     },
     "apple-design": {
       "computedHash": "",
@@ -135,139 +107,6 @@
       "skillPath": "skills/in-progress/chief-of-staff/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
-    },
-    "claude-agent-sdk": {
-      "computedHash": "1c1ca4844c58c53be2d93dedfa1f47cb3f02715fbae74fd835cdb927657c1d42",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:712b270eb61983123836a75ef70a859f3619803485d88e6a2c453181fd08913a"
-    },
-    "claude-api": {
-      "computedHash": "96de31cbe448e0e8692d754854612d0733efc322c5f8580464ab51781b8addc0",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:029cf7929dea384484bad61b83fddff6d44ce970e6e913f780871f222351d542"
-    },
-    "claude-batch-api": {
-      "computedHash": "b1e0547a4029dca36ba1b703dc414cdbedbc5845dc92a102ee2d12ea5524fa96",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:e33f85031b370c1d4c43544b018089521f1f23660ad6e1935bb46b9559cb5dcc"
-    },
-    "claude-code": {
-      "computedHash": "2c6feb2ba044ba87b8147a9a98310a36b47ba1e56496d21e698cd0251da159f1",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:9101811876a5ea345f31ba576e326d54bbac449ea952247caf62478ed8ee570d"
-    },
-    "claude-code-hooks": {
-      "computedHash": "f2b074dae957c8de179f66cd3f544ff7eb076dac4f0a87b0ae3c954a6d084f12",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:31f8f424ed6f59aa43e3fa9b5c5901745ebdde27032f6ef392d07a846a000f41"
-    },
-    "claude-code-mcp-config": {
-      "computedHash": "98709469e34b1136102400bd1e39d4c4c29874eb631d22ca9f042fc6aea6c0c7",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:dfd9619846f4249755b68cff73570b5b37842d4060e54dfab5bf15b06d3e5798"
-    },
-    "claude-code-slash-commands": {
-      "computedHash": "f937891792497bbe1580919807a11e7c73d3017f3e93e1808bcbc8e18e4f17bd",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:3a4664cdcfce8bc66526026746f4c15a0371c8b7dfd9dea7edddf21458233220"
-    },
-    "claude-code-subagents": {
-      "computedHash": "eb104fb79067da698c424f654da6c10a2d3293472de41b5404808ee8f5e80374",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:edd35690ac771a06f4a5a9760c1fbcbe99916dfaf45d1cedaeeed18dfe34d0e1"
-    },
-    "claude-computer-use": {
-      "computedHash": "4a7e26d744212de7b930f303ab203544ed7fcd380cf21727221524d3102e1f3c",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:58c8bfb14c72d646e3b76725e28388fa9360074db0fc0a942328bd2ff75c5d94"
-    },
-    "claude-extended-thinking": {
-      "computedHash": "16f90f7f6e6588352beec01d83cbf0bc83c9631a333ee475f2f945e936c18d25",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:3e4b4772683b18f253894036115595222b33b6cfd91cbd6e63f5da2a09161c41"
-    },
-    "claude-handoff": {
-      "computedHash": "4d420847354392c66a5017ed3b1394d5cf04786c3e0919f6299a5ea93a3238b7",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:bf3d7785ee114e8b9afc31b16af3fc3343aa5fd84bb44e85cf9f0ce8443238a1"
-    },
-    "claude-md-best-practices": {
-      "computedHash": "83e134933520f38caa5e05f7c883d16af9c7096f2227012e09854f589a617de7",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:e7154ab354e742f85f7b1c74ef736d12d3754e4eb2e3032ca19079a9d52c5beb"
-    },
-    "claude-multi-agent-orchestration": {
-      "computedHash": "f64438b5699d7cda336648a4ab9842fbb6942c5fd9d6656f4cc1ae03dec2043d",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:4b4faaafa326a4bd76031d717cc0d41d310e4660f8c40d1861a47d57c4923dc1"
-    },
-    "claude-pdf-extraction": {
-      "computedHash": "63e38929b6a641c396f20b2b32773d77071698a517dbc3996c8b95a1b92be213",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:a11d58af1cc9e5cae25e9b622dab2d49af5b660435d112a4a16512e0053eb01f"
-    },
-    "claude-prompt-caching": {
-      "computedHash": "d58c983f90dad3b739790b51671f58dc039981df79a96b9c1050df15949c64b9",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:40ea4ff12075548acd3219af17ffd85b9149f9315b49e6b199717d898c7451ab"
-    },
-    "claude-streaming-sse": {
-      "computedHash": "a7cbec15297430879d7ccd67ab4de865298f879cc1d84616a97462015f0b4458",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:9dc4011d754ed27492a9e5f408205ab8220b23888b53c7cb6779df2cf17a1fe3"
-    },
-    "claude-structured-outputs": {
-      "computedHash": "49c894cec75d9dff32dbaf43ddf1b6a9e52a332e18f5661e68f12f1fa5da79ea",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:faccca7ecdea2b7be25331cbbfb13ee6b48bd5bd1a1c0ac03c9a1d0548d85541"
-    },
-    "claude-tool-use-patterns": {
-      "computedHash": "7f08e695c9971ec22b8de721c6dbb1ed22c606d9c8b1b440227434421bf5ffb7",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:4a86bd33d41124f4aec8d97b7c83f89ee96a982b9d78344f388c180db3dce9c2"
-    },
-    "claude-vision-multimodal": {
-      "computedHash": "7731984d5510dc36d948d5fe119d9e9b905a05386463904ea50e97e8a28be4b1",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:2654d472396f9dd892ff57bd30ed810d5d5d71d734ff09ffd1e30883231fa8de"
     },
     "code-review": {
       "computedHash": "01451680bee1eec827067cff76ef6c64541bbfe08646e87fcd8f08d47e643e10",
@@ -570,13 +409,6 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "prompt-engineering-patterns": {
-      "computedHash": "61038d09d5bb5363c3beb7e143ba7346bf7e0f7eb803038b61afdfa4f9369086",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:ada98b548d93f8f93cadb6cb0ddc6be5d5549979fc07c175a37a8e32bd602bd9"
-    },
     "prototype": {
       "computedHash": "",
       "skillPath": "skills/engineering/prototype/SKILL.md",
@@ -866,13 +698,6 @@
       "skillPath": "skills/in-progress/writing-beats/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
-    },
-    "writing-for-agents": {
-      "computedHash": "dbb0e4dbe8868fea45f9331972df132902331255c8bb36bcc08905a41fb21a83",
-      "source": "claude-agent-kit.surge.sh",
-      "sourceType": "well-known",
-      "sourceUrl": "https://claude-agent-kit.surge.sh/",
-      "wellKnownDigest": "sha256:ed224fce28d3f375ddd31a68868c20e7c5392149f7b8ed661293146aaf622fae"
     },
     "writing-fragments": {
       "computedHash": "",

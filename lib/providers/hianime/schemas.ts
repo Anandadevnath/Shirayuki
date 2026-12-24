@@ -30,9 +30,9 @@ export const homeData = z
   .object({
     spotlight: z.array(rawCard).default([]),
     trending: z.array(rawCard).default([]),
-    featured: z.record(z.array(rawCard)).default({}),
-    topViewed: z.record(z.array(rawCard)).default({}),
-    sections: z.record(z.array(rawCard)).default({}),
+    featured: z.record(z.string(), z.array(rawCard)).default({}),
+    topViewed: z.record(z.string(), z.array(rawCard)).default({}),
+    sections: z.record(z.string(), z.array(rawCard)).default({}),
   })
   .passthrough();
 

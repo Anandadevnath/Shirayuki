@@ -33,7 +33,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.4.0",
-    "zod": "^3.25.0",
+    "zod": "^4.6.6",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
@@ -48,6 +48,8 @@
     "typescript": "^5.7.0"
   },
   "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7",
     "postcss": "^8.5.23"
   }
 }
