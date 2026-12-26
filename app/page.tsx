@@ -1,3 +1,4 @@
+import { withLargePosters } from "@/lib/api/hires-posters";
 import { getCategory, getHome, getSchedule, withTimeout } from "@/lib/api";
 import type { AnimeCardModel, Paginated, Result } from "@/lib/providers/types";
 import type { HomeModel, ScheduleModel } from "@/lib/providers/types";
@@ -44,6 +45,7 @@ export default function HomePage() {
   const schedulePromise = withTimeout(getSchedule(), 16_000, "schedule");
 
   const rankingsPromise = loadRankings();
+  const latestPromise = homePromise.then((r) => (r.ok ? withLargePosters(r.data.latestEpisodes) : []));
   const completedPromise = withTimeout(getCategory("latest-completed"), 12_000, "latest-completed");
 
   return (
@@ -54,6 +56,7 @@ export default function HomePage() {
           schedulePromise={schedulePromise}
           rankingsPromise={rankingsPromise}
           completedPromise={completedPromise}
+          latestPromise={latestPromise}
         />
       </Suspense>
     </div>
@@ -65,17 +68,20 @@ async function HomeBoard({
   schedulePromise,
   rankingsPromise,
   completedPromise,
+  latestPromise,
 }: {
   homePromise: Promise<Result<HomeModel>>;
   schedulePromise: Promise<Result<ScheduleModel>>;
   rankingsPromise: ReturnType<typeof loadRankings>;
   completedPromise: Promise<Result<Paginated<AnimeCardModel>>>;
+  latestPromise: Promise<AnimeCardModel[]>;
 }) {
-  const [res, scheduleRes, [topAiring, mostPopular, mostFavorite, topRated, overrated, ...moreRankings], completedRes] = await Promise.all([
+  const [res, scheduleRes, [topAiring, mostPopular, mostFavorite, topRated, overrated, ...moreRankings], completedRes, latest] = await Promise.all([
     homePromise,
     schedulePromise,
     rankingsPromise,
     completedPromise,
+    latestPromise,
   ]);
 
   if (!res.ok) {
@@ -117,7 +123,7 @@ async function HomeBoard({
 
           <ContinueWatching />
 
-          <LatestEpisodes items={home.latestEpisodes} />
+          <LatestEpisodes items={latest} />
 
           <GenreExplorer
             genres={home.genres}

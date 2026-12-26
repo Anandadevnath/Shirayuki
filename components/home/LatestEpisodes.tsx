@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils/cn";
 
 const AUTOPLAY_MS = 3200;
 
-const STEP_X = 88;
+const STEP_X = 84;
 const STEP_Z = 120;
 const STEP_RY = 34;
 const STEP_SCALE = 0.12;
@@ -42,7 +42,7 @@ function pose(offset: number): Pose {
     transform: `translate3d(calc(-50% + ${x}%), -50%, ${z}px) rotateY(${ry}deg) scale(${scale})`,
     opacity: abs > VISIBLE ? 0 : 1 - abs * 0.16,
     zIndex: 50 - abs,
-    blur: abs === 0 ? 0 : Math.min(abs * 0.9, 2.5),
+    blur: abs === 0 ? 0 : Math.min(abs * 0.6, 1.5),
     scrim: Math.min(abs * 0.18 + 0.12, 0.5),
   };
 }
@@ -88,10 +88,10 @@ const FlowCard = memo(function FlowCard({
     >
       <div
         className={cn(
-          "relative h-full w-full overflow-hidden rounded-[1.5rem] bg-surface-2 ring-1",
+          "relative h-full w-full overflow-hidden rounded-[var(--radius-md)] bg-surface-2 ring-1",
           !active && "[filter:blur(var(--blur))]",
           active
-            ? "ring-frost/60 shadow-[var(--shadow-soft)]"
+            ? "ring-frost/60 shadow-[0_24px_48px_-16px_oklch(0_0_0/0.8)]"
             : "ring-line/70 shadow-[var(--shadow-soft)]",
         )}
       >
@@ -284,8 +284,22 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
         onFocus={() => setInteracting(true)}
         onBlur={() => setInteracting(false)}
         style={{ perspective: "1800px" }}
-        className="relative h-[43vw] max-h-[296px] min-h-[224px] w-full touch-pan-y select-none overflow-x-clip [transform-style:preserve-3d] focus:outline-none"
+        className="relative h-[50vw] max-h-[344px] min-h-[248px] w-full touch-pan-y select-none overflow-x-clip [transform-style:preserve-3d] focus:outline-none"
       >
+        {items[active]?.poster && (
+          <div
+            key={items[active].id}
+            aria-hidden
+            className="tab-swap pointer-events-none absolute left-1/2 top-1/2 h-full w-[min(36rem,80%)] -translate-x-1/2 -translate-y-1/2 [transform:translateZ(-600px)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={items[active].poster}
+              alt=""
+              className="h-full w-full scale-125 rounded-full object-cover opacity-20 blur-3xl"
+            />
+          </div>
+        )}
         {items.map((a, i) => (
           <FlowCard
             key={`${a.id}-${a.episodeNumber ?? i}`}
