@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Compass, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass } from "lucide-react";
 
-import { EpBadges } from "@/components/anime/Badges";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { TabBar, useTabIndicator } from "@/components/common/TabIndicator";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -130,7 +129,7 @@ export function DiscoverShelf({ lists }: { lists: DiscoverList[] }) {
                 {l.items.map((a, i) => (
                   <li key={a.id} className="min-w-0">
                     <Link href={`/anime/${a.id}`} className="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost">
-                      <span className="relative block aspect-[3/5] overflow-hidden rounded-md bg-surface-2 shadow-[var(--shadow-soft)] transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transform-none">
+                      <span className="relative block aspect-[1/2] overflow-hidden rounded-md bg-surface-2 shadow-[var(--shadow-soft)] transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transform-none">
                         {a.poster && (
                           <SmartImage
                             src={a.poster}
@@ -140,27 +139,16 @@ export function DiscoverShelf({ lists }: { lists: DiscoverList[] }) {
                             className="object-cover object-[center_25%] group-hover:scale-105"
                           />
                         )}
-                        <span className="absolute inset-x-0 bottom-0 flex items-start gap-3 bg-gradient-to-t from-base via-base/85 to-transparent p-3 pt-16">
-                          <span aria-hidden className="w-6 shrink-0 text-center font-display text-3xl font-bold leading-none text-frost">
-                            {i + 1}
-                          </span>
-                          <span className="flex min-w-0 flex-col gap-2">
-                            <span className="text-title line-clamp-2 font-semibold text-snow transition-colors group-hover:text-frost">
-                              {a.title}
-                            </span>
-                            <span className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
-                              {a.type}
-                              <EpBadges sub={a.episodes.sub} dub={a.episodes.dub} />
-                            </span>
-                          </span>
-                        </span>
-                        <span aria-hidden className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10" />
-                        {!!a.score && (
-                          <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-md bg-base/85 px-1.5 py-0.5 text-[11px] font-bold text-snow">
-                            <Star className="size-2.5 fill-warning text-warning" /> {a.score}
-                          </span>
-                        )}
-                      </span>
+                        <span className="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-gradient-to-t from-base via-base/40 to-transparent p-3">
+                  <span className="line-clamp-1 min-h-0 rotate-180 text-sm font-semibold text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] [writing-mode:vertical-rl] group-hover:text-frost">
+                    {a.title}
+                  </span>
+                  <span aria-hidden className="font-display text-3xl font-bold leading-none text-frost">
+                    {i + 1}
+                  </span>
+                </span>
+                <span aria-hidden className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10" />
+                              </span>
                     </Link>
                   </li>
                 ))}

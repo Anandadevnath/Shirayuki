@@ -9,6 +9,7 @@ import { LatestEpisodes } from "@/components/home/LatestEpisodes";
 import { GenreExplorer } from "@/components/home/GenreExplorer";
 import { FeaturedPick } from "@/components/home/FeaturedPick";
 import { QuickLists } from "@/components/home/QuickLists";
+import { DiscoverColumns } from "@/components/home/DiscoverColumns";
 import { DiscoverShelf } from "@/components/home/DiscoverShelf";
 import { Top10Tabs } from "@/components/home/Top10Tabs";
 import { ReleaseSchedule } from "@/components/home/ReleaseSchedule";
@@ -20,6 +21,8 @@ export const revalidate = 60;
 
 const RANKINGS = [
   ["Top Airing", "top-airing"],
+  ["Most Popular", "most-popular"],
+  ["Most Favorite", "most-favorite"],
   ["Top Rated", "top-rated"],
   ["Overrated", "overrated"],
   ["Underrated", "underrated"],
@@ -68,7 +71,7 @@ async function HomeBoard({
   rankingsPromise: ReturnType<typeof loadRankings>;
   completedPromise: Promise<Result<Paginated<AnimeCardModel>>>;
 }) {
-  const [res, scheduleRes, [topAiring, topRated, overrated, ...moreRankings], completedRes] = await Promise.all([
+  const [res, scheduleRes, [topAiring, mostPopular, mostFavorite, topRated, overrated, ...moreRankings], completedRes] = await Promise.all([
     homePromise,
     schedulePromise,
     rankingsPromise,
@@ -123,12 +126,17 @@ async function HomeBoard({
 
           <DiscoverShelf
             lists={[
-              topAiring.items.length ? topAiring : { ...topAiring, items: home.topAiring },
               topRated,
               overrated,
-              { title: "Recently Added", items: home.newReleases, href: "/category/new-anime" },
               ...moreRankings,
             ].map((l) => ({ ...l, items: l.items.slice(0, 6) }))}
+          />
+
+          <DiscoverColumns
+            topAiring={topAiring.items.length ? topAiring.items : home.topAiring}
+            mostPopular={mostPopular.items.length ? mostPopular.items : home.mostPopular}
+            mostFavorite={mostFavorite.items.length ? mostFavorite.items : home.mostFavorite}
+            newReleases={home.newReleases}
           />
 
           {home.spotlight.length > 1 && <FeaturedPick items={home.spotlight.slice(1)} />}
