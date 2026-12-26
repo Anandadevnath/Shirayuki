@@ -47,11 +47,9 @@ async function loadColumns(home: HomeModel, [topAiring, mostPopular, mostFavorit
     mostFavorite?.items.length ? mostFavorite.items : home.mostFavorite,
     home.newReleases,
   ];
-  const sharp = await withLargePosters(lists.flatMap((l) => l.slice(0, 1)));
-  const [a = [], b = [], c = [], d = []] = lists.map((l) => {
-    const first = sharp.find((s) => s.id === l[0]?.id);
-    return first ? [first, ...l.slice(1)] : l;
-  });
+  const top = lists.map((l) => l.slice(0, 5));
+  const sharp = new Map((await withLargePosters(top.flat())).map((s) => [s.id, s]));
+  const [a = [], b = [], c = [], d = []] = top.map((l) => l.map((s) => sharp.get(s.id) ?? s));
   return { topAiring: a, mostPopular: b, mostFavorite: c, newReleases: d };
 }
 
