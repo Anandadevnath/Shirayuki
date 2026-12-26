@@ -239,3 +239,9 @@ export interface AnimeArtBundle {
   staff: StaffCredit[];
   company: StaffCredit | null;
 }
+
+export interface ExternalIds {
+  malId: number | null;
+  anilistId: number | null;
+  imdbId: string | null;
+}

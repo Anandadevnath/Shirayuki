@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Building2, Calendar, Clapperboard, Film, Timer } from "lucide-react";
-import type { AnimeDetail, StaffCredit } from "@/lib/providers/types";
+import type { AnimeDetail, ExternalIds, StaffCredit } from "@/lib/providers/types";
 import { slugify } from "@/lib/utils/format";
 import { formatDuration, yearFromAired } from "@/lib/utils/detail";
 
@@ -28,11 +28,13 @@ export function DetailsInfo({
   anime,
   staff,
   company,
+  ids,
   nextEpisode,
 }: {
   anime: AnimeDetail;
   staff?: StaffCredit[];
   company?: StaffCredit | null;
+  ids?: ExternalIds | null;
   nextEpisode?: React.ReactNode;
 }) {
   const year = yearFromAired(anime.aired);
@@ -73,6 +75,12 @@ export function DetailsInfo({
       value: <Icon icon={Building2}>{prodList.join(", ")}</Icon>,
     });
 
+  const links = [
+    ids?.malId ? ["MyAnimeList", `https://myanimelist.net/anime/${ids.malId}`] : null,
+    ids?.anilistId ? ["AniList", `https://anilist.co/anime/${ids.anilistId}`] : null,
+    ids?.imdbId && /^tt\d+$/.test(ids.imdbId) ? ["IMDb", `https://www.imdb.com/title/${ids.imdbId}/`] : null,
+  ].filter((l): l is string[] => l !== null);
+
   return (
     <aside className="glass relative h-full overflow-hidden rounded-md p-5 sm:p-6">
       <h2 className="text-eyebrow mb-4 text-frost">Anime Info</h2>
@@ -97,6 +105,25 @@ export function DetailsInfo({
               >
                 {g}
               </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {links.length > 0 && (
+        <div className="mt-5 border-t border-line/60 pt-4">
+          <h3 className="text-eyebrow mb-2.5 text-frost">Links</h3>
+          <div className="flex flex-wrap gap-1.5">
+            {links.map(([label, href]) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tap-24 rounded-sm border border-line bg-surface/50 px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-frost/40 hover:text-frost"
+              >
+                {label}
+              </a>
             ))}
           </div>
         </div>

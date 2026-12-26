@@ -16,6 +16,12 @@ import {
   Sparkles,
   Star,
   Tv,
+  Trophy,
+  TrendingDown,
+  Gem,
+  ThumbsDown,
+  Archive,
+  Eye,
 } from "lucide-react";
 
 type NavSurface = "navbar" | "drawer" | "reach";
@@ -62,6 +68,18 @@ const DRAWER_GROUPS: NavGroup[] = [
       { id: "ova", label: "OVA", href: "/category/ova", icon: Clapperboard, surfaces: ["drawer"] },
       { id: "ona", label: "ONA", href: "/category/ona", icon: Clapperboard, surfaces: ["drawer"] },
       { id: "special", label: "Specials", href: "/category/special", icon: Sparkles, surfaces: ["drawer"] },
+    ],
+  },
+  {
+    id: "rankings",
+    label: "Rankings",
+    items: [
+      { id: "top-rated", label: "Top Rated", href: "/category/top-rated", icon: Trophy, surfaces: ["drawer"] },
+      { id: "overrated", label: "Overrated", href: "/category/overrated", icon: TrendingDown, surfaces: ["drawer"] },
+      { id: "underrated", label: "Underrated", href: "/category/underrated", icon: Gem, surfaces: ["drawer"] },
+      { id: "worst-rated", label: "Worst Rated", href: "/category/worst-rated", icon: ThumbsDown, surfaces: ["drawer"] },
+      { id: "classics", label: "Classics", href: "/category/classics", icon: Archive, surfaces: ["drawer"] },
+      { id: "most-watched", label: "Most Watched", href: "/category/most-watched", icon: Eye, surfaces: ["drawer"] },
     ],
   },
   {

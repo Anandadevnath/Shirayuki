@@ -1,5 +1,5 @@
 import type { AnimeDetail } from "@/lib/providers/types";
-import { getGenre, getHome, safe, withTimeout } from "@/lib/api";
+import { getGenre, getHome, getRecommendations, safe, withTimeout } from "@/lib/api";
 import { slugify } from "@/lib/utils/format";
 import { Rail } from "@/components/anime/Rail";
 import { AnimeCard } from "@/components/anime/AnimeCard";
@@ -24,7 +24,11 @@ async function GenreRail({
 }
 
 export async function ExploreSections({ anime, animeId }: { anime: AnimeDetail; animeId: string }) {
-  const homeRes = await withTimeout(getHome(), 8_000, "home");
+  const [homeRes, recRes] = await Promise.all([
+    withTimeout(getHome(), 8_000, "home"),
+    withTimeout(getRecommendations(animeId), 10_000, "recommendations"),
+  ]);
+  const recommendations = recRes.ok ? recRes.data.filter((a) => a.id !== animeId) : [];
   const home = homeRes.ok ? homeRes.data : null;
   const [g1, g2] = anime.genres;
   const trending = home?.trending.filter((a) => a.id !== animeId) ?? [];
@@ -32,6 +36,7 @@ export async function ExploreSections({ anime, animeId }: { anime: AnimeDetail; 
   return (
     <>
       {anime.recommended.length > 0 && <Rail title="Related" items={anime.recommended} />}
+      {recommendations.length > 0 && <Rail title="Recommended" items={recommendations} />}
       {g1 && <GenreRail genre={g1} excludeId={animeId} title={`More ${g1}`} />}
       {home && trending.length > 0 && (
         <div className="grid grid-cols-1 gap-x-6 gap-y-[var(--space-section)] lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,340px)]">

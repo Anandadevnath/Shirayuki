@@ -66,9 +66,9 @@ export function Top10Tabs({ buckets, limit }: { buckets: Top10Buckets; limit?: n
         id={`top10-panel-${active}`}
         role="tabpanel"
         aria-label={`Top 10 ${active}`}
-        className="mt-3 flex flex-col gap-1"
+        className="mt-3 flex flex-1 flex-col"
       >
-        <div key={active} className="tab-swap flex flex-col gap-1">
+        <div key={active} className="tab-swap flex flex-1 flex-col justify-between gap-1">
           {items.length > 0 ? (
             items.map((a) => <RankRow key={a.id} anime={a} />)
           ) : (

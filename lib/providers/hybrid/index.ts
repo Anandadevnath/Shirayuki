@@ -14,6 +14,7 @@ import type {
   SourcesModel,
   SeasonModel,
   AnimeArtBundle,
+  ExternalIds,
 } from "../types";
 
 const HOME_REVALIDATE = 900;
@@ -125,6 +126,16 @@ export async function getHome(): Promise<HomeModel> {
   const feature = (name: string) => featured[name] ?? [];
   const section = (name: string) => sections[name] ?? [];
 
+  const day = topViewed.day ?? [];
+  const week = topViewed.week ?? [];
+  const month = topViewed.month ?? [];
+  const top = (...lists: (typeof data.trending)[]) =>
+    lists
+      .flat()
+      .filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i)
+      .slice(0, 10)
+      .map(M.toCard);
+
   return {
     spotlight: data.spotlight.map(M.toSpotlight),
     trending: data.trending.map(M.toCard),
@@ -136,9 +147,9 @@ export async function getHome(): Promise<HomeModel> {
     completed: feature("Latest Completed").map(M.toCard),
     upcoming: section("Top Upcoming").map(M.toCard),
     top10: {
-      day: (topViewed.day ?? []).map(M.toCard),
-      week: (topViewed.week ?? []).map(M.toCard),
-      month: (topViewed.month ?? []).map(M.toCard),
+      day: top(day, week, month, data.trending),
+      week: top(week, month, data.trending),
+      month: top(month, week, data.trending),
     },
     genres: GENRES,
   };
@@ -308,3 +319,21 @@ export async function getAnimeArt(id: string): Promise<AnimeArtBundle | null> {
   return M.toArtBundle(data);
 }
 
+
+export async function getRecommendations(id: string): Promise<AnimeCardModel[]> {
+  const { data } = await apiFetch(
+    `${V2}/anime/${encodeURIComponent(id)}/recommendations`,
+    S.envelope(S.recommendationsData),
+    { revalidate: DETAIL_REVALIDATE, tags: [`anime:${id}`] },
+  );
+  return data.recommendations.map(M.toCard);
+}
+
+export async function getExternalIds(id: string): Promise<ExternalIds> {
+  const { data } = await apiFetch(
+    `${V2}/anime/${encodeURIComponent(id)}/ids`,
+    S.envelope(S.idsData),
+    { revalidate: DETAIL_REVALIDATE, tags: [`anime:${id}`] },
+  );
+  return { malId: data.malId, anilistId: data.anilistId, imdbId: data.imdbId ?? null };
+}

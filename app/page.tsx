@@ -1,5 +1,5 @@
-import { getHome, getSchedule, withTimeout } from "@/lib/api";
-import type { Result } from "@/lib/providers/types";
+import { getCategory, getHome, getSchedule, withTimeout } from "@/lib/api";
+import type { AnimeCardModel, Paginated, Result } from "@/lib/providers/types";
 import type { HomeModel, ScheduleModel } from "@/lib/providers/types";
 import { Flame, CalendarClock } from "lucide-react";
 import { Spotlight } from "@/components/home/Spotlight";
@@ -9,7 +9,7 @@ import { LatestEpisodes } from "@/components/home/LatestEpisodes";
 import { GenreExplorer } from "@/components/home/GenreExplorer";
 import { FeaturedPick } from "@/components/home/FeaturedPick";
 import { QuickLists } from "@/components/home/QuickLists";
-import { DiscoverColumns } from "@/components/home/DiscoverColumns";
+import { DiscoverShelf } from "@/components/home/DiscoverShelf";
 import { Top10Tabs } from "@/components/home/Top10Tabs";
 import { ReleaseSchedule } from "@/components/home/ReleaseSchedule";
 import { ErrorState } from "@/components/common/States";
@@ -18,14 +18,40 @@ import { Suspense } from "react";
 
 export const revalidate = 60;
 
+const RANKINGS = [
+  ["Top Airing", "top-airing"],
+  ["Top Rated", "top-rated"],
+  ["Overrated", "overrated"],
+  ["Underrated", "underrated"],
+  ["Classics", "classics"],
+  ["Most Watched", "most-watched"],
+  ["Worst Rated", "worst-rated"],
+] as const;
+
+const loadRankings = () =>
+  Promise.all(
+    RANKINGS.map(async ([title, slug]) => {
+      const res = await withTimeout(getCategory(slug), 12_000, slug);
+      return { title, href: `/category/${slug}`, items: res.ok ? res.data.results : [] };
+    }),
+  );
+
 export default function HomePage() {
   const homePromise = withTimeout(getHome(), 20_000, "home");
   const schedulePromise = withTimeout(getSchedule(), 16_000, "schedule");
 
+  const rankingsPromise = loadRankings();
+  const completedPromise = withTimeout(getCategory("latest-completed"), 12_000, "latest-completed");
+
   return (
     <div>
       <Suspense fallback={<HomeSkeleton />}>
-        <HomeBoard homePromise={homePromise} schedulePromise={schedulePromise} />
+        <HomeBoard
+          homePromise={homePromise}
+          schedulePromise={schedulePromise}
+          rankingsPromise={rankingsPromise}
+          completedPromise={completedPromise}
+        />
       </Suspense>
     </div>
   );
@@ -34,11 +60,20 @@ export default function HomePage() {
 async function HomeBoard({
   homePromise,
   schedulePromise,
+  rankingsPromise,
+  completedPromise,
 }: {
   homePromise: Promise<Result<HomeModel>>;
   schedulePromise: Promise<Result<ScheduleModel>>;
+  rankingsPromise: ReturnType<typeof loadRankings>;
+  completedPromise: Promise<Result<Paginated<AnimeCardModel>>>;
 }) {
-  const [res, scheduleRes] = await Promise.all([homePromise, schedulePromise]);
+  const [res, scheduleRes, [topAiring, topRated, overrated, ...moreRankings], completedRes] = await Promise.all([
+    homePromise,
+    schedulePromise,
+    rankingsPromise,
+    completedPromise,
+  ]);
 
   if (!res.ok) {
     return (
@@ -49,7 +84,7 @@ async function HomeBoard({
   }
 
   const home = res.data;
-  const completed = home.completed.slice(0, 15);
+  const completed = (completedRes.ok ? completedRes.data.results : home.completed).slice(0, 15);
 
   const lcpPoster = home.spotlight[0]?.poster ?? null;
 
@@ -86,11 +121,14 @@ async function HomeBoard({
             posters={[...home.trending, ...home.topAiring, ...home.mostPopular]}
           />
 
-          <DiscoverColumns
-            topAiring={home.topAiring}
-            mostPopular={home.mostPopular}
-            mostFavorite={home.mostFavorite}
-            newReleases={home.newReleases}
+          <DiscoverShelf
+            lists={[
+              topAiring.items.length ? topAiring : { ...topAiring, items: home.topAiring },
+              topRated,
+              overrated,
+              { title: "Recently Added", items: home.newReleases, href: "/category/new-anime" },
+              ...moreRankings,
+            ].map((l) => ({ ...l, items: l.items.slice(0, 6) }))}
           />
 
           {home.spotlight.length > 1 && <FeaturedPick items={home.spotlight.slice(1)} />}

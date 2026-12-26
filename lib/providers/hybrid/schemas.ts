@@ -276,3 +276,9 @@ export const artData = z
 export type ArtData = z.infer<typeof artData>;
 export type CharacterItemData = z.infer<typeof characterItemData>;
 export type StaffCreditData = z.infer<typeof staffCreditData>;
+
+export const recommendationsData = z
+  .object({ recommendations: z.array(rawCard).default([]) })
+  .passthrough();
+
+export const idsData = z.object({ malId: num, anilistId: num, imdbId: str }).passthrough();

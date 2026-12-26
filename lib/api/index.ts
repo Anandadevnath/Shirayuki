@@ -20,3 +20,5 @@ export const getSources = cache(hybrid.getSources);
 export const getAnimeSeasons = cache(hybrid.getAnimeSeasons);
 export const getAnimeArt = cache(hybrid.getAnimeArt);
 
+export const getRecommendations = cache(hybrid.getRecommendations);
+export const getExternalIds = cache(hybrid.getExternalIds);

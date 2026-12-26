@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import {
   getAnime,
   getEpisodes,
+  getExternalIds,
   getAnimeSeasons,
   getAnimeArt,
   safe,
@@ -48,10 +49,11 @@ export default async function AnimePage({ params }: Params) {
 
   const seasonsP = safe(() => getAnimeSeasons(id));
   const artP = getAnimeArt(id);
-  const [detailRes, epRes, artRes] = await Promise.all([
+  const [detailRes, epRes, artRes, idsRes] = await Promise.all([
     safe(() => getAnime(id)),
     safe(() => getEpisodes(id)),
     withTimeout(artP, 1_200, "art"),
+    withTimeout(getExternalIds(id), 1_500, "ids"),
   ]);
 
   if (!detailRes.ok || !detailRes.data) notFound();
@@ -90,6 +92,7 @@ export default async function AnimePage({ params }: Params) {
           anime={a}
           staff={art?.staff}
           company={art?.company}
+          ids={idsRes.ok ? idsRes.data : null}
           nextEpisode={
             airing ? (
               <Suspense fallback={<NextEpisodeSkeleton />}>
