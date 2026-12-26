@@ -40,11 +40,31 @@ const loadRankings = () =>
     }),
   );
 
+async function loadColumns(home: HomeModel, [topAiring, mostPopular, mostFavorite]: Awaited<ReturnType<typeof loadRankings>>) {
+  const lists = [
+    topAiring?.items.length ? topAiring.items : home.topAiring,
+    mostPopular?.items.length ? mostPopular.items : home.mostPopular,
+    mostFavorite?.items.length ? mostFavorite.items : home.mostFavorite,
+    home.newReleases,
+  ];
+  const sharp = await withLargePosters(lists.flatMap((l) => l.slice(0, 1)));
+  const [a = [], b = [], c = [], d = []] = lists.map((l) => {
+    const first = sharp.find((s) => s.id === l[0]?.id);
+    return first ? [first, ...l.slice(1)] : l;
+  });
+  return { topAiring: a, mostPopular: b, mostFavorite: c, newReleases: d };
+}
+
 export default function HomePage() {
   const homePromise = withTimeout(getHome(), 20_000, "home");
   const schedulePromise = withTimeout(getSchedule(), 16_000, "schedule");
 
   const rankingsPromise = loadRankings();
+  const columnsPromise = Promise.all([homePromise, rankingsPromise]).then(([r, rankings]) =>
+    r.ok
+      ? loadColumns(r.data, rankings)
+      : { topAiring: [], mostPopular: [], mostFavorite: [], newReleases: [] },
+  );
   const latestPromise = homePromise.then((r) => (r.ok ? withLargePosters(r.data.latestEpisodes) : []));
   const completedPromise = withTimeout(getCategory("latest-completed"), 12_000, "latest-completed");
 
@@ -57,6 +77,7 @@ export default function HomePage() {
           rankingsPromise={rankingsPromise}
           completedPromise={completedPromise}
           latestPromise={latestPromise}
+          columnsPromise={columnsPromise}
         />
       </Suspense>
     </div>
@@ -69,19 +90,22 @@ async function HomeBoard({
   rankingsPromise,
   completedPromise,
   latestPromise,
+  columnsPromise,
 }: {
   homePromise: Promise<Result<HomeModel>>;
   schedulePromise: Promise<Result<ScheduleModel>>;
   rankingsPromise: ReturnType<typeof loadRankings>;
   completedPromise: Promise<Result<Paginated<AnimeCardModel>>>;
   latestPromise: Promise<AnimeCardModel[]>;
+  columnsPromise: ReturnType<typeof loadColumns>;
 }) {
-  const [res, scheduleRes, [topAiring, mostPopular, mostFavorite, topRated, overrated, ...moreRankings], completedRes, latest] = await Promise.all([
+  const [res, scheduleRes, [, , , topRated, overrated, ...moreRankings], completedRes, latest, columns] = await Promise.all([
     homePromise,
     schedulePromise,
     rankingsPromise,
     completedPromise,
     latestPromise,
+    columnsPromise,
   ]);
 
   if (!res.ok) {
@@ -138,12 +162,7 @@ async function HomeBoard({
             ].map((l) => ({ ...l, items: l.items.slice(0, 6) }))}
           />
 
-          <DiscoverColumns
-            topAiring={topAiring.items.length ? topAiring.items : home.topAiring}
-            mostPopular={mostPopular.items.length ? mostPopular.items : home.mostPopular}
-            mostFavorite={mostFavorite.items.length ? mostFavorite.items : home.mostFavorite}
-            newReleases={home.newReleases}
-          />
+          <DiscoverColumns {...columns} />
 
           {home.spotlight.length > 1 && <FeaturedPick items={home.spotlight.slice(1)} />}
 

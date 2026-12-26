@@ -296,7 +296,7 @@ export function LatestEpisodes({ items }: { items: AnimeCardModel[] }) {
             <img
               src={items[active].poster}
               alt=""
-              className="h-full w-full scale-125 rounded-full object-cover opacity-20 blur-3xl"
+              className="h-full w-full scale-125 rounded-full object-cover opacity-10 blur-3xl"
             />
           </div>
         )}
