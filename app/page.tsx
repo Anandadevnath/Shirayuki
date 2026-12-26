@@ -20,7 +20,7 @@ export const revalidate = 60;
 
 export default function HomePage() {
   const homePromise = withTimeout(getHome(), 20_000, "home");
-  const schedulePromise = withTimeout(getSchedule(), 12_000, "schedule");
+  const schedulePromise = withTimeout(getSchedule(), 16_000, "schedule");
 
   return (
     <div>

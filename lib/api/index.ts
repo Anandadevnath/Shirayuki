@@ -1,25 +1,22 @@
 import { cache } from "react";
-import * as hianime from "../providers/hianime";
 import * as hybrid from "../providers/hybrid";
 
 export type * from "../providers/types";
 
 export { safe, withTimeout } from "./concurrency";
 
-export const getHome = cache(hianime.getHome);
-export const getGenres = cache(hianime.getGenres);
-export const getAnime = cache(hianime.getAnime);
-export const getEpisodes = cache(hianime.getEpisodes);
-export const search = cache(hianime.search);
-export const getGenre = cache(hianime.getGenre);
-export const getCategory = cache(hianime.getCategory);
-export const getAZ = cache(hianime.getAZ);
-export const getSchedule = cache(hianime.getSchedule);
-export const suggest = cache(hianime.suggest);
-export const getServers = cache(hianime.getServers);
+export const getHome = cache(hybrid.getHome);
+export const getGenres = cache(hybrid.getGenres);
+export const getAnime = cache(hybrid.getAnime);
+export const getEpisodes = cache(hybrid.getEpisodes);
+export const search = cache(hybrid.search);
+export const getGenre = cache(hybrid.getGenre);
+export const getCategory = cache(hybrid.getCategory);
+export const getAZ = cache(hybrid.getAZ);
+export const getSchedule = cache(hybrid.getSchedule);
+export const suggest = cache(hybrid.suggest);
+export const getServers = cache(hybrid.getServers);
 export const getSources = cache(hybrid.getSources);
-export const findAlternates = cache(hybrid.findAlternates);
-export const altServers = hybrid.altServers;
-export const getAnimeSeasons = cache(hianime.getAnimeSeasons);
-export const getAnimeArt = cache(hianime.getAnimeArt);
+export const getAnimeSeasons = cache(hybrid.getAnimeSeasons);
+export const getAnimeArt = cache(hybrid.getAnimeArt);
 

@@ -1,3 +1,4 @@
+import { canonicalEpisodeId } from "@/lib/utils/episode";
 import { isSafeStorageKey, parseStorageRecord, safeFiniteNumber } from "@/lib/storage/sanitize";
 
 export interface WatchEntry {
@@ -29,7 +30,7 @@ function read(): Record<string, WatchEntry> {
         animeId: e.animeId,
         title: e.title,
         poster: typeof e.poster === "string" ? e.poster : null,
-        episodeId: e.episodeId,
+        episodeId: canonicalEpisodeId(e.animeId, e.episodeId, safeFiniteNumber(e.episodeNumber)),
         episodeNumber: safeFiniteNumber(e.episodeNumber),
         category: typeof e.category === "string" ? e.category : "",
         server: typeof e.server === "string" ? e.server : "",

@@ -22,20 +22,20 @@ function pathLines(name: string): string {
     .join("\n");
 }
 
-test("getServers queries the bare episodeId hash (never animeEpisodeId)", () => {
+test("getServers queries by episodeId only", () => {
   const body = pathLines("getServers");
-  assert.match(body, /\/episode\/servers\?episodeId=/, "must use the bare episodeId hash");
-  assert.doesNotMatch(body, /animeEpisodeId=/, "animeEpisodeId 404s or misresolves upstream");
-  assert.doesNotMatch(body, /&ep=/, "positional ep resolves the wrong episode upstream");
+  assert.match(body, /\/episode\/servers\?episodeId=/, "must use episodeId");
+  assert.doesNotMatch(body, /animeEpisodeId=/, "episodeId already names the anime");
+  assert.doesNotMatch(body, /&ep=/, "episodeId already carries the number");
 });
 
-test("getSources queries the bare episodeId hash + server + category", () => {
+test("getSources queries episodeId + server + category", () => {
   const body = pathLines("getSources");
-  assert.match(body, /\/episode\/sources\?episodeId=/, "must use the bare episodeId hash");
+  assert.match(body, /\/episode\/sources\?episodeId=/, "must use episodeId");
   assert.match(body, /&server=/);
   assert.match(body, /&category=/);
-  assert.doesNotMatch(body, /animeEpisodeId=/, "animeEpisodeId 404s or misresolves upstream");
-  assert.doesNotMatch(body, /&ep=/, "positional ep resolves the wrong episode upstream");
+  assert.doesNotMatch(body, /animeEpisodeId=/, "episodeId already names the anime");
+  assert.doesNotMatch(body, /&ep=/, "episodeId already carries the number");
 });
 
 test("apiFetch does not retry deterministic 4xx (404 failover must stay fast)", () => {

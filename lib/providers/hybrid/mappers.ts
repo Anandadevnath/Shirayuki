@@ -25,15 +25,6 @@ import { groupVoiceActors } from "./cast";
 
 type Raw = z.infer<typeof rawCard>;
 
-function slugId(r: Raw): string | null {
-  const u = r.url;
-  if (u) {
-    const last = String(u).split(/[?#]/)[0].replace(/\/+$/, "").split("/").pop();
-    if (last) return last;
-  }
-  return r.id ?? null;
-}
-
 function epCount(r: Raw): EpisodeCount {
   const e = r.episodes ?? {};
   return { sub: e.sub ?? null, dub: e.dub ?? null };
@@ -41,7 +32,7 @@ function epCount(r: Raw): EpisodeCount {
 
 export function toCard(r: Raw): AnimeCardModel {
   return {
-    id: slugId(r) ?? "",
+    id: r.id ?? "",
     title: r.title ?? r.jname ?? "Untitled",
     jname: r.jname ?? null,
     poster: r.poster ?? r.banner ?? null,

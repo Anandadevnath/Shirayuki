@@ -29,9 +29,9 @@ test("concurrent identical requests dedupe to a single upstream fetch", async ()
   });
   try {
     const [a, b, c] = await Promise.all([
-      apiFetch("/api/v2/hianime/same", enc, { noStore: true }),
-      apiFetch("/api/v2/hianime/same", enc, { noStore: true }),
-      apiFetch("/api/v2/hianime/same", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/same", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/same", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/same", enc, { noStore: true }),
     ]);
     assert.equal(calls, 1, "three identical in-flight calls must share one fetch");
     assert.deepEqual(a, b);
@@ -49,8 +49,8 @@ test("distinct URLs are not deduped together", async () => {
   });
   try {
     await Promise.all([
-      apiFetch("/api/v2/hianime/a", enc, { noStore: true }),
-      apiFetch("/api/v2/hianime/b", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/a", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/b", enc, { noStore: true }),
     ]);
     assert.equal(seen.length, 2);
   } finally {
@@ -65,8 +65,8 @@ test("a request is not deduped against an already-settled one (map is cleared)",
     return json({ success: true, data: { v: 1 } });
   });
   try {
-    await apiFetch("/api/v2/hianime/seq", enc, { noStore: true });
-    await apiFetch("/api/v2/hianime/seq", enc, { noStore: true });
+    await apiFetch("/api/v2/hybrid/seq", enc, { noStore: true });
+    await apiFetch("/api/v2/hybrid/seq", enc, { noStore: true });
     assert.equal(calls, 2, "sequential identical calls are separate requests");
   } finally {
     restore();
@@ -81,7 +81,7 @@ test("a transient 5xx is retried then succeeds", async () => {
     return json({ success: true, data: { v: 9 } });
   });
   try {
-    const res = await apiFetch("/api/v2/hianime/retry", enc, { noStore: true });
+    const res = await apiFetch("/api/v2/hybrid/retry", enc, { noStore: true });
     assert.equal(calls, 2);
     assert.equal(res.data.v, 9);
   } finally {
@@ -97,7 +97,7 @@ test("a deterministic 404 is NOT retried", async () => {
   });
   try {
     await assert.rejects(
-      apiFetch("/api/v2/hianime/absent", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/absent", enc, { noStore: true }),
       /HTTP 404/,
     );
     assert.equal(calls, 1, "404 must exit after a single attempt");
@@ -114,7 +114,7 @@ test("transient failures past the retry budget throw", async () => {
   });
   try {
     await assert.rejects(
-      apiFetch("/api/v2/hianime/down", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/down", enc, { noStore: true }),
       /HTTP 500/,
     );
     assert.equal(calls, 3, "three bounded attempts, then give up");
@@ -137,7 +137,7 @@ test("Retry-After on a 429 is honored and capped (never retried faster than aske
   });
   try {
     const start = Date.now();
-    const res = await apiFetch("/api/v2/hianime/gate", enc, { noStore: true });
+    const res = await apiFetch("/api/v2/hybrid/gate", enc, { noStore: true });
     assert.equal(calls, 2);
     assert.equal(res.data.v, 3);
     assert.ok(Date.now() - start < 350, "Retry-After 0 should skip the default backoff");
@@ -150,7 +150,7 @@ test("a malformed payload fails schema validation and throws", async () => {
   const restore = stubFetch(async () => json({ success: true, data: { wrong: "shape" } }));
   try {
     await assert.rejects(
-      apiFetch("/api/v2/hianime/bad", enc, { noStore: true }),
+      apiFetch("/api/v2/hybrid/bad", enc, { noStore: true }),
       /Invalid|Expected|required/i,
     );
   } finally {

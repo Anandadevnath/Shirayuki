@@ -1,5 +1,7 @@
 # 03 — Scraper API Analysis & Next.js Consumption Strategy
 
+> **Current provider:** `/api/v2/hybrid` of Shirayuki-Anime-API, implemented in `lib/providers/hybrid/`. The `hianime` endpoint analysis below is historical.
+
 **Provider:** `https://shirayuki-scrapper-api-v2.vercel.app` — scrapes HiAnime mirror `hianime.ad` (HiAnime/AnimeX + MegaPlay embeds). All responses verified live on 2026-06-16.
 
 > ⚠️ **Provider is fragile.** HiAnime shut down March 2026; `hianime.ad` is a mirror that *will* rotate or die. Design for a **swappable provider** behind one interface, cache aggressively, and never let a provider failure produce a dead-end error.
@@ -100,7 +102,7 @@ lib/
   providers/
     types.ts            // internal normalized models (Anime, Episode, Server, Source…)
     provider.ts         // interface every provider implements
-    hianime/
+    hybrid/
       client.ts         // fetch wrapper (base url, timeout, retry, UA)
       schemas.ts        // Zod schemas for RAW responses
       mappers.ts        // raw → normalized model

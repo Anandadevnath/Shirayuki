@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Play, X } from "lucide-react";
 import { removeProgress, type WatchEntry } from "@/lib/progress/local";
+import { canonicalEpisodeId } from "@/lib/utils/episode";
 import { formatTime } from "@/lib/utils/format";
 import { useSessionUser } from "@/lib/auth/use-session-user";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -29,7 +30,7 @@ function fromServer(item: ServerHistoryItem): WatchEntry {
     animeId: item.animeId,
     title: item.title,
     poster: item.poster,
-    episodeId: item.episodeId,
+    episodeId: canonicalEpisodeId(item.animeId, item.episodeId, item.episodeNumber),
     episodeNumber: item.episodeNumber,
     category: item.category,
     server: item.server,

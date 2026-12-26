@@ -26,11 +26,11 @@ npm run verify:cache     # scripts/verify-cache-headers.mjs — needs a LIVE dep
 
 ## Data layer (read before touching fetches)
 
-- Components only ever see the normalized models in `lib/providers/types.ts`. Raw upstream shapes are handled exclusively in `lib/providers/hianime/` (`schemas.ts` zod validation → `mappers.ts` field-drift normalization).
+- Components only ever see the normalized models in `lib/providers/types.ts`. Raw upstream shapes are handled exclusively in `lib/providers/hybrid/` (`schemas.ts` zod validation → `mappers.ts` field-drift normalization).
 - `lib/api/index.ts` is the single facade for data access. Its exports are wrapped in React `cache()` — use them in both `generateMetadata` and page renders so a visit fetches once. Don't call `lib/providers/hianime` directly from components.
 - Data calls go through `safe()` → `Result<T, E>`; render empty states, never let a provider error crash a page. Upstream is a fragile scraper with ephemeral stream tokens (fetched `no-store`).
-- To swap providers, replace `lib/providers/hianime` and keep the types/mappers shape — nothing app-side should change.
-- **Hybrid streams** (`lib/providers/hybrid/`): hianime stays the catalog (ids, detail, episodes). The watch page matches the title on animex / reanime / anikoto / anv (`findAlternates`, pure matcher in `match.ts`) and appends one backup server per provider with nameId `alt:<provider>:<altId>`; the facade `getSources` routes those to the provider. `alt:` servers need the real episode number as `ep`, not the regex guess on the opaque hash. reanime/anv play through the API's own proxy, so they are skipped when `API_BASE_URL` is loopback (dev).
+- To swap providers, replace `lib/providers/hybrid` and keep the types/mappers shape — nothing app-side should change.
+- **Provider** (`lib/providers/hybrid/`): the only upstream, `/api/v2/hybrid` of Shirayuki-Anime-API. It matches titles and fails over across sites itself. Episode ids are `<animeId>~<number>`; map older ids with `canonicalEpisodeId` (`lib/utils/episode.ts`). Play `link` with `referer` as returned. Hybrid has no `/proxy` route, so `/api/stream` falls back to `/api/v2/hianime/proxy` on 403.
 - Client persistence is local-first, and `localStorage` is treated as untrusted input: `lib/progress/local.ts` (continue-watching), `lib/watchlist/local.ts` (My List), and `lib/completed/local.ts` (completed marker) each read a JSON map through `lib/storage/sanitize.ts` (prototype-pollution + shape guards) and dispatch a `window` event so mounted buttons re-read without prop drilling. Add a new local map by copying one of these three, not by touching `localStorage` directly.
 
 ## Config gotchas (`next.config.ts`)

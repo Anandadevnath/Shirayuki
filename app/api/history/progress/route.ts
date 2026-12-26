@@ -13,7 +13,7 @@ import { drainSyncJobsInBackground } from "@/backend/jobs/drain";
 import { errorResponse, fail, ok, requireDb, getDb } from "@/backend/services/http";
 import { syncBookmarkToAniList } from "@/backend/modules/integrations/anilist/anilist.bookmark.job";
 import { syncBookmarkToMal } from "@/backend/modules/integrations/myanimelist/mal.bookmark.job";
-import { getAnime } from "@/lib/providers/hianime";
+import { getAnime } from "@/lib/providers/hybrid";
 
 export const runtime = "nodejs";
 

@@ -133,6 +133,7 @@ export interface SourcesModel {
   referer: string | null;
   server: string;
   category: string;
+  switched: boolean;
   tracks: SubtitleTrack[];
   intro: SkipRange | null;
   outro: SkipRange | null;

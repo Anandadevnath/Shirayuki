@@ -1,7 +1,15 @@
 import { z } from "zod";
 
-const num = z.number().nullable().optional();
-const str = z.string().nullable().optional();
+const num = z
+  .union([z.number(), z.string()])
+  .nullable()
+  .optional()
+  .transform((v) => (v == null || v === "" || Number.isNaN(Number(v)) ? null : Number(v)));
+const str = z
+  .union([z.string(), z.number()])
+  .nullable()
+  .optional()
+  .transform((v) => (v == null ? v : String(v)));
 
 export const rawCard = z
   .object({
@@ -130,6 +138,9 @@ export const sourcesData = z
     reason: str,
     note: str,
     link: str,
+    referer: str,
+    provider: str,
+    switched: z.boolean().optional(),
     tracks: z.array(rawTrack).default([]),
     intro: z.object({ start: z.number(), end: z.number() }).nullable().optional(),
     outro: z.object({ start: z.number(), end: z.number() }).nullable().optional(),

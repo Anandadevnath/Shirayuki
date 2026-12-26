@@ -87,6 +87,7 @@ export function Player({ src, poster, tracks, intro, outro, meta, nextHref, refe
       return;
     }
 
+    triedRef.current.add(next.nameId);
     switchingRef.current = true;
     setSwitching(true);
     setWaiting(true);

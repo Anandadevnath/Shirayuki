@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Captions, Mic, ServerCog } from "lucide-react";
 import {
-  altServers,
-  findAlternates,
   getAnime,
   getAnimeSeasons,
   getEpisodes,
@@ -14,7 +12,7 @@ import {
   safe,
   withTimeout,
 } from "@/lib/api";
-import type { ServerModel, SourcesModel } from "@/lib/providers/types";
+import type { ServerModel } from "@/lib/providers/types";
 import { ErrorState } from "@/components/common/States";
 import { Skeleton } from "@/components/ui/Skeleton";
 import CinematicInfo from "@/components/details/CinematicInfo";
@@ -25,6 +23,7 @@ import { ExploreSections } from "@/components/details/ExploreSections";
 import { PlayerLoader } from "@/components/player/PlayerLoader";
 import { WatchStage } from "@/components/watch/WatchStage";
 import { cn } from "@/lib/utils/cn";
+import { canonicalEpisodeId, episodeNumberOf } from "@/lib/utils/episode";
 
 export const dynamic = "force-dynamic";
 
@@ -32,9 +31,6 @@ type Props = {
   params: Promise<{ id: string; ep: string }>;
   searchParams: Promise<{ cat?: string; server?: string }>;
 };
-
-const epNumberOf = (episodeId: string) =>
-  Number(episodeId.match(/ep-(\d+)/)?.[1] ?? episodeId.match(/(\d+)$/)?.[1] ?? 1);
 
 const safeDecode = (seg: string): string => {
   try {
@@ -46,7 +42,7 @@ const safeDecode = (seg: string): string => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id, ep } = await params;
-  const episodeId = safeDecode(ep);
+  const episodeId = canonicalEpisodeId(id, safeDecode(ep));
   const [animeRes, epsRes] = await Promise.all([
     safe(() => getAnime(id)),
     safe(() => getEpisodes(id)),
@@ -54,103 +50,51 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = animeRes.ok && animeRes.data ? animeRes.data.title : "Watch";
   const num =
     (epsRes.ok && epsRes.data.episodes.find((e) => e.episodeId === episodeId)?.number) ||
-    epNumberOf(episodeId);
+    episodeNumberOf(episodeId);
   return { title: `${title} · EP ${num}`, robots: { index: false } };
 }
 
 export default async function WatchPage({ params, searchParams }: Props) {
   const { id, ep } = await params;
   const { cat, server } = await searchParams;
-  const episodeId = safeDecode(ep);
-  const epNum = epNumberOf(episodeId);
+  const episodeId = canonicalEpisodeId(id, safeDecode(ep));
+  const epNum = episodeNumberOf(episodeId);
+  const requested = server && /^(auto$|[a-z]+:)/.test(server) && !server.startsWith("alt:") ? server : "auto";
+  const wanted = cat === "dub" ? "dub" : "sub";
 
   void safe(() => getAnimeSeasons(id));
-  const detailP = safe(() => getAnime(id));
-  const altsP = detailP.then(async (r) => {
-    if (!r.ok || !r.data) return [];
-    const res = await safe(() => findAlternates(r.data!));
-    return res.ok ? res.data : [];
-  });
-  const serversP = safe(() => getServers(episodeId, epNum));
-  const firstP = serversP.then((r) => {
-    if (!r.ok || server?.startsWith("alt:")) return null;
-    const c = cat === "dub" && r.data.dub.length ? "dub" : "sub";
-    const list = c === "dub" ? r.data.dub : r.data.sub;
-    const s = list.find((x) => x.nameId === server) ?? list[0];
-    if (!s) return null;
-    return {
-      nameId: s.nameId,
-      category: c,
-      res: withTimeout(getSources(episodeId, epNum, s.nameId, c), 12_000, `sources:${s.nameId}`),
-    };
-  });
+  const sourceOf = (c: "sub" | "dub") =>
+    safe(async () => {
+      const r = await withTimeout(getSources(episodeId, requested, c), 15_000, `sources:${requested}`);
+      if (!r.ok) throw new Error(r.error);
+      return r.data;
+    });
+  const sourceP = sourceOf(wanted);
   const [detailRes, epsRes, serversRes] = await Promise.all([
-    detailP,
+    safe(() => getAnime(id)),
     safe(() => getEpisodes(id)),
-    serversP,
+    safe(() => getServers(episodeId)),
   ]);
 
   if (!detailRes.ok || !detailRes.data) notFound();
   const anime = detailRes.data;
   const episodes = epsRes.ok ? epsRes.data.episodes : [];
   const displayEp = episodes.find((e) => e.episodeId === episodeId)?.number ?? epNum;
-  const hiServers = serversRes.ok
+  const servers = serversRes.ok
     ? serversRes.data
     : { sub: [], dub: [], animeId: id, episode: epNum };
 
-  const altsFirst = !!server?.startsWith("alt:") || (cat === "dub" && !hiServers.dub.length);
-  let alts = altsFirst ? await altsP : null;
-  const category: "sub" | "dub" =
-    cat === "dub" && (hiServers.dub.length || altServers(alts ?? [], "dub").length) ? "dub" : "sub";
-  const hiPool = category === "dub" ? hiServers.dub : hiServers.sub;
-  const preferFirst = (list: ServerModel[]) => {
-    const p = list.find((s) => s.nameId === server);
-    return p ? [p, ...list.filter((s) => s !== p)] : list;
-  };
+  const category: "sub" | "dub" = wanted === "dub" && servers.dub.length ? "dub" : "sub";
+  const sourceRes = category === wanted ? await sourceP : await sourceOf(category);
+  const sources = sourceRes.ok ? sourceRes.data : null;
 
-  const hiDeadline = Date.now() + 15_000;
-  let altDeadline: number | null = null;
-  const first = await firstP;
-  type Hit = { server: ServerModel; source: SourcesModel };
-  const tryCandidates = async (list: ServerModel[]): Promise<Hit | null> => {
-    for (const candidate of list) {
-      if (candidate.nameId.startsWith("alt:")) {
-        altDeadline ??= Date.now() + 20_000;
-        if (Date.now() > altDeadline) return null;
-      } else if (Date.now() > hiDeadline) {
-        continue;
-      }
-      const res =
-        first && first.nameId === candidate.nameId && first.category === category
-          ? await first.res
-          : await withTimeout(
-              getSources(episodeId, displayEp, candidate.nameId, category),
-              12_000,
-              `sources:${candidate.nameId}`,
-            );
-      if (res.ok && res.data) return { server: candidate, source: res.data };
-    }
-    return null;
-  };
-  let hit: Hit | null;
-  if (alts) {
-    hit = await tryCandidates(preferFirst([...hiPool, ...altServers(alts, category)]));
-  } else {
-    hit = await tryCandidates(preferFirst(hiPool));
-    alts = await altsP;
-    hit ??= await tryCandidates(altServers(alts, category));
-  }
-  const sources = hit?.source ?? null;
-
-  const servers = {
-    ...hiServers,
-    sub: [...hiServers.sub, ...altServers(alts, "sub")],
-    dub: [...hiServers.dub, ...altServers(alts, "dub")],
-  };
   const pool: ServerModel[] = category === "dub" ? servers.dub : servers.sub;
-  const preferred = pool.find((s) => s.nameId === server) ?? pool[0] ?? null;
-  const chosen = hit?.server ?? preferred;
-  const ordered = preferFirst(pool);
+  const preferred = pool.find((s) => s.nameId === requested) ?? pool[0] ?? null;
+  const resolved = pool.find((s) => s.name === sources?.server) ?? null;
+  const chosen = (sources?.switched ? resolved : null) ?? preferred;
+  const failoverServers = pool.filter(
+    (s) => s.nameId !== "auto" && s.nameId !== chosen?.nameId && s.nameId !== resolved?.nameId,
+  );
 
   const currentIdx = episodes.findIndex((e) => e.episodeId === episodeId);
   const nextEp = currentIdx >= 0 ? episodes[currentIdx + 1] : undefined;
@@ -167,7 +111,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
   const swHref = (c: "sub" | "dub", s?: string) => {
     const newPool = c === "sub" ? servers.sub : servers.dub;
     const target = (s && newPool.find((x) => x.nameId === s)?.nameId) || newPool[0]?.nameId || "";
-    return `/watch/${id}/${encodeURIComponent(episodeId)}?cat=${c}&server=${target}`;
+    return `/watch/${id}/${encodeURIComponent(episodeId)}?cat=${c}&server=${encodeURIComponent(target)}`;
   };
 
   const backgroundSrc = anime.cover ?? anime.poster ?? null;
@@ -204,8 +148,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
                   episodeId,
                   episodeNumber: displayEp,
                   category,
-                  servers: ordered
-                    .filter((s) => s.nameId !== chosen?.nameId)
+                  servers: failoverServers
                     .map((s) => ({ name: s.name, nameId: s.nameId })),
                 }}
                 meta={{

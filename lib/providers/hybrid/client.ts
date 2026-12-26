@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 const API_BASE_URL =
-  process.env.API_BASE_URL ?? "https://shirayuki-anime-api-ruby.vercel.app";
+  process.env.API_BASE_URL ?? "https://shirayuki-anime-api-pied.vercel.app";
 
-export const V2 = "/api/v2/hianime";
+export const V2 = "/api/v2/hybrid";
 
 interface FetchOpts {
   revalidate?: number | false;

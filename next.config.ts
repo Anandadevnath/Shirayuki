@@ -13,6 +13,12 @@ const POSTER_HOSTS = [
   "hianime.at",
   "hianime.fm",
   "myanimelist.net",
+  "wp.com",
+  "xanime.me",
+  "tmdb.org",
+  "anipm.pk",
+  "anime.delivery",
+  "aniwaves.ru",
 ];
 
 const API_ORIGIN = (() => {
