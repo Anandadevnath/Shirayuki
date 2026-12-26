@@ -106,7 +106,7 @@ export function DiscoverShelf({ lists }: { lists: DiscoverList[] }) {
           <TabBar barStyle={barStyle} />
         </div>
       </div>
-      <div className="relative">
+      <div className="group/shelf relative">
         <div
           className="-my-2 overflow-hidden py-2"
           onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
@@ -128,7 +128,7 @@ export function DiscoverShelf({ lists }: { lists: DiscoverList[] }) {
               >
                 {l.items.map((a, i) => (
                   <li key={a.id} className="min-w-0">
-                    <Link href={`/anime/${a.id}`} className="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost">
+                    <Link href={`/anime/${a.id}`} title={a.title} className="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost">
                       <span className="relative block aspect-[1/2] overflow-hidden rounded-md bg-surface-2 shadow-[var(--shadow-soft)] transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transform-none">
                         {a.poster && (
                           <SmartImage
@@ -139,16 +139,16 @@ export function DiscoverShelf({ lists }: { lists: DiscoverList[] }) {
                             className="object-cover object-[center_25%] group-hover:scale-105"
                           />
                         )}
-                        <span className="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-gradient-to-t from-base via-base/40 to-transparent p-3">
-                  <span className="line-clamp-1 min-h-0 rotate-180 text-sm font-semibold text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] [writing-mode:vertical-rl] group-hover:text-frost">
-                    {a.title}
-                  </span>
-                  <span aria-hidden className="font-display text-3xl font-bold leading-none text-frost">
-                    {i + 1}
-                  </span>
-                </span>
-                <span aria-hidden className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10" />
-                              </span>
+                        <span className="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-gradient-to-t from-base via-base/55 to-transparent p-3">
+                          <span className="line-clamp-1 min-h-0 rotate-180 text-sm font-semibold text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] [writing-mode:vertical-rl] group-hover:text-frost">
+                            {a.title}
+                          </span>
+                          <span aria-hidden className="font-display text-3xl font-bold leading-none text-frost">
+                            {i + 1}
+                          </span>
+                        </span>
+                        <span aria-hidden className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10" />
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -165,7 +165,7 @@ export function DiscoverShelf({ lists }: { lists: DiscoverList[] }) {
             onClick={() => go(dir)}
             aria-label={dir < 0 ? "Previous" : "Next"}
             className={cn(
-              "absolute top-1/2 hidden -translate-y-1/2 rounded-full bg-base/80 p-2 text-snow ring-1 ring-line transition-colors hover:text-frost focus-visible:outline-2 focus-visible:outline-frost sm:block",
+              "absolute top-1/2 hidden -translate-y-1/2 rounded-full bg-base/80 p-2 text-snow ring-1 ring-line transition-colors hover:text-frost focus-visible:outline-2 focus-visible:outline-frost sm:block sm:opacity-0 sm:transition-opacity sm:focus-visible:opacity-100 sm:group-hover/shelf:opacity-100",
               dir < 0 ? "-left-3" : "-right-3",
             )}
           >

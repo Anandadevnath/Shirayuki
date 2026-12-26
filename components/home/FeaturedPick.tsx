@@ -61,10 +61,7 @@ export function FeaturedPick({ items }: { items: SpotlightModel[] }) {
           />
         </Link>
         <div className="min-w-0 flex-1 text-center sm:max-w-[52%] sm:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-frost">
-            Editor&apos;s pick
-          </p>
-          <h2 className="mt-2 line-clamp-2 text-hero font-bold text-snow">{item.title}</h2>
+          <h2 className="line-clamp-2 text-hero font-bold text-snow">{item.title}</h2>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             <EpBadges sub={item.episodes.sub} dub={item.episodes.dub} />
             {item.type && <span className="text-sm text-muted">{item.type}</span>}
