@@ -117,13 +117,13 @@ export interface ServersModel {
   dub: ServerModel[];
 }
 
-export interface SubtitleTrack {
+interface SubtitleTrack {
   file: string;
   label: string;
   default: boolean;
 }
 
-export interface SkipRange {
+interface SkipRange {
   start: number;
   end: number;
 }
@@ -184,7 +184,7 @@ export interface ScheduleModel {
   upcoming: ScheduleItem[];
 }
 
-export interface ArtItem {
+interface ArtItem {
   id: string;
   slug: string | null;
   poster: string | null;

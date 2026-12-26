@@ -18,7 +18,7 @@ import {
   Tv,
 } from "lucide-react";
 
-export type CollectionSource = "browse" | "home";
+type CollectionSource = "browse" | "home";
 
 export interface CollectionDef {
   id: string;

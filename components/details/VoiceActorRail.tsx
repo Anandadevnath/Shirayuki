@@ -3,6 +3,7 @@ import type { VoiceActorProfileModel } from "@/lib/providers/types";
 import { RailShell } from "@/components/common/RailShell";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { cn } from "@/lib/utils/cn";
+import { Stagger } from "@/components/motion/Stagger";
 
 function Portrait({ src, alt }: { src: string | null; alt: string }) {
   return (
@@ -28,57 +29,59 @@ export function VoiceActorRail({ voiceActors }: { voiceActors: VoiceActorProfile
   if (!voiceActors.length) return null;
 
   return (
-    <RailShell title="Voice Actors">
-      {voiceActors.map((va, i) => {
-        const names = va.characters
-          .map((c) => c.name)
-          .filter((n): n is string => !!n);
-        return (
-          <article
-            key={va.id ?? va.name ?? i}
-            className="group w-36 shrink-0 snap-start sm:w-40"
-          >
-            <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1 group-focus-within:-translate-y-1">
-              <Portrait src={va.poster} alt={va.name ?? "Voice actor"} />
+    <Stagger variant="wave" items=".overflow-x-auto > *">
+      <RailShell title="Voice Actors">
+        {voiceActors.map((va, i) => {
+          const names = va.characters
+            .map((c) => c.name)
+            .filter((n): n is string => !!n);
+          return (
+            <article
+              key={va.id ?? va.name ?? i}
+              className="group w-36 shrink-0 snap-start sm:w-40"
+            >
+              <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1 group-focus-within:-translate-y-1">
+                <Portrait src={va.poster} alt={va.name ?? "Voice actor"} />
 
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
-              />
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
+                />
 
-              <div className="absolute inset-x-0 bottom-0 p-2.5">
-                <h3 className="text-title line-clamp-2 leading-tight text-[13px] text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
-                  {va.name ?? "Unknown"}
-                </h3>
+                <div className="absolute inset-x-0 bottom-0 p-2.5">
+                  <h3 className="text-title line-clamp-2 leading-tight text-[13px] text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
+                    {va.name ?? "Unknown"}
+                  </h3>
 
-                {va.language && (
-                  <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[11px] font-semibold text-frost">
-                    {va.language}
-                  </span>
-                )}
+                  {va.language && (
+                    <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[11px] font-semibold text-frost">
+                      {va.language}
+                    </span>
+                  )}
 
-                {names.length > 0 && (
-                  <div
-                    className={cn(
-                      "mt-1.5 flex items-center gap-1.5 text-[11px] text-muted opacity-0 transition-opacity duration-300",
-                      "group-hover:opacity-100 group-focus-within:opacity-100",
-                      "[@media(pointer:coarse)]:opacity-100 motion-reduce:opacity-100",
-                    )}
-                  >
-                    <Mic className="size-3 shrink-0 text-faint" />
-                    <span className="line-clamp-1">{names.join(" / ")}</span>
-                  </div>
-                )}
+                  {names.length > 0 && (
+                    <div
+                      className={cn(
+                        "mt-1.5 flex items-center gap-1.5 text-[11px] text-muted opacity-0 transition-opacity duration-300",
+                        "group-hover:opacity-100 group-focus-within:opacity-100",
+                        "[@media(pointer:coarse)]:opacity-100 motion-reduce:opacity-100",
+                      )}
+                    >
+                      <Mic className="size-3 shrink-0 text-faint" />
+                      <span className="line-clamp-1">{names.join(" / ")}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+                />
               </div>
-
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
-              />
-            </div>
-          </article>
-        );
-      })}
-    </RailShell>
+            </article>
+          );
+        })}
+      </RailShell>
+    </Stagger>
   );
 }

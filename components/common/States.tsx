@@ -9,7 +9,7 @@ export function EmptyState({
   message?: string;
 }) {
   return (
-    <div className="enter-fade grid place-items-center gap-3 rounded-lg border border-line bg-surface/40 px-6 py-16 text-center">
+    <div className="stagger-rise enter-fade grid place-items-center gap-3 rounded-lg border border-line bg-surface/40 px-6 py-16 text-center">
       <CloudSnow className="size-8 text-faint" />
       <h3 className="text-section">{title}</h3>
       <p className="text-desc max-w-sm text-muted">{message}</p>

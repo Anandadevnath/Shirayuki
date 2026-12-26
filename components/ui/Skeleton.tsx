@@ -144,33 +144,6 @@ export function TrendingSkeleton({
   );
 }
 
-export function RankedGridSkeleton({
-  cards = 12,
-  className,
-}: {
-  cards?: number;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-2 gap-x-3.5 gap-y-7 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7",
-        className,
-      )}
-    >
-      {Array.from({ length: cards }).map((_, i) => (
-        <div
-          key={i}
-          className="reveal relative"
-          style={revealDelay(Math.min(i, 11) * 45)}
-        >
-          <Skeleton className="aspect-[3/4] w-full rounded-[0.5rem] ring-1 ring-line/80" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function LatestEpisodesSkeleton() {
   return (
     <section className="relative">

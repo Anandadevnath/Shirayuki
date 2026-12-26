@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@/lib/db";
 
-export type MappingStatus = "CANDIDATE" | "VERIFIED" | "REJECTED";
+type MappingStatus = "CANDIDATE" | "VERIFIED" | "REJECTED";
 export type MappingSource = "SEARCH" | "USER";
 
 export interface MappingRecord {

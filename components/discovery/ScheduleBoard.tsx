@@ -6,6 +6,7 @@ import { Grid } from "@/components/anime/Grid";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { ScheduleCalendar, ScheduleItemRow } from "@/components/schedule/ScheduleCalendar";
 import { scheduleItemToCard } from "@/lib/utils/detail";
+import { Stagger } from "@/components/motion/Stagger";
 
 export function ScheduleBoard({
   schedule,
@@ -43,13 +44,15 @@ export function ScheduleBoard({
       {hasUpcoming && (
         <section>
           <SectionHeader title="Coming soon" />
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {upcoming.map((it) => (
-              <ul key={it.id} className="rounded-[var(--radius-sm)] border border-line/70 bg-surface/40">
-                <ScheduleItemRow it={it} />
-              </ul>
-            ))}
-          </div>
+          <Stagger variant="side" items=":scope > .grid > *">
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {upcoming.map((it) => (
+                <ul key={it.id} className="rounded-[var(--radius-sm)] border border-line/70 bg-surface/40">
+                  <ScheduleItemRow it={it} />
+                </ul>
+              ))}
+            </div>
+          </Stagger>
         </section>
       )}
 

@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const session = await auth().catch(() => null);
   if (session?.user?.id) redirect(next);
   return (
-    <div className="flex min-h-[60vh] items-center justify-center py-10">
+    <div className="stagger-rise flex min-h-[60vh] items-center justify-center py-10">
       <AuthForm next={next} initialMode={sp.mode === "up" ? "up" : "in"} />
     </div>
   );

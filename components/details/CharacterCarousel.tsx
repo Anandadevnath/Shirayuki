@@ -3,6 +3,7 @@ import type { CharacterModel } from "@/lib/providers/types";
 import { RailShell } from "@/components/common/RailShell";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { cn } from "@/lib/utils/cn";
+import { Stagger } from "@/components/motion/Stagger";
 
 function Portrait({ src, alt, fallback }: { src: string | null; alt: string; fallback: "role" | "mic" }) {
   return (
@@ -33,59 +34,61 @@ export function CharacterCarousel({
       : "Characters";
 
   return (
-    <RailShell title={title}>
-      {characters.map((c, i) => {
-        const vas = c.voiceActors ?? (c.voiceActor ? [c.voiceActor] : []);
-        const primary = c.voiceActor ?? vas[0] ?? null;
-        const extraVas = vas.filter((v) => v !== primary);
-        return (
-          <article
-            key={c.id ?? c.name ?? i}
-            className="group w-36 shrink-0 snap-start sm:w-40"
-          >
-            <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1 group-focus-within:-translate-y-1">
-              <Portrait src={c.poster} alt={c.name ?? "Character"} fallback="role" />
+    <Stagger variant="right" items=".overflow-x-auto > *">
+      <RailShell title={title}>
+        {characters.map((c, i) => {
+          const vas = c.voiceActors ?? (c.voiceActor ? [c.voiceActor] : []);
+          const primary = c.voiceActor ?? vas[0] ?? null;
+          const extraVas = vas.filter((v) => v !== primary);
+          return (
+            <article
+              key={c.id ?? c.name ?? i}
+              className="group w-36 shrink-0 snap-start sm:w-40"
+            >
+              <div className="relative transform-gpu transition-transform duration-300 ease-out group-hover:-translate-y-1 group-focus-within:-translate-y-1">
+                <Portrait src={c.poster} alt={c.name ?? "Character"} fallback="role" />
 
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
-              />
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 rounded-b-[0.5rem] bg-gradient-to-t from-base via-base/60 to-transparent"
+                />
 
-              <div className="absolute inset-x-0 bottom-0 p-2.5">
-                <h3 className="text-title line-clamp-1 text-[13px] text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
-                  {c.name ?? "Unknown"}
-                </h3>
-                {c.role && (
-                  <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[11px] font-semibold text-frost">
-                    {c.role}
-                  </span>
-                )}
-
-                {primary && (
-                  <div
-                    className={cn(
-                      "mt-1.5 flex items-center gap-1.5 text-[11px] text-muted opacity-0 transition-opacity duration-300",
-                      "group-hover:opacity-100 group-focus-within:opacity-100",
-                      "[@media(pointer:coarse)]:opacity-100 motion-reduce:opacity-100",
-                    )}
-                  >
-                    <Mic className="size-3 shrink-0 text-faint" />
-                    <span className="line-clamp-1">
-                      {[primary.name, ...extraVas.map((v) => v.name)].filter(Boolean).join(" / ")}
+                <div className="absolute inset-x-0 bottom-0 p-2.5">
+                  <h3 className="text-title line-clamp-1 text-[13px] text-snow [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
+                    {c.name ?? "Unknown"}
+                  </h3>
+                  {c.role && (
+                    <span className="mt-1 inline-block rounded-sm bg-frost-soft px-1.5 py-0.5 text-[11px] font-semibold text-frost">
+                      {c.role}
                     </span>
-                  </div>
-                )}
-              </div>
+                  )}
 
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
-              />
-            </div>
-          </article>
-        );
-      })}
-    </RailShell>
+                  {primary && (
+                    <div
+                      className={cn(
+                        "mt-1.5 flex items-center gap-1.5 text-[11px] text-muted opacity-0 transition-opacity duration-300",
+                        "group-hover:opacity-100 group-focus-within:opacity-100",
+                        "[@media(pointer:coarse)]:opacity-100 motion-reduce:opacity-100",
+                      )}
+                    >
+                      <Mic className="size-3 shrink-0 text-faint" />
+                      <span className="line-clamp-1">
+                        {[primary.name, ...extraVas.map((v) => v.name)].filter(Boolean).join(" / ")}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-[0.5rem] ring-1 ring-frost/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+                />
+              </div>
+            </article>
+          );
+        })}
+      </RailShell>
+    </Stagger>
   );
 }
 

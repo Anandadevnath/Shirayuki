@@ -31,6 +31,7 @@ import {
   collectionPath,
 } from "@/lib/discovery/collections";
 import { DiscoveryToolbar, type SortOption } from "./DiscoveryToolbar";
+import { Stagger } from "@/components/motion/Stagger";
 
 const SCAN_PAGES = 8;
 
@@ -416,15 +417,17 @@ export function DiscoveryBoard({
             }
           />
         ) : view === "grid" ? (
-          <Grid items={sorted} />
+          <Grid key={baseItems[0]?.id} items={sorted} />
         ) : (
-          <ul className="flex flex-col gap-1">
-            {sorted.map((a) => (
-              <li key={a.id}>
-                <AnimeCard anime={a} variant="row" />
-              </li>
-            ))}
-          </ul>
+          <Stagger key={baseItems[0]?.id} variant="side" items=":scope > ul > li">
+            <ul className="flex flex-col gap-1">
+              {sorted.map((a) => (
+                <li key={a.id}>
+                  <AnimeCard anime={a} variant="row" />
+                </li>
+              ))}
+            </ul>
+          </Stagger>
         )}
       </div>
 

@@ -86,7 +86,7 @@ export default async function AnimePage({ params }: Params) {
 
       <DetailBackdrop src={backgroundSrc} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="stagger-rise grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <HeroSection anime={a} animeId={id} firstEpisode={firstEpisode} />
         <DetailsInfo
           anime={a}

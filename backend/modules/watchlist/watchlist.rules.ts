@@ -1,7 +1,7 @@
 import { AUTO_STATUS } from "../../config/constants.ts";
 
 export type WatchlistStatus = "WATCHING" | "PLANNING" | "COMPLETED" | "ON_HOLD" | "DROPPED";
-export type StatusSource = "manual" | "auto";
+type StatusSource = "manual" | "auto";
 
 export interface WatchlistRow {
   status: WatchlistStatus;

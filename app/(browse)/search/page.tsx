@@ -57,7 +57,7 @@ async function Results({ query, page }: { query: string; page: number }) {
       <h2 className="mb-4 text-sm font-normal text-muted">
         Results for <span className="text-snow">“{query}”</span>
       </h2>
-      <Grid items={data.results} />
+      <Grid key={data.results[0]?.id} items={data.results} />
       <Pagination
         basePath="/search"
         currentPage={data.currentPage}

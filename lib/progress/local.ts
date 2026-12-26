@@ -71,12 +71,6 @@ export function getEpisodeSeconds(episodeId: string): number {
   return 0;
 }
 
-export function listProgress(): WatchEntry[] {
-  return Object.values(read())
-    .filter((e) => e.duration > 0 && e.seconds / e.duration < 0.97)
-    .sort((a, b) => b.updatedAt - a.updatedAt);
-}
-
 export function removeProgress(animeId: string) {
   const map = read();
   delete map[animeId];

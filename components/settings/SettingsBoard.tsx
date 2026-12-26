@@ -139,16 +139,18 @@ export function SettingsBoard() {
 
   if (!ctx.capabilities.database) {
     return (
-      <DisabledNotice>
-        Accounts and cloud sync are not configured on this deployment. Playback,
-        browsing and your local watch history continue to work normally. An
-        administrator can enable them by setting the backend environment variables.
-      </DisabledNotice>
+      <div className="stagger-rise">
+        <DisabledNotice>
+          Accounts and cloud sync are not configured on this deployment. Playback,
+          browsing and your local watch history continue to work normally. An
+          administrator can enable them by setting the backend environment variables.
+        </DisabledNotice>
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-5 md:flex-row md:gap-8">
+    <div className="stagger-rise flex flex-col gap-5 md:flex-row md:gap-8">
       <TabList tab={tab} onSelect={selectTab} />
       <div className="relative min-w-0 flex-1">
         <div className="pointer-events-none absolute -top-8 right-0 h-5">

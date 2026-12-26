@@ -8,6 +8,7 @@ import { canonicalEpisodeId } from "@/lib/utils/episode";
 import { formatTime } from "@/lib/utils/format";
 import { useSessionUser } from "@/lib/auth/use-session-user";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { Stagger } from "@/components/motion/Stagger";
 
 interface ServerHistoryItem {
   animeId: string;
@@ -100,7 +101,7 @@ export function WatchlistClient() {
   if (items.length === 0) {
     const signedOut = status === "signed-out";
     return (
-      <div className="grid place-items-center gap-3 rounded-md border border-line bg-surface/40 px-6 py-16 text-center">
+      <div className="stagger-rise grid place-items-center gap-3 rounded-md border border-line bg-surface/40 px-6 py-16 text-center">
         <h3 className="text-lg font-semibold">{signedOut ? "Sign in to see your list" : "Fresh snow"}</h3>
         <p className="max-w-sm text-sm text-muted">
           {signedOut
@@ -152,60 +153,62 @@ export function WatchlistClient() {
           </button>
         )}
       </div>
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-      {sorted.map((e) => {
-        const pct = Math.min(100, Math.round((e.seconds / e.duration) * 100));
-        return (
-          <div
-            key={e.animeId}
-            className="group relative overflow-hidden rounded-md ring-1 ring-line"
-          >
-            <Link
-              href={`/watch/${e.animeId}/${encodeURIComponent(e.episodeId)}`}
-              className="relative block"
+    <Stagger variant="rise" items=":scope > .grid > *">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {sorted.map((e) => {
+          const pct = Math.min(100, Math.round((e.seconds / e.duration) * 100));
+          return (
+            <div
+              key={e.animeId}
+              className="group relative overflow-hidden rounded-md ring-1 ring-line"
             >
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-frost/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              />
-              <div className="relative aspect-video bg-surface-2">
-                {e.poster && (
-                  <SmartImage
-                    src={e.poster}
-                    alt=""
-                    fill
-                    sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 320px"
-                    className="object-cover"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-base/95 to-transparent" />
-                <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity group-hover:opacity-100">
-                  <span className="grid size-11 place-items-center rounded-full glass text-frost">
-                    <Play className="size-5 translate-x-0.5 fill-current" />
+              <Link
+                href={`/watch/${e.animeId}/${encodeURIComponent(e.episodeId)}`}
+                className="relative block"
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-frost/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                />
+                <div className="relative aspect-video bg-surface-2">
+                  {e.poster && (
+                    <SmartImage
+                      src={e.poster}
+                      alt=""
+                      fill
+                      sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 320px"
+                      className="object-cover"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-base/95 to-transparent" />
+                  <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity group-hover:opacity-100">
+                    <span className="grid size-11 place-items-center rounded-full glass text-frost">
+                      <Play className="size-5 translate-x-0.5 fill-current" />
+                    </span>
                   </span>
-                </span>
-                <div className="absolute inset-x-0 bottom-0 p-3">
-                  <p className="line-clamp-1 text-sm font-semibold text-snow">{e.title}</p>
-                  <p className="text-xs text-muted">
-                    EP {e.episodeNumber} · {formatTime(e.seconds)} / {formatTime(e.duration)}
-                  </p>
+                  <div className="absolute inset-x-0 bottom-0 p-3">
+                    <p className="line-clamp-1 text-sm font-semibold text-snow">{e.title}</p>
+                    <p className="text-xs text-muted">
+                      EP {e.episodeNumber} · {formatTime(e.seconds)} / {formatTime(e.duration)}
+                    </p>
+                  </div>
+                  <div className="absolute inset-x-0 bottom-0 h-1 bg-base/60">
+                    <div className="h-full bg-frost" style={{ width: `${pct}%` }} />
+                  </div>
                 </div>
-                <div className="absolute inset-x-0 bottom-0 h-1 bg-base/60">
-                  <div className="h-full bg-frost" style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            </Link>
-            <button
-              onClick={() => drop(e.animeId)}
-              aria-label={`Remove ${e.title} from watchlist`}
-              className="absolute right-2 top-2 grid size-7 place-items-center rounded-full glass text-snow opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        );
-      })}
-    </div>
+              </Link>
+              <button
+                onClick={() => drop(e.animeId)}
+                aria-label={`Remove ${e.title} from watchlist`}
+                className="absolute right-2 top-2 grid size-7 place-items-center rounded-full glass text-snow opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </Stagger>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 const FROM = {
   left: { opacity: 0, transform: "translateX(-56px)" },
@@ -22,8 +22,12 @@ export function Stagger({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  useLayoutEffect(() => {
+    if (
+      document.documentElement.dataset.reduceMotion === "true" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     const els = Array.from(ref.current?.querySelectorAll<HTMLElement>(items) ?? []);
     const root = els[0]?.parentElement;
     if (!root) return;

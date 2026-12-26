@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@/lib/db";
 
 export type WatchlistStatus = "WATCHING" | "PLANNING" | "COMPLETED" | "ON_HOLD" | "DROPPED";
-export type StatusSource = "MANUAL" | "AUTO";
+type StatusSource = "MANUAL" | "AUTO";
 
 export interface WatchlistRecord {
   userId: string;
