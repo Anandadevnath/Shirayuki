@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
 import type { AnimeCardModel } from "@/lib/providers/types";
 import { EpBadges } from "@/components/anime/Badges";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -100,19 +99,22 @@ function DiscoverColumn({
   if (!shown.length) return null;
 
   return (
-    <section className="glass flex flex-col rounded-[var(--radius-md)] p-4 sm:p-5" aria-label={title}>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-title min-w-0 font-bold text-snow">
+    <section className="flex min-w-0 gap-3" aria-label={title}>
+      <div className="flex shrink-0 flex-col items-center gap-4">
+        <span aria-hidden className="w-px flex-1 bg-gradient-to-b from-transparent to-line" />
+        <h3 className="rotate-180 whitespace-nowrap text-lg font-semibold tracking-wide text-snow [writing-mode:vertical-rl]">
           {title}
         </h3>
+        <span aria-hidden className="w-px flex-1 bg-gradient-to-t from-transparent to-line" />
+      </div>
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <Link
           href={href}
-          className="tap-24 inline-flex shrink-0 items-center gap-1 rounded-sm text-sm font-medium text-muted transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
+          aria-label={`View more ${title}`}
+          className="absolute right-2 top-2 z-10 rounded-full bg-base/80 px-3 py-1 text-xs font-medium text-snow ring-1 ring-line transition-colors duration-200 hover:text-frost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost"
         >
           View more
-          <ChevronRight className="size-4" />
         </Link>
-      </div>
       <Featured items={shown} active={active} />
       <ul className="flex flex-1 flex-col [&>li:last-child>a]:border-0">
         {shown.map((a, idx) => (
@@ -121,6 +123,7 @@ function DiscoverColumn({
           </li>
         ))}
       </ul>
+      </div>
     </section>
   );
 }
@@ -146,7 +149,7 @@ export function DiscoverColumns({
   if (!columns.length) return null;
 
   return (
-    <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
       {columns.map((c) => (
         <DiscoverColumn key={c.title} title={c.title} items={c.items} href={c.href} />
       ))}
