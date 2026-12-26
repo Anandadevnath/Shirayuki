@@ -13,10 +13,12 @@ export const RAIL_FADE_BOTH =
 export function RailShell({
   title,
   href,
+  icon,
   children,
 }: {
   title: string;
   href?: string;
+  icon?: ReactNode;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -25,7 +27,7 @@ export function RailShell({
 
   return (
     <section className="relative">
-      <SectionHeader title={title} href={href}>
+      <SectionHeader title={title} href={href} icon={icon}>
         <div className="hidden gap-1 sm:flex">
           <button
             onClick={() => scroll(-1)}

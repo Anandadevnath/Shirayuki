@@ -2,9 +2,10 @@ import { withLargePosters } from "@/lib/api/hires-posters";
 import { getCategory, getHome, getSchedule, withTimeout } from "@/lib/api";
 import type { AnimeCardModel, Paginated, Result } from "@/lib/providers/types";
 import type { HomeModel, ScheduleModel } from "@/lib/providers/types";
-import { Flame, CalendarClock } from "lucide-react";
+import { Flame } from "lucide-react";
 import { Spotlight } from "@/components/home/Spotlight";
 import { ContinueWatching } from "@/components/home/ContinueWatching";
+import { Upcoming } from "@/components/home/Upcoming";
 import { Stagger } from "@/components/motion/Stagger";
 import { Trending } from "@/components/home/Trending";
 import { LatestEpisodes } from "@/components/home/LatestEpisodes";
@@ -181,17 +182,8 @@ async function HomeBoard({
             </Stagger>
           </div>
 
-          <Stagger variant="flip" items=".gap-y-7 > *">
-            <Trending
-              items={home.upcoming}
-              title="Top Upcoming"
-              icon={<CalendarClock className="size-5 text-frost/70" />}
-              ariaLabelPrefix="Upcoming"
-              id="upcoming-heading"
-              offsetClassName="mt-0"
-              layout="grid"
-              gridVisibleRows={2}
-            />
+          <Stagger variant="flip" items=".overflow-x-auto > *">
+            <Upcoming items={home.upcoming} />
           </Stagger>
         </div>
     </div>

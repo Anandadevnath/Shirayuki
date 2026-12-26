@@ -2,7 +2,6 @@ import {
   Skeleton,
   SpotlightSkeleton,
   TrendingSkeleton,
-  RankedGridSkeleton,
   LatestEpisodesSkeleton,
   PanelSkeleton,
   ScheduleSkeleton,
@@ -46,17 +45,16 @@ export default function Loading() {
           <PanelSkeleton rows={10} posterClass="h-20 w-14" rank />
         </div>
 
-        <section className="relative mt-0">
-          <div className="mb-5 flex items-end gap-4">
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-10 w-1 rounded-full" />
-              <div className="space-y-2">
-                <Skeleton className="h-3 w-24 rounded" />
-                <Skeleton className="h-6 w-40 rounded-md" />
-              </div>
-            </div>
+        <section className="relative">
+          <Skeleton className="mb-4 h-7 w-44 rounded-md" />
+          <div className="flex gap-4 overflow-hidden pb-4 pt-3">
+            {Array.from({ length: 8 }).map((_, n) => (
+              <Skeleton
+                key={n}
+                className="aspect-[2/3] w-[40vw] shrink-0 rounded-[var(--radius-sm)] sm:w-[23vw] md:w-[190px]"
+              />
+            ))}
           </div>
-          <RankedGridSkeleton />
         </section>
       </div>
     </div>
