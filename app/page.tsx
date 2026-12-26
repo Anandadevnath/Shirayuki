@@ -5,6 +5,7 @@ import type { HomeModel, ScheduleModel } from "@/lib/providers/types";
 import { Flame, CalendarClock } from "lucide-react";
 import { Spotlight } from "@/components/home/Spotlight";
 import { ContinueWatching } from "@/components/home/ContinueWatching";
+import { Stagger } from "@/components/motion/Stagger";
 import { Trending } from "@/components/home/Trending";
 import { LatestEpisodes } from "@/components/home/LatestEpisodes";
 import { GenreExplorer } from "@/components/home/GenreExplorer";
@@ -134,23 +135,27 @@ async function HomeBoard({
       {home.spotlight.length > 0 && <Spotlight items={home.spotlight} />}
 
       <div className="section-stack relative z-10">
-          <Trending
-            items={home.trending}
-            title="Trending"
-            icon={<Flame className="size-5 fill-frost/25" />}
-            ariaLabelPrefix="Trending"
-            id="trending-heading"
-            offsetClassName="-mt-48"
-          />
+          <Stagger variant="right" items=".overflow-x-auto > div > *">
+            <Trending
+              items={home.trending}
+              title="Trending"
+              icon={<Flame className="size-5 fill-frost/25" />}
+              ariaLabelPrefix="Trending"
+              id="trending-heading"
+              offsetClassName="-mt-48"
+            />
+          </Stagger>
 
           <ContinueWatching />
 
           <LatestEpisodes items={latest} />
 
-          <GenreExplorer
-            genres={home.genres}
-            posters={[...home.trending, ...home.topAiring, ...home.mostPopular]}
-          />
+          <Stagger variant="wave" items="li">
+            <GenreExplorer
+              genres={home.genres}
+              posters={[...home.trending, ...home.topAiring, ...home.mostPopular]}
+            />
+          </Stagger>
 
           <DiscoverShelf
             lists={[
@@ -167,21 +172,27 @@ async function HomeBoard({
           {scheduleRes.ok && <ReleaseSchedule data={scheduleRes.data} />}
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-[var(--space-section)] lg:grid-cols-[minmax(0,1fr)_clamp(300px,24vw,340px)]">
-            <QuickLists completed={completed} />
+            <Stagger variant="rise" items=".gap-y-6 > *">
+              <QuickLists completed={completed} />
+            </Stagger>
 
-            <Top10Tabs buckets={home.top10} />
+            <Stagger variant="side" items=".tab-swap > *">
+              <Top10Tabs buckets={home.top10} />
+            </Stagger>
           </div>
 
-          <Trending
-            items={home.upcoming}
-            title="Top Upcoming"
-            icon={<CalendarClock className="size-5 text-frost/70" />}
-            ariaLabelPrefix="Upcoming"
-            id="upcoming-heading"
-            offsetClassName="mt-0"
-            layout="grid"
-            gridVisibleRows={2}
-          />
+          <Stagger variant="flip" items=".gap-y-7 > *">
+            <Trending
+              items={home.upcoming}
+              title="Top Upcoming"
+              icon={<CalendarClock className="size-5 text-frost/70" />}
+              ariaLabelPrefix="Upcoming"
+              id="upcoming-heading"
+              offsetClassName="mt-0"
+              layout="grid"
+              gridVisibleRows={2}
+            />
+          </Stagger>
         </div>
     </div>
   );

@@ -89,12 +89,14 @@ export function ScheduleItemRow({
   );
 }
 
-function ScheduleItemCard({ it }: { it: ScheduleItem }) {
+function ScheduleItemCard({ it, clone = false }: { it: ScheduleItem; clone?: boolean }) {
   return (
     <Link
+      aria-hidden={clone || undefined}
+      tabIndex={clone ? -1 : undefined}
       href={`/anime/${it.id}`}
       title={it.title}
-      className="group block w-[48vw] shrink-0 snap-start rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-frost sm:w-[28vw] md:w-[232px]"
+      className="group block w-[40vw] shrink-0 snap-start rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-frost sm:w-[23vw] md:w-[190px]"
     >
       <div className="relative aspect-[2/3] transform-gpu overflow-hidden rounded-[var(--radius-sm)] bg-surface-2 transition-transform duration-200 ease-out group-hover:-translate-y-1.5 motion-reduce:transform-none">
         {it.poster ? (
@@ -102,7 +104,7 @@ function ScheduleItemCard({ it }: { it: ScheduleItem }) {
             src={it.poster}
             alt=""
             fill
-            sizes="(max-width:640px) 48vw, 232px"
+            sizes="(max-width:640px) 40vw, 190px"
             className="object-cover group-hover:scale-105"
           />
         ) : (
@@ -131,11 +133,9 @@ function ScheduleItemCard({ it }: { it: ScheduleItem }) {
 export function ScheduleCalendar({
   days,
   className,
-  autoRotate = false,
 }: {
   days: ScheduleWeekday[];
   className?: string;
-  autoRotate?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(() => {
@@ -151,7 +151,7 @@ export function ScheduleCalendar({
     setActive(i);
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    scroller.scrollTo({ left: 0, behavior: reduce ? "auto" : "smooth" });
+    scroller.scrollTo({ left: 0 });
   };
 
   const nudge = (dir: 1 | -1) => {
@@ -164,39 +164,44 @@ export function ScheduleCalendar({
   };
 
   const pausedRef = useRef(false);
-  useEffect(() => {
-    if (!autoRotate || reduce) return;
-    const STEP = 3200;
-    let timer: number;
-    const step = () => {
-      const scroller = scrollerRef.current;
-      const atEnd = scroller
-        ? scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 4
-        : true;
-      if (!pausedRef.current && atEnd) {
-        scroller?.scrollTo({ left: 0 });
-        setActive((a) => (a + 1) % days.length);
-      } else if (!pausedRef.current) {
-        scroller?.scrollBy({ left: scroller.clientWidth * 0.85, behavior: "smooth" });
-      }
-      timer = window.setTimeout(step, STEP);
-    };
-    timer = window.setTimeout(step, STEP);
-    return () => window.clearTimeout(timer);
-  }, [autoRotate, reduce, days.length]);
-
   const day = {
     ...days[active],
     items: [...days[active].items].sort((a, b) => (a.airTime ?? "99:99").localeCompare(b.airTime ?? "99:99")),
   };
   const isEmpty = day.items.length === 0;
+  const count = day.items.length;
+  const loop = !reduce && count >= 8;
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!loop || !scroller) return;
+    let pos = scroller.scrollLeft;
+    let written = pos;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const dt = Math.min(now - last, 100);
+      last = now;
+      const cards = scroller.children as HTMLCollectionOf<HTMLElement>;
+      const period = cards[count].offsetLeft - cards[0].offsetLeft;
+      if (pausedRef.current || Math.abs(scroller.scrollLeft - written) > 2) {
+        pos = scroller.scrollLeft;
+      } else {
+        pos -= dt * 0.04;
+        if (pos <= 0) pos += period;
+        scroller.scrollLeft = pos;
+      }
+      written = scroller.scrollLeft;
+      raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [loop, count, active]);
 
   return (
     <div
       className={cn(className)}
       onPointerEnter={() => { pausedRef.current = true; }}
       onPointerLeave={() => { pausedRef.current = false; }}
-      onFocus={() => { pausedRef.current = true; }}
+      onFocus={(e) => { if (e.target.matches(":focus-visible")) pausedRef.current = true; }}
       onBlur={() => { pausedRef.current = false; }}
       onTouchStart={() => { pausedRef.current = true; }}
       onTouchEnd={() => { pausedRef.current = false; }}
@@ -265,7 +270,10 @@ export function ScheduleCalendar({
         ref={scrollerRef}
         aria-label={`${day.day} releases, horizontally scrollable`}
         style={{ maskImage: RAIL_FADE, WebkitMaskImage: RAIL_FADE }}
-        className="no-scrollbar snap-x-rail -mx-1 flex gap-4 overflow-x-auto scroll-pl-1 px-1 pb-4 pt-1 outline-none"
+        className={cn(
+          "no-scrollbar -mx-1 flex gap-4 overflow-x-auto scroll-pl-1 px-1 pb-4 pt-1 outline-none",
+          !loop && "snap-x-rail",
+        )}
       >
         {isEmpty ? (
           <p className="flex w-full items-center justify-center rounded-[var(--radius-sm)] border border-line/70 bg-surface/40 px-4 py-10 text-center font-accent text-[11px] text-faint">
@@ -273,6 +281,8 @@ export function ScheduleCalendar({
           </p>
         ) : (
           day.items.map((it) => <ScheduleItemCard key={it.id} it={it} />)
+        )}
+        {loop && day.items.map((it) => <ScheduleItemCard key={`clone-${it.id}`} it={it} clone />
         )}
       </div>
 

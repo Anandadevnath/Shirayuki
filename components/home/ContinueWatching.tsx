@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, History, Play, X } from "lucide-react";
 import { removeProgress, type WatchEntry } from "@/lib/progress/local";
 import { useSessionUser } from "@/lib/auth/use-session-user";
 import { formatTime } from "@/lib/utils/format";
-import { revealDelay } from "@/lib/utils/reveal";
+import { Stagger } from "@/components/motion/Stagger";
 import { RAIL_FADE_BOTH } from "@/components/common/RailShell";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -78,65 +78,66 @@ export function ContinueWatching() {
           </button>
         </div>
       </SectionHeader>
-      <div
-        ref={railRef}
-        className="no-scrollbar flex gap-3 overflow-x-auto px-0.5 py-1"
-        style={{ maskImage: RAIL_FADE_BOTH, WebkitMaskImage: RAIL_FADE_BOTH }}
-      >
-        {visible.map((e, i) => {
-          const pct = Math.min(100, Math.round((e.seconds / e.duration) * 100));
-          return (
-            <div
-              key={e.animeId}
-              style={revealDelay(i * 70)}
-              className="reveal group relative w-[62vw] shrink-0 sm:w-[280px]"
-            >
-              <Link
-                href={`/watch/${e.animeId}/${encodeURIComponent(e.episodeId)}`}
-                className="relative block overflow-hidden rounded-md ring-1 ring-line"
+      <Stagger variant="left" items=".overflow-x-auto > *">
+        <div
+          ref={railRef}
+          className="no-scrollbar flex gap-3 overflow-x-auto px-0.5 py-1"
+          style={{ maskImage: RAIL_FADE_BOTH, WebkitMaskImage: RAIL_FADE_BOTH }}
+        >
+          {visible.map((e) => {
+            const pct = Math.min(100, Math.round((e.seconds / e.duration) * 100));
+            return (
+              <div
+                key={e.animeId}
+                  className="group relative w-[62vw] shrink-0 sm:w-[280px]"
               >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-frost/40 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                />
-                <div className="relative aspect-video bg-surface-2">
-                  {e.poster && (
-                    <SmartImage
-                      src={e.poster}
-                      alt=""
-                      fill
-                      sizes="(max-width:640px) 62vw, 280px"
-                      className="object-cover"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-base/95 to-transparent" />
-                  <span className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
-                    <span className="grid size-11 place-items-center rounded-full glass text-frost">
-                      <Play className="size-5 translate-x-0.5 fill-current" />
+                <Link
+                  href={`/watch/${e.animeId}/${encodeURIComponent(e.episodeId)}`}
+                  className="relative block overflow-hidden rounded-md ring-1 ring-line"
+                >
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 z-10 rounded-md ring-1 ring-frost/40 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  />
+                  <div className="relative aspect-video bg-surface-2">
+                    {e.poster && (
+                      <SmartImage
+                        src={e.poster}
+                        alt=""
+                        fill
+                        sizes="(max-width:640px) 62vw, 280px"
+                        className="object-cover"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-base/95 to-transparent" />
+                    <span className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <span className="grid size-11 place-items-center rounded-full glass text-frost">
+                        <Play className="size-5 translate-x-0.5 fill-current" />
+                      </span>
                     </span>
-                  </span>
-                  <div className="absolute inset-x-0 bottom-0 p-3">
-                    <p className="line-clamp-1 text-sm font-semibold text-snow">{e.title}</p>
-                    <p className="text-xs text-muted">
-                      EP {e.episodeNumber} · {formatTime(e.seconds)} / {formatTime(e.duration)}
-                    </p>
+                    <div className="absolute inset-x-0 bottom-0 p-3">
+                      <p className="line-clamp-1 text-sm font-semibold text-snow">{e.title}</p>
+                      <p className="text-xs text-muted">
+                        EP {e.episodeNumber} · {formatTime(e.seconds)} / {formatTime(e.duration)}
+                      </p>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 h-1.5 bg-base/70">
+                      <div className="h-full bg-frost" style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 h-1.5 bg-base/70">
-                    <div className="h-full bg-frost" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              </Link>
-              <button
-                onClick={() => drop(e.animeId)}
-                aria-label={`Remove ${e.title} from continue watching`}
-                className="absolute right-2 top-2 grid size-7 place-items-center rounded-full glass text-snow opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-          );
-        })}
-      </div>
+                </Link>
+                <button
+                  onClick={() => drop(e.animeId)}
+                  aria-label={`Remove ${e.title} from continue watching`}
+                  className="absolute right-2 top-2 grid size-7 place-items-center rounded-full glass text-snow opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </Stagger>
       {overflow > 0 && (
         <div className="mt-2 text-right">
           <Link
